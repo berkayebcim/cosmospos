@@ -2,3 +2,4 @@ export * from './enums';
 export * from './api';
 export * from './auth';
 export * from './admin';
+export * from './menu';

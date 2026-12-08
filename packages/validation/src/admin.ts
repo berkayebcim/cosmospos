@@ -5,13 +5,13 @@ const optionalText = (max: number) => z.string().trim().max(max).optional().null
 const isoDate = z.iso.date();
 const isoDateTime = z.iso.datetime({ offset: true });
 /** Free-text search: trimmed, bounded, empty treated as absent. */
-const searchText = z
+export const searchText = z
   .string()
   .trim()
   .max(100)
   .optional()
   .transform((v) => (v ? v : undefined));
-const booleanQuery = z
+export const booleanQuery = z
   .enum(['true', 'false'])
   .optional()
   .transform((v) => (v === undefined ? undefined : v === 'true'));

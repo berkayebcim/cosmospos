@@ -1779,6 +1779,10 @@ model File {
   sha256       String   @db.Char(64)
   originalName String?  @map("original_name") @db.VarChar(255)
   purpose      String   @db.VarChar(40)
+  /// Served without authentication through /media (menu images shown on the QR menu).
+  isPublic     Boolean  @default(false) @map("is_public")
+  width        Int?
+  height       Int?
   uploadedById String?  @map("uploaded_by_id") @db.Uuid
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 

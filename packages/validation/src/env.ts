@@ -44,10 +44,29 @@ export const apiEnvSchema = z
     TRUST_PROXY: booleanString.default(false),
     /** Requests per minute per client IP across the whole API. */
     RATE_LIMIT_GLOBAL_PER_MINUTE: z.coerce.number().int().min(10).default(300),
+    /** Uploaded files: `local` (development/test only) or S3-compatible object storage. */
+    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    STORAGE_LOCAL_DIR: z.string().default('.data/uploads'),
+    S3_ENDPOINT: z.string().optional(),
+    S3_REGION: z.string().optional(),
+    S3_BUCKET: z.string().optional(),
+    S3_ACCESS_KEY_ID: z.string().optional(),
+    S3_SECRET_ACCESS_KEY: z.string().optional(),
     SENTRY_DSN: z.string().optional(),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'log', 'debug', 'verbose']).default('log'),
   })
   .superRefine((env, ctx) => {
+    if (env.STORAGE_DRIVER === 's3') {
+      for (const key of [
+        'S3_REGION',
+        'S3_BUCKET',
+        'S3_ACCESS_KEY_ID',
+        'S3_SECRET_ACCESS_KEY',
+      ] as const) {
+        if (!env[key])
+          ctx.addIssue({ code: 'custom', message: `${key} is required when STORAGE_DRIVER=s3` });
+      }
+    }
     if (env.NODE_ENV === 'production') {
       if (!env.COOKIE_SECURE) {
         ctx.addIssue({ code: 'custom', message: 'COOKIE_SECURE must be true in production' });
@@ -57,6 +76,9 @@ export const apiEnvSchema = z
           code: 'custom',
           message: 'REDIS_URL is required in production (shared rate limiting)',
         });
+      }
+      if (env.STORAGE_DRIVER !== 's3') {
+        ctx.addIssue({ code: 'custom', message: 'STORAGE_DRIVER must be s3 in production' });
       }
       if (env.CORS_ORIGINS.some((o) => o === '*')) {
         ctx.addIssue({ code: 'custom', message: 'Wildcard CORS is not allowed in production' });
