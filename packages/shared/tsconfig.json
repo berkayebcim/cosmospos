@@ -1,0 +1,10 @@
+{
+  "extends": "@orbitora/config/tsconfig/library.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"],
+    "noEmitOnError": true
+  },
+  "include": ["src"]
+}

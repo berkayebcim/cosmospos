@@ -1,0 +1,102 @@
+# ORBITORA local stack.
+#   docker compose -f infra/docker/docker-compose.yml up -d            # infrastructure only
+#   docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app up
+#                                                                     # + migrate, api, web
+#
+# Database passwords below are LOCAL DEVELOPMENT values only. The API's
+# JWT_ACCESS_SECRET and DATA_ENCRYPTION_KEY are read from the root .env
+# (--env-file .env); compose refuses to start the app profile without them.
+# Production secrets come from the secret manager (docs/deployment/DEPLOYMENT.md).
+name: orbitora
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: orbitora
+      POSTGRES_PASSWORD: orbitora_dev_only
+      POSTGRES_DB: orbitora
+    ports: ['5432:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U orbitora -d orbitora']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports: ['6379:6379']
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: orbitora
+      MINIO_ROOT_PASSWORD: orbitora_dev_only
+    ports: ['9000:9000', '9001:9001']
+    volumes: [miniodata:/data]
+
+  migrate:
+    profiles: [app]
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+      target: migrate
+    environment:
+      # Owner role: migrations only.
+      DATABASE_MIGRATION_URL: postgresql://orbitora:orbitora_dev_only@postgres:5432/orbitora
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+
+  api:
+    profiles: [app]
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+      target: runtime
+    environment:
+      NODE_ENV: production
+      API_PORT: '4000'
+      # Runtime role: not owner, subject to row level security.
+      DATABASE_URL: postgresql://orbitora_app:orbitora_app_dev_only@postgres:5432/orbitora
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGINS: http://localhost:3000
+      APP_PUBLIC_URL: http://localhost:3000
+      # Browsers treat http://localhost as a secure context, so Secure cookies work here.
+      COOKIE_SECURE: 'true'
+      SWAGGER_ENABLED: 'true'
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env (see .env.example)}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?Set DATA_ENCRYPTION_KEY in .env (see .env.example)}
+    ports: ['4000:4000']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    profiles: [app]
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    environment:
+      API_INTERNAL_URL: http://api:4000/api/v1
+    ports: ['3000:3000']
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+coverage
+.data
+apps/api/src/generated
+apps/api/prisma/migrations
+package-lock.json
+apps/web/next-env.d.ts

@@ -1,0 +1,53 @@
+{
+  "name": "@orbitora/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ORBITORA API — NestJS modular monolith.",
+  "scripts": {
+    "build": "npm run prisma:generate && tsc -p tsconfig.build.json",
+    "typecheck": "npm run prisma:generate && tsc -p tsconfig.json --noEmit",
+    "dev": "nest start --watch",
+    "start": "node dist/main.js",
+    "test": "npm run prisma:generate && vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:seed": "prisma db seed",
+    "prisma:studio": "prisma studio",
+    "auth:link": "tsx scripts/issue-link.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.6.3",
+    "@nestjs/core": "12.6.3",
+    "@nestjs/platform-express": "12.6.3",
+    "@nestjs/swagger": "12.1.3",
+    "@orbitora/shared": "0.1.0",
+    "@orbitora/types": "0.1.0",
+    "@orbitora/validation": "0.1.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "18.0.10",
+    "helmet": "8.3.1",
+    "jose": "^6.3.1",
+    "pg": "8.23.1",
+    "redis": "^6.4.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.15",
+    "@nestjs/testing": "12.6.3",
+    "@orbitora/config": "0.1.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/pg": "8.23.1",
+    "@types/supertest": "7.2.1",
+    "prisma": "7.10.1",
+    "supertest": "7.3.2",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
+  }
+}

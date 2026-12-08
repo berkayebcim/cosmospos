@@ -1,0 +1,96 @@
+# ORBITORA — API
+
+- Taban yol: `/{API_GLOBAL_PREFIX}` → varsayılan `/api/v1`
+- Canlı OpenAPI: `GET /api/v1/docs` (Swagger UI), `GET /api/v1/docs/openapi.json`
+- Biçim: JSON. Para alanları kuruş cinsinden tam sayıdır (`*Minor`), vergi oranları baz puandır (`*Bps`).
+- Kimlik doğrulama: `Authorization: Bearer <access token>` (15 dk). Aksi belirtilmedikçe her uç nokta oturum ister; `🔓` herkese açık uçları gösterir.
+- Doğrulama: istek gövdeleri `@orbitora/validation` içindeki Zod şemalarıyla doğrulanır; aynı şemalar OpenAPI gövdesini üretir. Hata: `400` + `details: [{ path, message }]`.
+- İdempotency: para hareketi oluşturan uç noktalar `Idempotency-Key` başlığı ister (Faz 6/9).
+
+## Hata gövdesi
+
+Tüm hatalar aynı biçimdedir (`packages/types/src/api.ts` → `ApiErrorBody`):
+
+```json
+{ "statusCode": 404, "error": "NOT_FOUND", "message": "Cannot GET /api/v1/x", "requestId": "0193…" }
+```
+
+`requestId`, yanıtın `X-Request-Id` başlığıyla aynıdır. İstemci kendi `X-Request-Id` değerini (8–64 karakter, `[A-Za-z0-9._-]`) gönderebilir.
+
+## Durum kodları
+
+| Kod | Anlam                                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 400 | Doğrulama hatası (`details` alanında) veya geçersiz/süresi dolmuş bağlantı                                                                |
+| 401 | Oturum yok/geçersiz, yanlış giriş bilgisi veya doğrulama kodu (mesaj bilinçli olarak geneldir)                                            |
+| 403 | Yetki yok; `details.code`: `privilege_escalation`, `plan_limit_reached` (`key`, `limit`), `subscription_required`; askıya alınmış işletme |
+| 404 | Kayıt yok **veya** başka kiracıya / kapsam dışı şubeye ait (varlığı ifşa edilmez)                                                         |
+| 409 | Benzersizlik çakışması, değiştirilemez finansal/denetim kaydı, son sahip kuralı                                                           |
+| 429 | Rate limit; `Retry-After` başlığı                                                                                                         |
+
+## Kimlik doğrulama akışı
+
+1. `POST /auth/login` → `{ status: "authenticated", accessToken, expiresIn }` + `orb_rt` refresh cookie; ya da 2FA gerekiyorsa `{ status: "mfa_required" | "mfa_enrollment_required", challengeToken }` (5 dk, 5 deneme).
+2. `mfa_required` → `POST /auth/mfa/verify` (`code` veya `recoveryCode`). `mfa_enrollment_required` (platform yöneticisi, ilk giriş) → `POST /auth/mfa/enroll/start` → QR/anahtar → `POST /auth/mfa/enroll/confirm` → oturum + 10 kurtarma kodu (bir kez gösterilir).
+3. Access token süresi dolunca `POST /auth/refresh` (cookie + `X-Requested-With: orbitora` başlığı, `credentials: include`). Her çağrı refresh token'ı döndürür.
+4. `POST /auth/logout` (cookie) / `POST /auth/logout-all` (bearer).
+
+Web ve API aynı **site** altında olmalıdır (ör. `app.ornek.com` + `api.ornek.com`), aksi halde `SameSite=Strict` cookie gönderilmez.
+
+## Uç noktalar
+
+### Sistem
+
+| Yöntem | Yol                   | Açıklama                                    | Yanıt                     |
+| ------ | --------------------- | ------------------------------------------- | ------------------------- |
+| GET    | `/api/v1/health`      | Hazır olma: veritabanı erişimi ve gecikmesi | 200 `ok` / 503 `degraded` |
+| GET    | `/api/v1/health/live` | Canlılık: bağımlılıklara dokunmaz           | 200 `{ "status": "ok" }`  |
+
+### Kimlik (`/auth`)
+
+| Yöntem       | Yol                                                          | Yetki                         | Açıklama                                                    |
+| ------------ | ------------------------------------------------------------ | ----------------------------- | ----------------------------------------------------------- |
+| POST         | `/auth/login`                                                | 🔓 (hesap+IP 10/dk, IP 30/dk) | E-posta + parola                                            |
+| POST         | `/auth/mfa/verify`                                           | 🔓                            | 2FA kodu veya kurtarma kodu ile girişi tamamlar             |
+| POST         | `/auth/mfa/enroll/start`, `/auth/mfa/enroll/confirm`         | 🔓 (challenge)                | Zorunlu 2FA kurulumu                                        |
+| POST         | `/auth/refresh`                                              | 🔓 cookie + CSRF başlığı      | Yeni access token, refresh rotasyonu                        |
+| POST         | `/auth/logout`                                               | 🔓 cookie + CSRF başlığı      | Bu oturumu kapatır                                          |
+| POST         | `/auth/logout-all`                                           | oturum                        | Tüm oturumları kapatır                                      |
+| GET          | `/auth/me`                                                   | oturum                        | Kullanıcı, kiracı, izinler, şube kapsamı, rol atamaları     |
+| GET / DELETE | `/auth/sessions`, `/auth/sessions/:id`                       | oturum                        | Açık oturumlar / birini sonlandır                           |
+| POST         | `/auth/password/change`                                      | oturum                        | Mevcut parola ile değiştirir; diğer oturumları kapatır      |
+| POST         | `/auth/mfa/setup`, `/auth/mfa/activate`, `/auth/mfa/disable` | oturum                        | İsteğe bağlı 2FA (platform yöneticisi kapatamaz)            |
+| POST         | `/auth/invitations/inspect`, `/auth/invitations/accept`      | 🔓 token                      | Davet bilgisi / parola belirleyip hesabı etkinleştirir      |
+| POST         | `/auth/password/reset`                                       | 🔓 token                      | Sıfırlama bağlantısıyla yeni parola; tüm oturumları kapatır |
+
+### İşletme yönetimi
+
+| Yöntem              | Yol                                                            | İzin                          | Açıklama                                                                                          |
+| ------------------- | -------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| GET                 | `/branches`                                                    | `branch.view`                 | Kapsamdaki şubeler                                                                                |
+| GET                 | `/branches/:id`                                                | `branch.view`                 | Kapsam dışıysa 404                                                                                |
+| POST                | `/branches`                                                    | `branch.manage` (tüm şubeler) | Paket şube limiti uygulanır                                                                       |
+| PATCH               | `/branches/:id`                                                | `branch.manage` (o şube)      | Düzenle / `isActive` ile pasifleştir                                                              |
+| GET                 | `/users`                                                       | `employee.view`               | Kiracı kullanıcıları (şube kapsamlı kullanıcı yalnızca kendi şubelerindekileri görür)             |
+| POST                | `/users/invitations`                                           | `employee.manage`             | Davetli kullanıcı + rol atamaları; tek kullanımlık davet bağlantısı döner. Paket kullanıcı limiti |
+| PATCH               | `/users/:id`                                                   | `employee.manage`             | Ad, `active`/`disabled` (pasifleştirme oturumları kapatır)                                        |
+| PUT                 | `/users/:id/roles`                                             | `employee.manage`             | Rol atamalarını değiştirir                                                                        |
+| POST                | `/users/:id/invitation-link`, `/users/:id/password-reset-link` | `employee.manage`             | Yeni davet / sıfırlama bağlantısı (öncekiler geçersiz olur)                                       |
+| GET                 | `/roles`, `/roles/permissions`                                 | `employee.view`               | Sistem + özel roller / izin kataloğu                                                              |
+| POST, PATCH, DELETE | `/roles`, `/roles/:id`                                         | `role.manage`                 | Özel roller (sistem rolleri değiştirilemez; atanmış rol silinemez)                                |
+| GET                 | `/audit-logs?entityType=&action=&page=&pageSize=`              | `audit.view`                  | Kiracının denetim kayıtları                                                                       |
+| PUT                 | `/employees/:id/pin`                                           | `employee.manage` (o şube)    | Personel PIN'i belirler                                                                           |
+| POST                | `/employees/pin/verify`                                        | oturum + şube kapsamı         | PIN doğrular (5 hatada 15 dk kilit)                                                               |
+
+Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../security/PERMISSIONS.md).
+
+### Platform (`/platform`)
+
+| Yöntem | Yol                                            | İzin                      | Açıklama                                             |
+| ------ | ---------------------------------------------- | ------------------------- | ---------------------------------------------------- |
+| GET    | `/platform/plans`                              | `platform.tenants.manage` | Aktif paketler                                       |
+| GET    | `/platform/tenants`                            | `platform.tenants.manage` | İşletmeler, abonelik, şube/kullanıcı sayıları        |
+| POST   | `/platform/tenants`                            | `platform.tenants.manage` | İşletme + ilk şube + deneme aboneliği + sahip daveti |
+| POST   | `/platform/tenants/:id/suspend`, `/reactivate` | `platform.tenants.manage` | Askıya alma tüm oturumları kapatır                   |
+
+Sonraki fazlarda eklenen her uç nokta bu tablolara ve Swagger'a eklenir.

@@ -1,0 +1,10 @@
+{
+  "extends": "@orbitora/config/tsconfig/nest.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "types": ["node"],
+    "noEmitOnError": true
+  },
+  "include": ["src", "test", "scripts", "prisma", "prisma.config.ts", "vitest.config.ts"]
+}

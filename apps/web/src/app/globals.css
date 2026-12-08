@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@import '@orbitora/ui/tokens.css';
+
+/* Map ORBITORA tokens into Tailwind's theme so utilities follow light/dark. */
+@theme inline {
+  --color-navy: var(--orb-deep-navy);
+  --color-emerald: var(--orb-emerald);
+  --color-background: var(--orb-background);
+  --color-surface: var(--orb-surface);
+  --color-surface-muted: var(--orb-surface-muted);
+  --color-border: var(--orb-border);
+  --color-foreground: var(--orb-text-primary);
+  --color-muted: var(--orb-text-secondary);
+  --color-primary: var(--orb-primary);
+  --color-primary-foreground: var(--orb-primary-foreground);
+  --color-success: var(--orb-success);
+  --color-warning: var(--orb-warning);
+  --color-danger: var(--orb-danger);
+  --color-info: var(--orb-info);
+  --radius-card: var(--orb-radius-md);
+  --radius-card-lg: var(--orb-radius-lg);
+  --shadow-card: var(--orb-shadow-sm);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--orb-background);
+  color: var(--orb-text-primary);
+}
+
+body {
+  background: var(--orb-background);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes orb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:focus-visible {
+  outline-color: var(--orb-primary);
+}

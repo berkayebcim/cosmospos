@@ -1,0 +1,49 @@
+{
+  "name": "orbitora",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ORBITORA — Restaurant Management Platform. A product by Orbit's Code.",
+  "license": "UNLICENSED",
+  "author": "Orbit's Code",
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": ">=24.7.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w @orbitora/types && npm run build -w @orbitora/shared && npm run build -w @orbitora/validation && npm run build -w @orbitora/ui",
+    "build": "npm run build:packages && npm run build -w @orbitora/api -w @orbitora/web",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build:packages && npm run test --workspaces --if-present",
+    "db:start": "node infra/scripts/dev-db.mjs",
+    "db:migrate": "npm run prisma:migrate:dev -w @orbitora/api",
+    "db:deploy": "npm run prisma:migrate:deploy -w @orbitora/api",
+    "db:seed": "npm run prisma:seed -w @orbitora/api",
+    "dev:api": "npm run dev -w @orbitora/api",
+    "dev:web": "npm run dev -w @orbitora/web",
+    "docs:permissions": "node infra/scripts/generate-permissions-doc.mjs && prettier --write docs/security/PERMISSIONS.md"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "embedded-postgres": "18.7.0-beta.19"
+  },
+  "allowScripts": {
+    "@embedded-postgres/windows-x64@18.7.0-beta.19": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  }
+}

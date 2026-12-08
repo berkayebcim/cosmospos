@@ -1,0 +1,42 @@
+# Changelog
+
+Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [SemVer](https://semver.org/lang/tr/) sürümlemeyi izler.
+
+## [Unreleased]
+
+### Analiz ve planlama (2026-12-08)
+
+- Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
+
+### Faz 2 — Kimlik, kiracı, yetki (2026-12-09)
+
+#### Eklendi
+
+- Kimlik doğrulama: Argon2id parola, 15 dk access token + `HttpOnly` refresh cookie, rotasyon ve yeniden kullanımda aile iptali, CSRF başlığı + Origin kontrolü, hesap kilitleme, oturum listesi ve sonlandırma.
+- TOTP 2FA (platform yöneticileri için zorunlu, AES-256-GCM şifreli sır, tekrar kullanım engeli, kurtarma kodları); davet ve parola sıfırlama bağlantıları (`npm run auth:link`); personel PIN'i.
+- PostgreSQL RLS: tüm kiracı tablolarında politika, API'nin RLS'e tabi `orbitora_app` rolüyle çalışması, `withTenant` / `withSystem`.
+- Yetkilendirme: global guard, `@RequirePermissions`, şube kapsamlı izinler, yetki yükseltme engeli, son sahip koruması; paket limitleri (şube, kullanıcı).
+- Uç noktalar: şubeler, kullanıcılar ve davetler, roller, denetim kayıtları, personel PIN, platform işletme yönetimi (oluşturma, askıya alma).
+- Rate limit (bellek / Redis), denetim kaydı yazıcısı.
+- Web: giriş (2FA ve kurtarma kodu adımlarıyla), davet kabul, parola sıfırlama, hesap sayfası (profil, parola, 2FA, oturumlar).
+- 47 yeni test (toplam 107), kiracılar arası erişim ve RLS testleri dahil.
+
+#### Değişti
+
+- Şube müdürü rolüne `kitchen.process` ve `service.process` eklendi (garson/mutfak personeli davet edebilmesi için).
+- `JWT_REFRESH_SECRET` kaldırıldı (refresh token opak ve hash'li); `JWT_ACCESS_SECRET`, `DATA_ENCRYPTION_KEY` zorunlu.
+
+### Faz 1 — Altyapı (2026-12-08)
+
+#### Eklendi
+
+- npm workspaces monoreposu: `apps/api`, `apps/web`, `packages/{shared,types,validation,ui,config}`.
+- PostgreSQL 18 şeması (60 tablo, 41 enum, Prisma 7) ve 3 migration: başlangıç şeması, bütünlük kısıtları (append-only trigger'lar, kısmi unique index'ler, CHECK'ler), ledger hata kodları.
+- İdempotent seed: 14 alerjen, izin kataloğu, 9 sistem rolü, Starter/Pro/Enterprise paketleri ve özellik limitleri, parolasız platform admin, "Orbitora Demo Restaurant" demo kiracısı (2 şube, 14 masa + QR, istasyonlar, menü, reçeteler, stok kartları, 5 personel).
+- NestJS API: Zod ile doğrulanan ortam, Prisma servisi, `/health` ve `/health/live`, helmet, CORS allowlist, request id, tek tip hata gövdesi, Swagger.
+- Next.js web: Tailwind 4 + ORBITORA token'ları (açık/koyu tema, reduced-motion), Inter, giriş sayfası ve canlı sistem durumu sayfası.
+- Ortak paketler: kuruş bazlı para/vergi/bölme yardımcıları, sipariş ve mutfak durum makineleri, izin kataloğu, ortak Zod şemaları.
+- Docker: API (runtime + migrate hedefleri), Web (standalone), docker-compose (PostgreSQL, Redis, MinIO, migrate, api, web).
+- Docker'sız geliştirme için gömülü PostgreSQL betiği (`npm run db:start`).
+- GitHub Actions CI: format, lint, typecheck, migration uygulama, migration drift kontrolü, testler, build, audit, Docker imaj build.
+- Dokümanlar: PRD, mimari, veritabanı + ERD, API, güvenlik, yetkiler, ödeme, ortam, deployment, test, yol haritası.

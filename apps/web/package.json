@@ -1,0 +1,32 @@
+{
+  "name": "@orbitora/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ORBITORA web — landing, platform admin, restaurant panel, KDS, waiter, POS and QR menu.",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "next typegen && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@orbitora/shared": "0.1.0",
+    "@orbitora/types": "0.1.0",
+    "@orbitora/ui": "0.1.0",
+    "@orbitora/validation": "0.1.0",
+    "next": "16.5.1",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@orbitora/config": "0.1.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,52 @@
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
+
+/** Authenticated principal resolved from the access token AND the database on every request. */
+export interface AuthContext {
+  userId: string;
+  email: string;
+  /** NULL for platform administrators. */
+  tenantId: string | null;
+  sessionId: string;
+  isPlatformAdmin: boolean;
+  /** Union of permissions across all role assignments. */
+  permissions: ReadonlySet<string>;
+  /** Permissions per branch; key '*' holds tenant-wide assignments. */
+  branchPermissions: ReadonlyMap<string, ReadonlySet<string>>;
+  branchScope: 'all' | readonly string[];
+}
+
+export const ALL_BRANCHES = '*';
+
+/** Whether the principal holds `permission`, optionally for a specific branch. */
+export function can(ctx: AuthContext, permission: string, branchId?: string | null): boolean {
+  if (branchId === undefined) return ctx.permissions.has(permission);
+  if (ctx.branchPermissions.get(ALL_BRANCHES)?.has(permission)) return true;
+  if (branchId === null) return false; // tenant-wide action needs a tenant-wide grant
+  return ctx.branchPermissions.get(branchId)?.has(permission) ?? false;
+}
+
+export function assertCan(ctx: AuthContext, permission: string, branchId?: string | null): void {
+  if (!can(ctx, permission, branchId)) {
+    throw new ForbiddenException('Bu işlem için yetkiniz yok.');
+  }
+}
+
+export function canAccessBranch(ctx: AuthContext, branchId: string): boolean {
+  return ctx.branchScope === 'all' || ctx.branchScope.includes(branchId);
+}
+
+/**
+ * Branch-scoped users get 404 (not 403) for branches outside their scope, so
+ * the existence of other branches is not disclosed.
+ */
+export function assertBranchAccess(ctx: AuthContext, branchId: string): void {
+  if (!canAccessBranch(ctx, branchId)) throw new NotFoundException('Şube bulunamadı.');
+}
+
+/** Tenant id of the principal; platform administrators have no tenant scope. */
+export function tenantOf(ctx: AuthContext): string {
+  if (!ctx.tenantId) {
+    throw new ForbiddenException('Bu işlem bir işletme hesabı gerektirir.');
+  }
+  return ctx.tenantId;
+}
