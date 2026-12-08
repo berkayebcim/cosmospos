@@ -29,25 +29,4 @@ export function Card({
   );
 }
 
-export function Badge({
-  tone = 'neutral',
-  children,
-}: {
-  tone?: 'neutral' | 'success' | 'warning' | 'info';
-  children: ReactNode;
-}) {
-  const tones = {
-    neutral: 'bg-surface-muted text-muted',
-    success: 'bg-success/12 text-success',
-    warning:
-      'bg-warning/15 text-[color-mix(in_srgb,var(--orb-warning)_70%,var(--orb-text-primary))]',
-    info: 'bg-info/12 text-info',
-  } as const;
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}
-    >
-      {children}
-    </span>
-  );
-}
+export { Badge } from './badge';

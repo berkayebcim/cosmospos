@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { emailSchema, idSchema, passwordSchema, slugSchema } from './common';
+import {
+  currencySchema,
+  emailSchema,
+  idSchema,
+  passwordSchema,
+  slugSchema,
+  timezoneSchema,
+} from './common';
 
 export const loginSchema = z.object({
   email: emailSchema,
@@ -60,16 +67,55 @@ export const verifyPinSchema = z.object({ employeeId: idSchema, pin: pinSchema }
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().nullable();
 
+const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'SS:DD biçiminde saat girin');
+const openingInterval = z
+  .object({ open: timeOfDay, close: timeOfDay })
+  .refine((v) => v.open !== v.close, { message: 'Açılış ve kapanış aynı olamaz', path: ['close'] });
+export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+/** Weekly hours in branch local time; a close earlier than open runs past midnight. */
+const toMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+/** True when two same-day intervals share any minute (closing past midnight counts to 24:00+). */
+export function intervalsOverlap(intervals: { open: string; close: string }[]): boolean {
+  const spans = intervals
+    .map(({ open, close }) => {
+      const start = toMinutes(open);
+      let end = toMinutes(close);
+      if (end <= start) end += 24 * 60;
+      return [start, end] as const;
+    })
+    .sort((a, b) => a[0] - b[0]);
+  return spans.some((s, i) => i > 0 && s[0] < spans[i - 1]![1]);
+}
+export const openingHoursSchema = z.partialRecord(
+  z.enum(WEEKDAYS),
+  z
+    .array(openingInterval)
+    .max(3)
+    .refine((v) => !intervalsOverlap(v), { message: 'Aynı gündeki saat aralıkları çakışamaz' }),
+);
+
 export const branchCreateSchema = z.object({
   name: z.string().trim().min(2).max(120),
   slug: slugSchema,
   addressLine: optionalText(300),
   city: optionalText(80),
   district: optionalText(80),
+  postalCode: optionalText(16),
   phone: optionalText(32),
   email: emailSchema.optional().nullable(),
-  timezone: z.string().max(64).default('Europe/Istanbul'),
+  taxOffice: optionalText(120),
+  taxNumber: z
+    .string()
+    .trim()
+    .regex(/^\d{10,11}$/, 'Vergi/T.C. kimlik numarası 10-11 haneli olmalı')
+    .optional()
+    .nullable(),
+  timezone: timezoneSchema.default('Europe/Istanbul'),
+  currency: currencySchema.default('TRY'),
   defaultTaxRateBps: z.number().int().min(0).max(10_000).default(1000),
+  openingHours: openingHoursSchema.optional(),
+  stockDeduction: z.enum(['on_accept', 'on_ready', 'on_payment']).optional(),
+  requireKitchenAcceptance: z.boolean().optional(),
 });
 export const branchUpdateSchema = branchCreateSchema
   .omit({ slug: true })

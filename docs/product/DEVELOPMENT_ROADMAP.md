@@ -61,6 +61,8 @@ flowchart LR
 
 ### Faz 3 — Tasarım sistemi ve kabuklar
 
+> Teslim edildi; ayrıntılar [PHASE-03.md](progress/PHASE-03.md)'de. Plandan sapmalar: bileşenler `apps/web/src/components/ui`'de (tek tüketici); ayrı bileşen kataloğu sayfası yapılmadı (her bileşen gerçek ekranda kullanılıyor, göstermelik sayfa kuralı); KDS/POS/QR menü kabukları veri fazlarına (5, 7, 9); host bazlı yönlendirme alan adı kararı (OI-05) sonrasına.
+
 - **Marka:** logo sistemi (ana, O sembolü, yatay, dikey, açık/koyu, favicon, uygulama ikonu, SVG), imza bileşenleri, CI'da eski marka adı taraması.
 - **Bileşenler:** [SCREEN_INVENTORY.md §2](SCREEN_INVENTORY.md) listesinin tamamı; Storybook benzeri bir bileşen kataloğu sayfası (yalnızca geliştirme ortamında).
 - **Kabuklar:** platform paneli, restoran paneli (21 öğeli sidebar, şube seçici, bildirim zili, kullanıcı menüsü, "Powered by Orbit's Code" footer), KDS/POS operasyon kabukları, QR menü kabuğu; host bazlı yönlendirme.

@@ -48,3 +48,55 @@ body {
 :focus-visible {
   outline-color: var(--orb-primary);
 }
+
+/* --- Overlay motion (disabled by the reduced-motion rule in tokens.css) --- */
+@keyframes orb-fade-scale {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes orb-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes orb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+dialog.orb-dialog[open] {
+  animation: orb-fade-scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.orb-drawer[open] {
+  animation: orb-slide-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog[open]::backdrop {
+  animation: orb-fade 200ms ease-out;
+}
+.orb-pop {
+  animation: orb-fade-scale 150ms ease-out;
+  transform-origin: top right;
+}
+.orb-toast {
+  animation: orb-fade-scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.orb-page {
+  animation: orb-rise 260ms ease-out;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}

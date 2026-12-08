@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="ORBITORA">
+  <g transform="translate(0 0) scale(1)">
+    <g transform="translate(24 24) rotate(-28)" fill="none" stroke="#0F9D83" stroke-linecap="round">
+      <path d="M -21 0 A 21 7.5 0 0 1 21 0" stroke-width="2.25" stroke-opacity="0.45"/>
+    </g>
+    <circle cx="24" cy="24" r="12.5" fill="none" stroke="#172B3A" stroke-width="5"/>
+    <g transform="translate(24 24) rotate(-28)" fill="none" stroke="#0F9D83" stroke-linecap="round">
+      <path d="M -21 0 A 21 7.5 0 0 0 21 0" stroke-width="2.25"/>
+      <circle cx="15.6" cy="5" r="3.4" fill="#0F9D83" stroke="none"/>
+    </g>
+  </g>
+</svg>

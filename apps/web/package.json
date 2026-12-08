@@ -11,14 +11,18 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "@orbitora/shared": "0.1.0",
     "@orbitora/types": "0.1.0",
     "@orbitora/ui": "0.1.0",
     "@orbitora/validation": "0.1.0",
+    "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@orbitora/config": "0.1.0",

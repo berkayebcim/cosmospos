@@ -58,7 +58,9 @@ async function parseError(res: Response): Promise<ApiError> {
   const message =
     res.status === 429
       ? 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.'
-      : (body.message ?? 'Beklenmeyen bir hata oluştu.');
+      : res.status === 400 && Array.isArray(body.details)
+        ? 'Girdiğiniz bilgileri kontrol edin.'
+        : (body.message ?? 'Beklenmeyen bir hata oluştu.');
   return new ApiError(res.status, message, body.details);
 }
 

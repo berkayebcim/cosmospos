@@ -28,6 +28,15 @@ datasource db {
 // Enums
 // ----------------------------------------------------------------------------
 
+/// OI-27 controlled support access lifecycle.
+enum SupportAccessStatus {
+  requested
+  approved
+  rejected
+  revoked
+  cancelled
+}
+
 enum TenantStatus {
   trial
   active
@@ -421,6 +430,7 @@ model Tenant {
   auditLogs            AuditLog[]
   files                File[]
   integrations         Integration[]
+  supportAccessGrants  SupportAccessGrant[]
 
   @@index([status])
   @@map("tenants")
@@ -1706,6 +1716,33 @@ model Notification {
   @@index([tenantId, branchId, createdAt])
   @@index([userId, readAt])
   @@map("notifications")
+}
+
+/// OI-27: a platform admin asks for time-boxed, read-only access to one
+/// tenant's data; a tenant user with `tenant.settings.manage` approves or
+/// rejects it and may revoke it at any time. Without an approved, unexpired,
+/// unrevoked grant the platform cannot read tenant data.
+model SupportAccessGrant {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  tenantId       String              @map("tenant_id") @db.Uuid
+  requestedById  String              @map("requested_by_id") @db.Uuid
+  reason         String
+  durationHours  Int                 @map("duration_hours")
+  status         SupportAccessStatus @default(requested)
+  decidedById    String?             @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime?           @map("decided_at") @db.Timestamptz(3)
+  decisionNote   String?             @map("decision_note")
+  expiresAt      DateTime?           @map("expires_at") @db.Timestamptz(3)
+  revokedAt      DateTime?           @map("revoked_at") @db.Timestamptz(3)
+  lastAccessedAt DateTime?           @map("last_accessed_at") @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, status])
+  @@index([status, expiresAt])
+  @@map("support_access_grants")
 }
 
 /// Append-only audit trail. tenant_id NULL = platform-level action.

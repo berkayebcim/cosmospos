@@ -82,15 +82,45 @@ Web ve API aynı **site** altında olmalıdır (ör. `app.ornek.com` + `api.orne
 | PUT                 | `/employees/:id/pin`                                           | `employee.manage` (o şube)    | Personel PIN'i belirler                                                                           |
 | POST                | `/employees/pin/verify`                                        | oturum + şube kapsamı         | PIN doğrular (5 hatada 15 dk kilit)                                                               |
 
+### Personel, vardiya, müşteri, işletme (Faz 3)
+
+| Yöntem      | Yol                                                    | İzin                            | Açıklama                                                                                        |
+| ----------- | ------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| GET         | `/employees?branchId=&search=&active=&page=&pageSize=` | `employee.view` (şube kapsamlı) | Personel kartları                                                                               |
+| GET         | `/employees/:id`                                       | `employee.view`                 | Kapsam dışıysa 404                                                                              |
+| POST, PATCH | `/employees`, `/employees/:id`                         | `employee.manage` (o şube)      | Kart oluştur/düzenle; yalnızca aynı kiracının kullanıcısına bağlanır; pasifleştirme PIN'i siler |
+| DELETE      | `/employees/:id/pin`                                   | `employee.manage`               | PIN'i kaldırır                                                                                  |
+| GET         | `/shifts?branchId=&from=&to=`                          | `shift.view`                    | En fazla 62 günlük aralık                                                                       |
+| POST, PATCH | `/shifts`, `/shifts/:id`                               | `shift.manage`                  | En fazla 24 saat; aynı personelde çakışan vardiya 409                                           |
+| POST        | `/shifts/:id/cancel`, `/clock-in`, `/clock-out`        | `shift.manage`                  | Giriş: başlangıçtan 2 saat önce ile bitiş arasında                                              |
+| GET         | `/customers?search=&page=&pageSize=`                   | `customer.view`                 | Müşteri kartları                                                                                |
+| POST, PATCH | `/customers`, `/customers/:id`                         | `customer.manage`               | KVKK aydınlatma ve pazarlama izni zaman damgasıyla                                              |
+| DELETE      | `/customers/:id`                                       | `customer.manage`               | Kişisel veriyi siler (anonimleştirme); denetim kaydına kişisel veri yazılmaz                    |
+| GET         | `/tenant`                                              | oturum                          | İşletme profili, abonelik, kullanım/limitler                                                    |
+| PATCH       | `/tenant`                                              | `tenant.settings.manage`        | Ad, unvan, iletişim, web sitesi (yalnızca https)                                                |
+| GET         | `/tenant/support-access`                               | `tenant.settings.manage`        | Destek erişimi talepleri                                                                        |
+| POST        | `/tenant/support-access/:id/decision`, `/:id/revoke`   | `tenant.settings.manage`        | Onay (süre kısaltılabilir, uzatılamaz) / ret / geri alma                                        |
+| GET         | `/notifications?unread=&page=`                         | oturum                          | Kullanıcının bildirimleri ve okunmamış sayısı                                                   |
+| POST        | `/notifications/:id/read`, `/notifications/read-all`   | oturum                          | Okundu işaretle                                                                                 |
+
 Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../security/PERMISSIONS.md).
 
 ### Platform (`/platform`)
 
-| Yöntem | Yol                                            | İzin                      | Açıklama                                             |
-| ------ | ---------------------------------------------- | ------------------------- | ---------------------------------------------------- |
-| GET    | `/platform/plans`                              | `platform.tenants.manage` | Aktif paketler                                       |
-| GET    | `/platform/tenants`                            | `platform.tenants.manage` | İşletmeler, abonelik, şube/kullanıcı sayıları        |
-| POST   | `/platform/tenants`                            | `platform.tenants.manage` | İşletme + ilk şube + deneme aboneliği + sahip daveti |
-| POST   | `/platform/tenants/:id/suspend`, `/reactivate` | `platform.tenants.manage` | Askıya alma tüm oturumları kapatır                   |
+| Yöntem     | Yol                                                          | İzin                                      | Açıklama                                                                                 |
+| ---------- | ------------------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| GET        | `/platform/plans`                                            | `platform.tenants.manage`                 | Aktif paketler                                                                           |
+| GET        | `/platform/tenants`                                          | `platform.tenants.manage`                 | İşletmeler, abonelik, şube/kullanıcı sayıları                                            |
+| POST       | `/platform/tenants`                                          | `platform.tenants.manage`                 | İşletme + ilk şube + deneme aboneliği + sahip daveti                                     |
+| POST       | `/platform/tenants/:id/suspend`, `/reactivate`               | `platform.tenants.manage`                 | Askıya alma tüm oturumları kapatır                                                       |
+| GET        | `/platform/metrics`                                          | `platform.metrics.view`                   | Kiracı durumları, şube/kullanıcı sayıları, 12 aylık yeni kiracı serisi                   |
+| GET        | `/platform/tenants?search=&status=&page=`                    | `platform.tenants.manage`                 | Sayfalı liste                                                                            |
+| GET, PATCH | `/platform/tenants/:id`                                      | `platform.tenants.manage`                 | Detay (sahipler, platform işlemleri) / ad ve unvan                                       |
+| POST       | `/platform/tenants/:id/owners/:userId/invitation-link`       | `platform.tenants.manage`                 | Kabul edilmemiş sahip davetini yeniler                                                   |
+| GET        | `/platform/audit-logs?tenantId=&platformOnly=&action=&page=` | `platform.tenants.manage`                 | Tüm denetim kayıtları                                                                    |
+| GET        | `/platform/support-access`                                   | `platform.support_access`                 | Tüm destek erişimi talepleri                                                             |
+| POST       | `/platform/tenants/:id/support-access`                       | `platform.support_access`                 | Süreli erişim talebi (1–72 saat, gerekçe zorunlu); kiracı yöneticilerine bildirim        |
+| POST       | `/platform/support-access/:id/cancel`                        | `platform.support_access`                 | Bekleyen talebi iptal eder / açık erişimi sonlandırır                                    |
+| GET        | `/platform/tenants/:id/support/overview`                     | `platform.support_access` + onaylı erişim | Salt okunur özet; her çağrı kiracının denetim kaydına `support_access.data_viewed` yazar |
 
 Sonraki fazlarda eklenen her uç nokta bu tablolara ve Swagger'a eklenir.

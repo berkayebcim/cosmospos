@@ -13,7 +13,7 @@ describe('safeNextPath', () => {
       'javascript:alert(1)',
       '',
     ]) {
-      expect(safeNextPath(bad)).toBe('/account');
+      expect(safeNextPath(bad)).toBe('/app');
     }
   });
 });

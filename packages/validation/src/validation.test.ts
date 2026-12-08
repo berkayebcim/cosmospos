@@ -5,6 +5,8 @@ import {
   taxRateBpsSchema,
   timezoneSchema,
   demoRequestSchema,
+  intervalsOverlap,
+  openingHoursSchema,
 } from './index';
 
 describe('parseApiEnv', () => {
@@ -67,5 +69,34 @@ describe('common schemas', () => {
     const input = { fullName: 'Ayşe Y', companyName: 'Demo Lokanta', email: 'a@example.com' };
     expect(demoRequestSchema.safeParse({ ...input, kvkkConsent: false }).success).toBe(false);
     expect(demoRequestSchema.safeParse({ ...input, kvkkConsent: true }).success).toBe(true);
+  });
+});
+
+describe('openingHoursSchema', () => {
+  it('accepts split shifts and past-midnight closing', () => {
+    expect(
+      openingHoursSchema.safeParse({
+        mon: [
+          { open: '09:00', close: '14:00' },
+          { open: '18:00', close: '02:00' },
+        ],
+      }).success,
+    ).toBe(true);
+  });
+  it('rejects overlapping intervals on the same day', () => {
+    expect(
+      openingHoursSchema.safeParse({
+        mon: [
+          { open: '09:00', close: '23:00' },
+          { open: '18:00', close: '23:00' },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      intervalsOverlap([
+        { open: '20:00', close: '02:00' },
+        { open: '22:00', close: '23:00' },
+      ]),
+    ).toBe(true);
   });
 });

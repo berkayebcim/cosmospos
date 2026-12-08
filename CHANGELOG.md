@@ -8,6 +8,24 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 3 — Tasarım sistemi, kabuklar, yönetim ekranları (2026-12-09)
+
+#### Eklendi
+
+- Logo sistemi (sembol, yatay/dikey, açık/koyu, uygulama ikonu, favicon, manifest), `npm run brand:assets`, `npm run brand:check` ve CI adımı.
+- Tasarım sistemi bileşenleri, açık/koyu tema, restoran ve platform panel kabukları (şube seçici, bildirimler, kullanıcı menüsü, mobil menü).
+- Restoran paneli: genel bakış, personel kartları, panel hesapları, vardiyalar, müşteriler, şubeler, ayarlar (işletme, roller, destek erişimi, denetim kayıtları).
+- Platform paneli: genel bakış ve metrikler, restoranlar (oluşturma, detay, düzenleme, askıya alma, davet yenileme), destek erişimi, denetim kayıtları.
+- API: personel kartları, vardiyalar, müşteriler, bildirimler, işletme profili, platform metrikleri/detay/denetim, kontrollü destek erişimi (OI-27).
+- Veritabanı: `support_access_grants`, `tenants` tablosunda RLS.
+- CI: Docker imajlarıyla tam yığın duman testi.
+- 30 yeni test (toplam 137).
+
+#### Değişti
+
+- `GET /platform/tenants` artık sayfalı (`items`, `page`, `pageSize`, `total`).
+- Şube çalışma saatlerinde aynı gün çakışan aralıklar reddedilir.
+
 ### Faz 2 — Kimlik, kiracı, yetki (2026-12-09)
 
 #### Eklendi

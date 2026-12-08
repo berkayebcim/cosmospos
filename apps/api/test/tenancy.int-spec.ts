@@ -498,9 +498,12 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
 
       const list = await request(server)
         .get(`${API}/platform/tenants`)
+        .query({ search: `platform-${id}` })
         .set(bearer(accessToken))
         .expect(200);
-      expect(list.body.some((x: { id: string }) => x.id === created.body.tenant.id)).toBe(true);
+      expect(list.body.items.some((x: { id: string }) => x.id === created.body.tenant.id)).toBe(
+        true,
+      );
 
       await request(server)
         .post(`${API}/platform/tenants`)

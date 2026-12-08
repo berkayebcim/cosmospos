@@ -50,3 +50,19 @@ export function tenantOf(ctx: AuthContext): string {
   }
   return ctx.tenantId;
 }
+
+/** Branches where the principal holds `permission`: 'all' for a tenant-wide grant. */
+export function branchesWith(ctx: AuthContext, permission: string): 'all' | string[] {
+  if (ctx.branchPermissions.get(ALL_BRANCHES)?.has(permission)) return 'all';
+  const ids: string[] = [];
+  for (const [branchId, perms] of ctx.branchPermissions) {
+    if (branchId !== ALL_BRANCHES && perms.has(permission)) ids.push(branchId);
+  }
+  return ids;
+}
+
+/** Prisma `where` fragment restricting `branchId` to branches with `permission`. */
+export function branchWhere(ctx: AuthContext, permission: string): { branchId?: { in: string[] } } {
+  const scope = branchesWith(ctx, permission);
+  return scope === 'all' ? {} : { branchId: { in: scope } };
+}

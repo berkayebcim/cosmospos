@@ -48,6 +48,17 @@ Tetikleyiciler `ORBITORA_IMMUTABLE:` önekli `raise_exception` hatası üretir; 
 | `users.failed_login_count`, `locked_until`                   | Hesap kilitleme                                                                                                                                              |
 | `employees.pin_hash`, `pin_failed_count`, `pin_locked_until` | Personel PIN'i (Argon2id) ve kilidi                                                                                                                          |
 
+### 2.3 Destek erişimi ve kiracı tablosu (Faz 3)
+
+| Tablo / kural                                           | Amaç                                                                                                                                                                         |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `support_access_grants`                                 | Platform yöneticisinin kiracı verisine süreli erişim talebi: `requested → approved / rejected / cancelled`, `approved → revoked`; gerekçe, süre, karar notu, son görüntüleme |
+| CHECK `duration_hours BETWEEN 1 AND 72`                 | Talep ve onay süresi sınırı                                                                                                                                                  |
+| CHECK onaylı ⇒ `expires_at`, `decided_at` dolu          | Süresiz onay olamaz                                                                                                                                                          |
+| Kısmi unique (`tenant_id`) `WHERE status = 'requested'` | Kiracı başına tek bekleyen talep                                                                                                                                             |
+| RLS                                                     | Standart kiracı politikası; kiracı yalnızca kendi taleplerini görür                                                                                                          |
+| `tenants` RLS                                           | `orbitora_rls_bypass() OR id = orbitora_current_tenant()` — kiracı bağlamında yalnızca kendi kiracı satırı görünür                                                           |
+
 ## 3. ERD (çekirdek ilişkiler)
 
 ```mermaid

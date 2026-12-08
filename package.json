@@ -28,7 +28,9 @@
     "db:seed": "npm run prisma:seed -w @orbitora/api",
     "dev:api": "npm run dev -w @orbitora/api",
     "dev:web": "npm run dev -w @orbitora/web",
-    "docs:permissions": "node infra/scripts/generate-permissions-doc.mjs && prettier --write docs/security/PERMISSIONS.md"
+    "docs:permissions": "node infra/scripts/generate-permissions-doc.mjs && prettier --write docs/security/PERMISSIONS.md",
+    "brand:check": "node infra/scripts/check-brand.mjs",
+    "brand:assets": "node infra/scripts/generate-brand-assets.mjs && prettier --write apps/web/public/brand apps/web/src/app/icon.svg"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

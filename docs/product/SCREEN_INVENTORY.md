@@ -20,7 +20,9 @@
 | Dil             | Türkçe, para `tr-TR` biçimi, tarih/saat şube saat diliminde                                                                                       |
 | Doğrulama       | Her ekran için Playwright E2E + görsel kontrol (açık/koyu, mobil/masaüstü)                                                                        |
 
-## 2. Tasarım sistemi bileşenleri (Faz 3 — `packages/ui`)
+## 2. Tasarım sistemi bileşenleri (Faz 3 — `apps/web/src/components/ui`)
+
+> Faz 3 notu: React bileşenleri tek tüketici olan web uygulamasında tutulur; `packages/ui` tasarım token'larını taşır. Operasyon (KDS, POS) ve QR menü grubu bileşenleri kendi fazlarında, gerçek veriyle birlikte eklenir. Combobox, DatePicker, Tooltip, CommandPalette, LineChart/DonutChart/Heatmap ihtiyaç duyan ilk ekranla gelir.
 
 | Grup      | Bileşenler                                                                                                                                                                                                  |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

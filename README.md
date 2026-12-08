@@ -13,7 +13,8 @@ ORBITORA; QR menüden siparişe, mutfaktan garsona, kasadan stok ve raporlamaya 
 | ----------------------------- | ---------------------------------------------------------- |
 | 1 — Altyapı, veritabanı, CI   | ✅ Tamamlandı ([rapor](docs/product/progress/PHASE-01.md)) |
 | 2 — Kimlik, kiracı, rol/izin  | ✅ Tamamlandı ([rapor](docs/product/progress/PHASE-02.md)) |
-| 3 — Tasarım sistemi, kabuklar | Sıradaki                                                   |
+| 3 — Tasarım sistemi, kabuklar | ✅ Tamamlandı ([rapor](docs/product/progress/PHASE-03.md)) |
+| 4 — Menü ve ürünler           | Sıradaki                                                   |
 
 Tam plan: [Geliştirme yol haritası](docs/product/DEVELOPMENT_ROADMAP.md).
 

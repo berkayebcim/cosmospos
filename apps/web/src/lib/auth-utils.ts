@@ -1,7 +1,7 @@
 /** Pure helpers shared by the auth pages (unit tested). */
 
 /** Only same-origin relative paths are allowed as post-login redirects. */
-export function safeNextPath(raw: string | null | undefined, fallback = '/account'): string {
+export function safeNextPath(raw: string | null | undefined, fallback = '/app'): string {
   if (!raw) return fallback;
   if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return fallback;
   try {
