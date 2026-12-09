@@ -78,7 +78,11 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-05.md](progress/PHASE-05.md)'de. Sepet ve sipariş gönderme Faz 6'da sipariş API'siyle birlikte gelir (sahte buton bırakılmadı).
 
-### Faz 6–13
+### Faz 6 — Siparişler
+
+> Teslim edildi; ayrıntılar [PHASE-06.md](progress/PHASE-06.md)'de. Mutfak fişleri ve istasyon yönlendirmesi Faz 7 (KDS) ile birlikte; garsonun sipariş alma ekranı Faz 8'de.
+
+### Faz 7–13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

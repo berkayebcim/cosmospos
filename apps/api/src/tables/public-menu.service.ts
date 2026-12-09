@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { PublicMenu, PublicProduct, StockStatus } from '@orbitora/types';
 import { MEDIA_SELECT, mediaRef } from '../files/files.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
@@ -44,6 +44,21 @@ export class PublicMenuService {
     if (!qr)
       throw new NotFoundException('Bu QR kod geçerli değil. Lütfen personelden yardım isteyin.');
     return { tenantId: qr.tenantId, branchId: qr.branchId, tableId: qr.tableId, qrId: qr.id };
+  }
+
+  /** Like resolve(), but refuses orders while the branch is closed (unknown hours = allowed). */
+  async resolveForOrdering(token: string): Promise<ResolvedQr> {
+    const r = await this.resolve(token);
+    const branch = await this.prisma.withTenant(r.tenantId, (tx) =>
+      tx.branch.findUniqueOrThrow({
+        where: { id: r.branchId },
+        select: { openingHours: true, timezone: true },
+      }),
+    );
+    if (isOpenNow(branch.openingHours, branch.timezone) === false) {
+      throw new ConflictException('Şube şu an kapalı; sipariş alınamıyor.');
+    }
+    return r;
   }
 
   async menu(token: string): Promise<PublicMenu> {

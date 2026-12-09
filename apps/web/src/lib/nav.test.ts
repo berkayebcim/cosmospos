@@ -8,10 +8,10 @@ describe('navigation', () => {
   });
 
   it('hides screens that are not built yet, even with permission (OI-38)', () => {
-    const all = new Set(['order.view', 'employee.view', 'branch.view']);
+    const all = new Set(['stock.view', 'employee.view', 'branch.view']);
     const hrefs = visibleNav(RESTAURANT_NAV, all).map((i) => i.href);
     expect(hrefs).toContain('/app/staff');
-    expect(hrefs).not.toContain('/app/orders');
+    expect(hrefs).not.toContain('/app/stock');
   });
 
   it('hides screens the user has no permission for', () => {

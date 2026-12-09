@@ -8,6 +8,14 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 6 — Siparişler (2026-12-09)
+
+#### Eklendi
+
+- Sipariş motoru: sunucu tarafı fiyatlama (şube fiyatı, varyant, ekstra), KDV dahil tutardan KDV ayrıştırma, ürün anlık görüntüsü, idempotent oluşturma, şube bazlı kesintisiz sipariş/adisyon numarası, masa oturumu ve adisyon açılışı, durum geçmişi, türetilmiş masa durumu.
+- QR menüde sepet (cihazda saklanır), seçenek/ekstra/çıkarılacak malzeme seçimi, sipariş notu, sipariş gönderme ve canlı durum takibi.
+- Panel: Siparişler ekranı (durum sekmeleri, 15 sn yenileme), sipariş detayı, onay/ret/iptal (gerekçeli).
+
 ### Faz 5 — Masalar, QR kodlar ve misafir menüsü (2026-12-09)
 
 #### Eklendi

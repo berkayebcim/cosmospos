@@ -8,6 +8,7 @@ import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MenuModule } from './menu/menu.module.js';
 import { TablesModule } from './tables/tables.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 
@@ -26,6 +27,7 @@ export class AppModule {
         FilesModule,
         MenuModule,
         TablesModule,
+        OrdersModule,
         AdminModule,
       ],
     };

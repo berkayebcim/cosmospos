@@ -146,6 +146,19 @@ Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../
 | GET         | `/branches/:branchId/qr-sheet.pdf?tableIds=a,b`  | `qr.manage`                   | A4, sayfa başına 6 kesilebilir masa kartı; `tableIds` boşsa tüm aktif masalar                                        |
 | GET         | `/public/qr/:token/menu`                         | herkese açık, IP başına 60/dk | Misafir menüsü: restoran, şube (açık mı), masa, kategoriler, şube fiyatlı ürünler. Geçersiz/iptal/pasif kod 404      |
 
+### Siparişler (Faz 6)
+
+| Yöntem | Yol                                        | İzin                                                                   | Açıklama                                                                                                                                                      |
+| ------ | ------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/public/qr/:token/orders`                 | herkese açık, IP başına 10/dk                                          | Misafir siparişi. `idempotencyKey` (UUID) aynıysa aynı sipariş döner. Fiyat sunucuda hesaplanır; istemcinin gönderdiği fiyat yok sayılır. Şube kapalıyken 409 |
+| GET    | `/public/qr/:token/orders?guestKey=`       | herkese açık, IP başına 60/dk                                          | Bu cihazın, masanın açık oturumundaki siparişleri (durum takibi)                                                                                              |
+| GET    | `/branches/:branchId/orders?status=&page=` | `order.view` (şube kapsamı)                                            | `status`: `active` · `pending_acceptance` · `ready` · `closed` · `all`; yanıtta sekme sayıları (`counts`)                                                     |
+| POST   | `/branches/:branchId/orders`               | `order.create` (o şube)                                                | Garson/kasa siparişi (`source`: `waiter`/`pos`, `tableId` null olabilir); otomatik onaylanır                                                                  |
+| GET    | `/orders/:id`                              | `order.view`                                                           | Kalemler (fiyat/KDV anlık görüntüsü, ekstralar, çıkarılan malzemeler, alerjenler) ve durum geçmişi                                                            |
+| POST   | `/orders/:id/actions`                      | onay/ret: `kitchen.process` veya `order.update`; iptal: `order.cancel` | `{action:"accept"}`, `{action:"reject"\|"cancel", reason}`. Durum makinesi dışı geçiş 409; ret/iptalde adisyon satırları düşülür ve denetim kaydı yazılır     |
+
+Sipariş kalemi doğrulaması: ürün aktif, kategorisi görünür ve şubede satışta olmalı; tükenmiş ürün 409; varyantlı üründe varyant zorunlu; ekstra seçimleri grubun en az/en fazla kuralına uymalı ve ürüne bağlı gruptan olmalı; yalnızca "çıkarılabilir" işaretli malzeme çıkarılabilir. Hata yanıtında `details[0].path` hatalı satırı gösterir (`items.0.modifierIds`).
+
 ### Platform (`/platform`)
 
 | Yöntem     | Yol                                                          | İzin                                      | Açıklama                                                                                 |

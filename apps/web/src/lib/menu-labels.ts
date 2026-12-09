@@ -47,3 +47,42 @@ export const TABLE_STATUS_TONES: Record<string, string> = {
   open_check: 'border-danger/40 bg-danger/10 text-danger',
   check_closed: 'border-border bg-surface-muted text-muted',
 };
+
+export const ORDER_STATUS_LABELS: Record<string, string> = {
+  draft: 'Taslak',
+  placed: 'Alındı',
+  pending_acceptance: 'Onay bekliyor',
+  accepted: 'Onaylandı',
+  rejected: 'Reddedildi',
+  preparing: 'Hazırlanıyor',
+  partially_ready: 'Kısmen hazır',
+  ready: 'Hazır',
+  picked_up: 'Servise çıktı',
+  served: 'Servis edildi',
+  cancelled: 'İptal edildi',
+  completed: 'Tamamlandı',
+};
+
+export const ORDER_STATUS_TONES: Record<
+  string,
+  'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'primary'
+> = {
+  draft: 'neutral',
+  placed: 'info',
+  pending_acceptance: 'warning',
+  accepted: 'info',
+  rejected: 'danger',
+  preparing: 'info',
+  partially_ready: 'primary',
+  ready: 'primary',
+  picked_up: 'primary',
+  served: 'success',
+  cancelled: 'neutral',
+  completed: 'success',
+};
+
+export const ORDER_SOURCE_LABELS: Record<string, string> = {
+  qr: 'QR menü',
+  waiter: 'Garson',
+  pos: 'Kasa',
+};

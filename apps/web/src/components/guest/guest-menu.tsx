@@ -1,12 +1,16 @@
 'use client';
 
-import { AlertTriangle, Clock, ImageIcon, Info, Search, UtensilsCrossed, X } from 'lucide-react';
+import { ClipboardList, ImageIcon, Info, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PublicMenu, PublicProduct } from '@orbitora/types';
+import type { GuestOrderView, PublicMenu, PublicProduct } from '@orbitora/types';
 import { apiBaseUrl } from '../../lib/api';
 import { mediaSrc } from '../../lib/media';
 import { formatMoney } from '../../lib/money';
+import { useToast } from '../ui/overlay';
 import { Spinner } from '../ui/spinner';
+import { guestKey, useCart } from './cart';
+import { CartSheet, OrdersSheet } from './cart-sheet';
+import { ProductSheet } from './product-sheet';
 
 type LoadState =
   | { kind: 'loading' }
@@ -39,229 +43,6 @@ export async function fetchPublicMenu(token: string): Promise<LoadState> {
       message: 'Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.',
     };
   }
-}
-
-const PRESENCE_TEXT = { contains: 'İçerir', may_contain: 'İz miktarda içerebilir' } as const;
-
-function ProductSheet({
-  product,
-  currency,
-  onClose,
-}: {
-  product: PublicProduct;
-  currency: string;
-  onClose: () => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      prev?.focus();
-    };
-  }, [onClose]);
-  const img = mediaSrc(product.image);
-  const n = product.nutrition;
-  const nutritionRows = n
-    ? (
-        [
-          ['Enerji', n.energyKcal, 'kcal'],
-          ['Protein', n.proteinG, 'g'],
-          ['Karbonhidrat', n.carbohydrateG, 'g'],
-          ['Şeker', n.sugarG, 'g'],
-          ['Yağ', n.fatG, 'g'],
-          ['Doymuş yağ', n.saturatedFatG, 'g'],
-          ['Lif', n.fiberG, 'g'],
-          ['Tuz', n.saltG, 'g'],
-        ] as const
-      ).filter(([, v]) => v !== null)
-    : [];
-
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
-      role="presentation"
-    >
-      <button
-        type="button"
-        aria-label="Kapat"
-        className="absolute inset-0 bg-black/50 motion-safe:animate-[orb-fade_150ms_ease-out]"
-        onClick={onClose}
-        tabIndex={-1}
-      />
-      <div
-        ref={ref}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="product-sheet-title"
-        className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none motion-safe:animate-[orb-sheet-up_240ms_cubic-bezier(0.2,0.8,0.2,1)] sm:max-w-lg sm:rounded-3xl"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Kapat"
-          className="absolute right-3 top-3 z-10 inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-black/60"
-        >
-          <X className="size-5" aria-hidden />
-        </button>
-        {img ? (
-          <img src={img} alt="" className="aspect-[4/3] w-full object-cover" />
-        ) : (
-          <div className="h-14" />
-        )}
-        <div className="space-y-5 p-5">
-          <div>
-            <h2 id="product-sheet-title" className="text-xl font-semibold">
-              {product.name}
-            </h2>
-            <p className="mt-1 text-lg font-semibold text-primary tabular-nums">
-              {product.variants.length > 0
-                ? `${formatMoney(Math.min(...product.variants.map((v) => v.priceMinor)), currency)}'den başlayan`
-                : formatMoney(product.priceMinor, currency)}
-            </p>
-            {product.description ? (
-              <p className="mt-2 text-sm leading-relaxed text-muted">{product.description}</p>
-            ) : null}
-            <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
-              {product.portionLabel ? (
-                <span className="rounded-full bg-surface-muted px-2.5 py-1">
-                  {product.portionLabel}
-                </span>
-              ) : null}
-              {product.weightGrams ? (
-                <span className="rounded-full bg-surface-muted px-2.5 py-1">
-                  {product.weightGrams} g
-                </span>
-              ) : null}
-              {product.servingSize ? (
-                <span className="rounded-full bg-surface-muted px-2.5 py-1">
-                  {product.servingSize}
-                </span>
-              ) : null}
-              {product.prepTimeMinutes ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2.5 py-1">
-                  <Clock className="size-3" aria-hidden /> ~{product.prepTimeMinutes} dk
-                </span>
-              ) : null}
-            </div>
-          </div>
-
-          {product.stockStatus === 'out_of_stock' ? (
-            <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm font-medium text-danger">
-              Bu ürün şu an tükendi.
-            </p>
-          ) : null}
-
-          {product.variants.length > 0 ? (
-            <section>
-              <h3 className="mb-2 text-sm font-semibold">Seçenekler</h3>
-              <ul className="divide-y divide-border rounded-xl border border-border">
-                {product.variants.map((v) => (
-                  <li key={v.id} className="flex items-center justify-between px-3 py-2.5 text-sm">
-                    <span>
-                      {v.name}
-                      {v.weightGrams ? (
-                        <span className="text-muted"> · {v.weightGrams} g</span>
-                      ) : null}
-                    </span>
-                    <span className="font-medium tabular-nums">
-                      {formatMoney(v.priceMinor, currency)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {product.modifierGroups.map((g) => (
-            <section key={g.id}>
-              <h3 className="mb-2 text-sm font-semibold">{g.name}</h3>
-              <ul className="flex flex-wrap gap-2">
-                {g.modifiers.map((m) => (
-                  <li key={m.id} className="rounded-full border border-border px-3 py-1 text-sm">
-                    {m.name}
-                    {m.priceDeltaMinor > 0 ? (
-                      <span className="text-muted">
-                        {' '}
-                        +{formatMoney(m.priceDeltaMinor, currency)}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-
-          {product.ingredients.length > 0 || product.ingredientsText ? (
-            <section>
-              <h3 className="mb-2 text-sm font-semibold">İçindekiler</h3>
-              <p className="text-sm leading-relaxed text-muted">
-                {product.ingredientsText ?? product.ingredients.map((i) => i.name).join(', ')}
-              </p>
-            </section>
-          ) : null}
-
-          <section>
-            <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
-              <AlertTriangle className="size-4 text-warning" aria-hidden /> Alerjen bilgisi
-            </h3>
-            {product.allergens.length > 0 ? (
-              <ul className="flex flex-wrap gap-2">
-                {product.allergens.map((a) => (
-                  <li
-                    key={a.code}
-                    className={`rounded-full px-3 py-1 text-sm ${
-                      a.presence === 'contains'
-                        ? 'bg-warning/15 text-foreground'
-                        : 'border border-dashed border-warning/60 text-muted'
-                    }`}
-                  >
-                    {a.name}
-                    <span className="sr-only">
-                      : {PRESENCE_TEXT[a.presence as keyof typeof PRESENCE_TEXT] ?? ''}
-                    </span>
-                    {a.presence === 'may_contain' ? <span aria-hidden> (iz)</span> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted">İşletme bu ürün için alerjen bildirmedi.</p>
-            )}
-            <p className="mt-2 text-xs text-muted">
-              Alerjiniz varsa sipariş vermeden önce lütfen personele danışın.
-            </p>
-          </section>
-
-          {nutritionRows.length > 0 ? (
-            <section>
-              <h3 className="mb-2 text-sm font-semibold">
-                Besin değerleri{' '}
-                <span className="font-normal text-muted">
-                  ({n!.basis === 'per_100g' ? '100 g' : '1 porsiyon'})
-                </span>
-              </h3>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-                {nutritionRows.map(([label, value, unit]) => (
-                  <div key={label} className="flex justify-between border-b border-border/60 py-1">
-                    <dt className="text-muted">{label}</dt>
-                    <dd className="tabular-nums">
-                      {value} {unit}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function ProductCard({
@@ -389,6 +170,107 @@ export function GuestMenu({ token }: { token: string }) {
   }, [active]);
 
   const close = useCallback(() => setOpen(null), []);
+  const toast = useToast();
+  const cart = useCart(token, menu);
+  const [sheet, setSheet] = useState<'cart' | 'orders' | null>(null);
+  const [orderNote, setOrderNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [orders, setOrders] = useState<GuestOrderView[]>([]);
+  // Reused when a send is retried (e.g. network drop) so the order is never placed twice.
+  const pendingKey = useRef<string | null>(null);
+
+  const loadOrders = useCallback(async () => {
+    const base = apiBaseUrl();
+    if (!base) return;
+    try {
+      const res = await fetch(
+        `${base}/public/qr/${encodeURIComponent(token)}/orders?guestKey=${encodeURIComponent(guestKey())}`,
+        { cache: 'no-store' },
+      );
+      if (res.ok) setOrders((await res.json()) as GuestOrderView[]);
+    } catch {
+      // Offline: keep the last known statuses.
+    }
+  }, [token]);
+
+  // Poll while the page is visible and there is an order still in progress.
+  const live = orders.some(
+    (o) => !['served', 'completed', 'cancelled', 'rejected'].includes(o.status),
+  );
+  useEffect(() => {
+    if (!menu) return;
+    void loadOrders();
+  }, [menu, loadOrders]);
+  useEffect(() => {
+    if (!live && sheet !== 'orders') return;
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') void loadOrders();
+    }, 10_000);
+    // Coming back to the tab (phone unlocked) refreshes at once.
+    const onVisible = () => document.visibilityState === 'visible' && void loadOrders();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [live, sheet, loadOrders]);
+
+  useEffect(() => {
+    pendingKey.current = null;
+  }, [cart.lines, orderNote]);
+
+  async function submit() {
+    const base = apiBaseUrl();
+    if (!base || cart.lines.length === 0) return;
+    pendingKey.current ??= crypto.randomUUID();
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch(`${base}/public/qr/${encodeURIComponent(token)}/orders`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({
+          idempotencyKey: pendingKey.current,
+          guestKey: guestKey(),
+          note: orderNote.trim() || null,
+          items: cart.lines.map((l) => ({
+            productId: l.productId,
+            variantId: l.variantId,
+            modifierIds: l.modifierIds,
+            removedIngredientIds: l.removedIngredientIds,
+            quantity: l.quantity,
+            note: l.note,
+          })),
+        }),
+      });
+      const body = (await res.json().catch(() => null)) as
+        | (GuestOrderView & { message?: unknown; details?: { path: string; message: string }[] })
+        | null;
+      if (!res.ok) {
+        pendingKey.current = null;
+        setSubmitError(
+          res.status === 429
+            ? 'Çok sık sipariş denendi. Lütfen bir dakika sonra tekrar deneyin.'
+            : (body?.details?.[0]?.message ??
+                (typeof body?.message === 'string' ? body.message : 'Sipariş gönderilemedi.')),
+        );
+        // Menu may have changed (sold out, price): refresh it.
+        if (res.status === 409 || res.status === 400) void fetchPublicMenu(token).then(setState);
+        return;
+      }
+      pendingKey.current = null;
+      cart.clear();
+      setOrderNote('');
+      setSheet('orders');
+      toast.success(`Siparişiniz alındı (#${body!.orderNumber}).`);
+      await loadOrders();
+    } catch {
+      setSubmitError('Bağlantı kurulamadı. Tekrar denediğinizde sipariş iki kez gönderilmez.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   if (state.kind === 'loading') {
     return (
@@ -425,8 +307,9 @@ export function GuestMenu({ token }: { token: string }) {
 
   const m = state.menu;
   const currency = m.branch.currency;
+  const canOrder = m.orderingEnabled && m.branch.isOpenNow !== false;
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl bg-background pb-16">
+    <div className="mx-auto min-h-dvh max-w-2xl bg-background pb-28">
       <header className="bg-navy px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
         <p className="text-xs font-medium uppercase tracking-wider text-white/60">
           {m.branch.name}
@@ -444,7 +327,25 @@ export function GuestMenu({ token }: { token: string }) {
               <span className="size-2 rounded-full bg-primary" aria-hidden /> Açık
             </span>
           ) : null}
+          {orders.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setSheet('orders')}
+              className="ml-auto inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 font-medium transition hover:bg-white/20"
+            >
+              <ClipboardList className="size-4" aria-hidden />
+              Siparişlerim
+              {live ? (
+                <span className="size-2 animate-pulse rounded-full bg-primary" aria-hidden />
+              ) : null}
+            </button>
+          ) : null}
         </div>
+        {!canOrder ? (
+          <p className="mt-4 rounded-xl bg-white/10 px-3 py-2 text-sm text-white/85">
+            Şube şu an kapalı olduğu için QR ile sipariş alınmıyor; menüyü inceleyebilirsiniz.
+          </p>
+        ) : null}
       </header>
 
       <div className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
@@ -529,7 +430,56 @@ export function GuestMenu({ token }: { token: string }) {
         Fiyatlara KDV dahildir. Alerjen bilgisi işletme tarafından girilmiştir.
       </footer>
 
-      {open ? <ProductSheet product={open} currency={currency} onClose={close} /> : null}
+      {cart.count > 0 && !open && sheet === null ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl px-4 pb-[max(1rem,env(safe-area-inset-bottom))] motion-safe:animate-[orb-sheet-up_240ms_cubic-bezier(0.2,0.8,0.2,1)]">
+          <button
+            type="button"
+            onClick={() => setSheet('cart')}
+            className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-full bg-primary px-5 font-semibold text-primary-foreground shadow-xl transition hover:brightness-105 active:scale-[0.99]"
+          >
+            <span className="relative">
+              <ShoppingBag className="size-5" aria-hidden />
+              <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-primary tabular-nums">
+                {cart.count}
+              </span>
+            </span>
+            <span className="flex-1 text-left">Sepeti gör</span>
+            <span className="tabular-nums">{formatMoney(cart.totalMinor, currency)}</span>
+          </button>
+        </div>
+      ) : null}
+
+      {open ? (
+        <ProductSheet
+          product={open}
+          currency={currency}
+          canOrder={canOrder}
+          onClose={close}
+          onAdd={(line) => {
+            // The cart bar appearing / updating is the confirmation (a toast would cover it).
+            cart.add(line);
+            setOpen(null);
+          }}
+        />
+      ) : null}
+      {sheet === 'cart' ? (
+        <CartSheet
+          lines={cart.lines}
+          currency={currency}
+          totalMinor={cart.totalMinor}
+          note={orderNote}
+          onNote={setOrderNote}
+          onQuantity={cart.setQuantity}
+          onSubmit={() => void submit()}
+          submitting={submitting}
+          error={submitError}
+          canOrder={canOrder}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
+      {sheet === 'orders' ? (
+        <OrdersSheet orders={orders} currency={currency} onClose={() => setSheet(null)} />
+      ) : null}
     </div>
   );
 }

@@ -60,7 +60,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: ClipboardList,
     anyOf: ['order.view'],
     phase: 6,
-    ready: false,
+    ready: true,
     group: 'operations',
   },
   {

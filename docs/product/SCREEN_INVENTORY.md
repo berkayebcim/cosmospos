@@ -78,7 +78,7 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 | Genel Bakış — günlük sipariş, bekleyen/hazırlanan/hazır/servis bekleyen, ort. hazırlama                                                      | `orders`, `kitchen_tickets`, `service_deliveries` | 6–8                                          |
 | Genel Bakış — günlük ciro, satış grafiği, son işlemler                                                                                       | `payments`, `checks`                              | 9                                            |
 | Genel Bakış — kritik stok, en çok satan, personel/şube performansı                                                                           | `inventory_stocks`, `order_items`                 | 10–11                                        |
-| Siparişler — liste, filtre, detay drawer'ı (kalemler, durum zaman çizelgesi, ödemeler)                                                       | `orders`, `order_status_history`                  | 6                                            |
+| ✅ Siparişler — liste, filtre, detay drawer'ı (kalemler, durum zaman çizelgesi, ödemeler)                                                    | `orders`, `order_status_history`                  | 6                                            |
 | ✅ Masalar — görsel masa planı, bölümler, taşıma/birleştirme/bölme                                                                           | `tables`, `dining_areas`, `table_sessions`        | 5 (plan), 6 (işlemler)                       |
 | ✅ QR Yönetimi — masa QR listesi, yenile, PNG/PDF, toplu yazdırma                                                                            | `qr_codes`                                        | 5                                            |
 | ✅ Menü Yönetimi — kategori ağacı + sıralama (yukarı/aşağı), şube bazında satış durumu                                                       | `categories`, `branch_products`                   | 4                                            |
@@ -135,18 +135,18 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 
 ### 3.7 QR menü (Faz 5–6, 9; mobil öncelikli)
 
-| Ekran                                                               | Veri                                        | Faz   |
-| ------------------------------------------------------------------- | ------------------------------------------- | ----- |
-| Restoran ana sayfası (marka, şube, masa, çalışma saatleri)          | `tenants.branding`, `branches`              | 5     |
-| Kategori listesi ve ürün listesi                                    | `categories`, `products`, `branch_products` | 5     |
-| Ürün detayı (alerjen, besin "Bilgi yok", ekstra/çıkarılabilir, not) | menü tabloları                              | 5     |
-| Sepet                                                               | istemci + fiyatın sunucuda doğrulanması     | 5     |
-| Sipariş onayı ve gönderim                                           | `orders`                                    | 6     |
-| Sipariş takip (canlı)                                               | `orders`, WebSocket                         | 6, 11 |
-| Garson çağır / hesap iste                                           | `waiter_calls`                              | 8     |
-| Ödeme (sandbox / sağlayıcı sayfasına yönlendirme) ve sonuç          | `payments`                                  | 9     |
-| Sipariş geçmişi (oturum boyunca)                                    | OI-11                                       | 6     |
-| Geçersiz/eskimiş QR, kapalı şube                                    | —                                           | 5     |
+| Ekran                                                                  | Veri                                        | Faz   |
+| ---------------------------------------------------------------------- | ------------------------------------------- | ----- |
+| ✅ Restoran ana sayfası (marka, şube, masa, çalışma saatleri)          | `tenants.branding`, `branches`              | 5     |
+| ✅ Kategori listesi ve ürün listesi                                    | `categories`, `products`, `branch_products` | 5     |
+| ✅ Ürün detayı (alerjen, besin "Bilgi yok", ekstra/çıkarılabilir, not) | menü tabloları                              | 5     |
+| ✅ Sepet                                                               | istemci + fiyatın sunucuda doğrulanması     | 5     |
+| ✅ Sipariş onayı ve gönderim                                           | `orders`                                    | 6     |
+| ✅ Sipariş takip (canlı)                                               | `orders`, WebSocket                         | 6, 11 |
+| Garson çağır / hesap iste                                              | `waiter_calls`                              | 8     |
+| Ödeme (sandbox / sağlayıcı sayfasına yönlendirme) ve sonuç             | `payments`                                  | 9     |
+| ✅ Sipariş geçmişi (oturum boyunca)                                    | OI-11                                       | 6     |
+| ✅ Geçersiz/eskimiş QR, kapalı şube                                    | —                                           | 5     |
 
 ### 3.8 Tanıtım sitesi (`www`, Faz 13)
 
