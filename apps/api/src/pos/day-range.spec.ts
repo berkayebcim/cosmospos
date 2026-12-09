@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayRange } from './day-range.js';
+import { dayRange, localDay } from './day-range.js';
 
 describe('dayRange', () => {
   it('maps a Turkish business day (UTC+3, no DST) to UTC', () => {
@@ -18,5 +18,13 @@ describe('dayRange', () => {
 
   it('crosses month and year ends', () => {
     expect(dayRange('2026-12-31', 'UTC').end.toISOString()).toBe('2027-01-01T00:00:00.000Z');
+  });
+});
+
+describe('localDay', () => {
+  it('is already the new day in Türkiye between 00:00 and 03:00 local time', () => {
+    const at = new Date('2026-12-09T21:01:00Z');
+    expect(localDay('Europe/Istanbul', at)).toBe('2026-12-10');
+    expect(localDay('UTC', at)).toBe('2026-12-09');
   });
 });

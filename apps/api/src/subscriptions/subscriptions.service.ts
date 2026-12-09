@@ -36,6 +36,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { EntitlementsService } from '../tenancy/entitlements.service.js';
+import { localDay } from '../pos/day-range.js';
 
 /** Days a past_due subscription keeps working before it expires. */
 export const GRACE_DAYS = 7;
@@ -735,18 +736,18 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
     await this.prisma.withSystem(async (tx) => {
       const sub = await this.latest(tx, tenantId);
       if (!sub) throw new NotFoundException('Abonelik bulunamadı.');
-      const year = new Date().getUTCFullYear();
+      const year = Number(localDay().slice(0, 4));
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('cosmospos.invoice_number'))`;
       const seq =
         (await tx.subscriptionInvoice.count({
-          where: { number: { startsWith: `ORB-${year}-` } },
+          where: { number: { startsWith: `CSM-${year}-` } },
         })) + 1;
       const tax = Math.round((input.subtotalMinor * input.taxRatePercent) / 100);
       const inv = await tx.subscriptionInvoice.create({
         data: {
           tenantId,
           subscriptionId: sub.id,
-          number: `ORB-${year}-${String(seq).padStart(6, '0')}`,
+          number: `CSM-${year}-${String(seq).padStart(6, '0')}`,
           status: 'open',
           periodStart: new Date(input.periodStart),
           periodEnd: new Date(input.periodEnd),

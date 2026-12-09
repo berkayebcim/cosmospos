@@ -28,6 +28,7 @@ import { api } from '../../../../lib/auth-client';
 import { formatDate } from '../../../../lib/format';
 import { errorMessage, qs, useApi } from '../../../../lib/use-api';
 import { EmployeeDrawer } from './employee-drawer';
+import { todayIn } from '../../../../lib/business-date';
 
 type ActiveFilter = 'true' | 'false' | 'all';
 
@@ -67,9 +68,7 @@ export default function EmployeesPage() {
     try {
       await api(`/employees/${e.id}`, {
         method: 'PATCH',
-        body: isActive
-          ? { isActive: true }
-          : { terminatedAt: new Date().toISOString().slice(0, 10) },
+        body: isActive ? { isActive: true } : { terminatedAt: todayIn() },
       });
       toast.success(
         isActive

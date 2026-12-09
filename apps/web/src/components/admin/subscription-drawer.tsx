@@ -22,6 +22,7 @@ import {
 } from '../../lib/billing';
 import { formatMoney, inputToMinor } from '../../lib/money';
 import { errorMessage, fieldErrors, useApi } from '../../lib/use-api';
+import { todayIn } from '../../lib/business-date';
 
 const dateInput = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 /** End of the chosen day (UTC) so a period "until 31 Dec" includes that day. */
@@ -373,9 +374,7 @@ export function SubscriptionDrawer({
                 variant="secondary"
                 icon={<FilePlus2 className="size-4" aria-hidden />}
                 onClick={() => {
-                  const start =
-                    dateInput(d.subscription.currentPeriodEnd) ||
-                    new Date().toISOString().slice(0, 10);
+                  const start = dateInput(d.subscription.currentPeriodEnd) || todayIn();
                   const plan = plans.data?.find((p) => p.id === d.subscription.plan.id);
                   const price = plan
                     ? d.subscription.billingCycle === 'yearly'
@@ -599,7 +598,7 @@ export function SubscriptionDrawer({
           <FormField label="Ödeme tarihi" optional>
             <Input
               type="date"
-              max={new Date().toISOString().slice(0, 10)}
+              max={todayIn()}
               value={pay.paidAt}
               onChange={(e) => setPay((p) => ({ ...p, paidAt: e.target.value }))}
             />

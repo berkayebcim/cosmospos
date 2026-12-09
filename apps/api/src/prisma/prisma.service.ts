@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { UTC_SESSION } from './create-prisma-client.js';
 import { PrismaClient, type Prisma } from '../generated/prisma/client.js';
 import { API_ENV, type ApiEnv } from '../config/env.js';
 
@@ -25,7 +26,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   constructor(@Inject(API_ENV) env: ApiEnv) {
     super({
-      adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
+      adapter: new PrismaPg({ connectionString: env.DATABASE_URL, options: UTC_SESSION }),
       log:
         env.LOG_LEVEL === 'debug' || env.LOG_LEVEL === 'verbose'
           ? ['query', 'warn', 'error']

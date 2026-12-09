@@ -40,3 +40,16 @@ export function dayRange(date: string, timeZone: string): { start: Date; end: Da
     end: new Date(localMidnight(next, timeZone)),
   };
 }
+
+/** Where no branch applies (e.g. company-wide expenses); same as the branch default. */
+export const DEFAULT_TIME_ZONE = 'Europe/Istanbul';
+
+/** Calendar day (YYYY-MM-DD) in `timeZone`. A UTC day would lag until 03:00 in Türkiye. */
+export function localDay(timeZone: string = DEFAULT_TIME_ZONE, at: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(at);
+}

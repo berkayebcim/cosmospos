@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { API, bearer, createTenant, login, type TenantFixture } from './fixtures.js';
 import { createTestApp, createTestPrisma } from './helpers.js';
+import { localDay } from '../src/pos/day-range.js';
 
 describe('Customer card at the till and staff performance (integration)', () => {
   let app: INestApplication;
@@ -127,7 +128,7 @@ describe('Customer card at the till and staff performance (integration)', () => 
   });
 
   it('reports orders per staff member', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDay();
     const r = await request(server)
       .get(`${API}/reports/financial?from=${today}&to=${today}`)
       .set(as('a.owner'))

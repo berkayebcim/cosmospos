@@ -12,9 +12,10 @@ import { assertBranchAccess, assertCan, tenantOf, type AuthContext } from '../au
 import type { RequestMeta } from '../common/request-meta.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { ledgerTotals } from './supplier-ledger.js';
+import { localDay } from '../pos/day-range.js';
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
-const today = () => day(new Date());
+const today = () => localDay();
 
 /**
  * Supplier current accounts (cari): supplier invoices raise what we owe, payments

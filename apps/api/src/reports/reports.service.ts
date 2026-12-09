@@ -28,7 +28,7 @@ import {
 } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
-import { dayRange } from '../pos/day-range.js';
+import { DEFAULT_TIME_ZONE, dayRange, localDay } from '../pos/day-range.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { bucketStarts, type Granularity } from './buckets.js';
 
@@ -388,17 +388,19 @@ export class ReportsService {
     }
     const tenantId = tenantOf(auth);
     const id = await this.prisma.withTenant(tenantId, async (tx) => {
+      let timeZone = DEFAULT_TIME_ZONE;
       if (input.branchId) {
         const b = await tx.branch.findFirst({
           where: { id: input.branchId, tenantId, deletedAt: null },
         });
         if (!b) throw new NotFoundException('Şube bulunamadı.');
+        timeZone = b.timezone;
       }
       if (input.supplierId) {
         const s = await tx.supplier.findFirst({ where: { id: input.supplierId, tenantId } });
         if (!s) throw new BadRequestException('Tedarikçi bulunamadı.');
       }
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDay(timeZone);
       if (input.incurredOn > today)
         throw new BadRequestException('Gelecek tarihli gider girilemez.');
       const e = await tx.expense.create({

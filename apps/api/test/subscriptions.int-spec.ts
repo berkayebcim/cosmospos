@@ -12,6 +12,7 @@ import {
   type TenantFixture,
 } from './fixtures.js';
 import { createTestApp, createTestPrisma } from './helpers.js';
+import { localDay } from '../src/pos/day-range.js';
 
 const DAY = 86_400_000;
 
@@ -25,7 +26,7 @@ describe('Phase 12 subscriptions: plan modules, limits, change requests, lifecyc
   const as = (key: string) => bearer(t[key]!);
   let admin = '';
   let proId = '';
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
 
   const subOf = (tenantId: string) =>
     db.subscription.findFirstOrThrow({ where: { tenantId }, orderBy: { createdAt: 'desc' } });
@@ -229,7 +230,7 @@ describe('Phase 12 subscriptions: plan modules, limits, change requests, lifecyc
       taxMinor: 20000,
       totalMinor: 120000,
     });
-    expect(invoice.number).toMatch(/^ORB-\d{4}-\d{6}$/);
+    expect(invoice.number).toMatch(/^CSM-\d{4}-\d{6}$/);
     await request(server)
       .post(`${API}/platform/invoices/${invoice.id}/paid`)
       .set(bearer(admin))

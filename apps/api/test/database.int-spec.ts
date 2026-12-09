@@ -30,6 +30,13 @@ describe('Database schema, seed and integrity rules (real PostgreSQL)', () => {
     await db?.$disconnect();
   });
 
+  it('stores instants unshifted whatever time zone the server is set to', async () => {
+    const at = new Date('2026-12-09T21:01:00.000Z');
+    const [row] = await db.$queryRaw<{ epoch: number }[]>`
+      SELECT EXTRACT(EPOCH FROM ${at}::timestamptz)::float8 AS epoch`;
+    expect(row!.epoch * 1000).toBe(at.getTime());
+  });
+
   describe('reference data', () => {
     it('seeds the 14 major allergens', async () => {
       expect(await db.allergen.count()).toBe(14);
