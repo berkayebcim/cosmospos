@@ -12,3 +12,4 @@ export * from './inventory';
 export * from './reports';
 export * from './subscription';
 export * from './delivery';
+export * from './marketing';

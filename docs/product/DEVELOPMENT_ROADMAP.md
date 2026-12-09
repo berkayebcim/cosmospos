@@ -106,7 +106,9 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-12.md](progress/PHASE-12.md)'de. Online abonelik ödemesi "entegrasyon bekliyor".
 
-### Faz 13
+### Faz 13 — Tanıtım sitesi
+
+> Teslim edildi; ayrıntılar [PHASE-13.md](progress/PHASE-13.md)'de. Yasal metinler hukuk onayı bekliyor; Lighthouse ölçümü Faz 14'te.
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

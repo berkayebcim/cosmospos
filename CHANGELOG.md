@@ -8,6 +8,14 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 13 — Tanıtım sitesi ve demo talepleri (2026-12-09)
+
+#### Eklendi
+
+- Tanıtım sitesi: ürün bölümleri, online platformlar, canlı paketler, SSS, demo formu; KVKK, gizlilik ve çerez sayfaları (bağlayıcı metin hukuk onayı bekliyor).
+- Demo talebi: aydınlatma onayı, bot tuzağı, IP sınırı, platform bildirimi; platform panelinde Demo Talepleri ekranı.
+- Web güvenlik başlıkları (CSP yönergeleri, üretimde HSTS) ve robots.txt.
+
 ### Online sipariş platformları (2026-12-09)
 
 #### Eklendi

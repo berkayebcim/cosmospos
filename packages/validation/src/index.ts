@@ -1,6 +1,5 @@
 export * from './common';
 export * from './env';
-export * from './demo-request';
 export * from './auth';
 export * from './admin';
 export * from './menu';
@@ -13,3 +12,4 @@ export * from './inventory';
 export * from './reports';
 export * from './subscription';
 export * from './delivery';
+export * from './marketing';

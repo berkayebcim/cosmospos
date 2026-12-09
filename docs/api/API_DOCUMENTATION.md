@@ -246,6 +246,15 @@ Yönlendirme: sipariş onaylandığında kalemler istasyon türüne göre aynı 
 
 Sipariş kalemi doğrulaması: ürün aktif, kategorisi görünür ve şubede satışta olmalı; tükenmiş ürün 409; varyantlı üründe varyant zorunlu; ekstra seçimleri grubun en az/en fazla kuralına uymalı ve ürüne bağlı gruptan olmalı; yalnızca "çıkarılabilir" işaretli malzeme çıkarılabilir. Hata yanıtında `details[0].path` hatalı satırı gösterir (`items.0.modifierIds`).
 
+### Tanıtım sitesi (Faz 13)
+
+| Yöntem | Yol                           | İzin                      | Açıklama                                                                                                                     |
+| ------ | ----------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/public/plans`               | herkese açık, IP 120/dk   | Satıştaki aktif paketler (fiyat, deneme, limit, modül)                                                                       |
+| POST   | `/public/demo-requests`       | herkese açık, IP 5/saat   | `{fullName, companyName, email, phone?, branchCount?, message?, kvkkConsent:true}`; bot tuzağı `website` doluysa kaydedilmez |
+| GET    | `/platform/demo-requests`     | `platform.tenants.manage` | `?status=&page=&pageSize=`                                                                                                   |
+| PATCH  | `/platform/demo-requests/:id` | `platform.tenants.manage` | `{status}`; denetim kaydı                                                                                                    |
+
 ### Online sipariş platformları (`module.integrations`)
 
 | Yöntem | Yol                                    | İzin                            | Açıklama                                                                                                                                         |

@@ -67,7 +67,7 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 | Paketler ve özellik limitleri (düzenlenebilir matris)                                        | `plans`, `plan_features`                 | 12  |
 | ✅ Abonelikler, deneme süreleri, yenilemeler                                                 | `subscriptions`                          | 12  |
 | ✅ Abonelik faturaları ve ödeme geçmişi (havale kaydı; online tahsilat entegrasyon bekliyor) | `subscription_invoices`                  | 12  |
-| Demo talepleri                                                                               | `demo_requests`                          | 13  |
+| ✅ Demo talepleri                                                                            | `demo_requests`                          | 13  |
 | Denetim kayıtları                                                                            | `audit_logs`                             | 3   |
 
 ### 3.3 Restoran paneli (`app`) — sidebar sırasıyla
@@ -152,7 +152,7 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 | ✅ Sipariş geçmişi (oturum boyunca)                                    | OI-11                                       | 6     |
 | ✅ Geçersiz/eskimiş QR, kapalı şube                                    | —                                           | 5     |
 
-### 3.8 Tanıtım sitesi (`www`, Faz 13)
+### 3.8 Tanıtım sitesi (`www`, Faz 13) — ✅ teslim edildi (yasal metinler hukuk onayı bekliyor)
 
 Hero, ürün özellikleri, QR menü, sipariş, mutfak, garson, kasa, stok, raporlama, çoklu şube, paketler (OI-03), SSS, demo formu (OI-04), footer; ayrıca KVKK aydınlatma, gizlilik ve çerez sayfaları (Hukuk metni gelince). Gerçek dışı yorum/istatistik yok; ekran görüntüleri gerçek ürün arayüzünden ve demo kiracıdan alınır, "Demo verisi" etiketiyle.
 

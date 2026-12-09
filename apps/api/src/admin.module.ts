@@ -28,6 +28,11 @@ import { TenantController } from './tenant/tenant.controller.js';
 import { TenantService } from './tenant/tenant.service.js';
 import { UsersController } from './users/users.controller.js';
 import { UsersService } from './users/users.service.js';
+import {
+  PlatformDemoRequestsController,
+  PublicMarketingController,
+} from './marketing/marketing.controller.js';
+import { MarketingService } from './marketing/marketing.service.js';
 
 /** Tenant and platform administration (Phases 2–3). */
 @Module({
@@ -46,6 +51,8 @@ import { UsersService } from './users/users.service.js';
     PlatformController,
     PlatformBillingController,
     SubscriptionController,
+    PublicMarketingController,
+    PlatformDemoRequestsController,
   ],
   providers: [
     TenantService,
@@ -61,6 +68,7 @@ import { UsersService } from './users/users.service.js';
     SupportOverviewService,
     PlatformService,
     SubscriptionsService,
+    MarketingService,
   ],
 })
 export class AdminModule {}

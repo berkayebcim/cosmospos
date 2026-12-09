@@ -672,6 +672,11 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
     return this.detail(tenantId);
   }
 
+  /** Plans shown on the public site (active and public). */
+  publicPlans(): Promise<PlanView[]> {
+    return this.prisma.withSystem((tx) => this.planViews(tx, { isActive: true, isPublic: true }));
+  }
+
   async plans(): Promise<PlanView[]> {
     return this.prisma.withSystem((tx) => this.planViews(tx, {}, true));
   }
