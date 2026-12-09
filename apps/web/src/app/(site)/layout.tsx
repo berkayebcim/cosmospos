@@ -77,6 +77,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <Link href="/cerez" className="text-muted hover:text-foreground">
               Çerez politikası
             </Link>
+            <Link href="/kullanim-sartlari" className="text-muted hover:text-foreground">
+              Kullanım şartları
+            </Link>
           </nav>
         </div>
         <div className="border-t border-border py-4 text-center text-xs text-muted">

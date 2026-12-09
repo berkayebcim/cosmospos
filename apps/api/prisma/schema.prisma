@@ -1132,7 +1132,8 @@ model Allergen {
   nameTr String @map("name_tr") @db.VarChar(80)
   nameEn String @map("name_en") @db.VarChar(80)
 
-  products ProductAllergen[]
+  products       ProductAllergen[]
+  inventoryItems InventoryItemAllergen[]
 
   @@map("allergens")
 }
@@ -1630,9 +1631,10 @@ model Supplier {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  tenant         Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   inventoryItems InventoryItem[]
   expenses       Expense[]
+  transactions   SupplierTransaction[]
 
   @@unique([tenantId, name])
   @@map("suppliers")
@@ -1652,16 +1654,52 @@ model InventoryItem {
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant      Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  supplier    Supplier?         @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  tenant      Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  supplier    Supplier?               @relation(fields: [supplierId], references: [id], onDelete: SetNull)
   stocks      InventoryStock[]
   movements   StockMovement[]
   recipeItems RecipeItem[]
   ingredients Ingredient[]
   modifiers   ProductModifier[]
+  nutrition   InventoryNutrition?
+  allergens   InventoryItemAllergen[]
 
   @@unique([tenantId, name])
   @@map("inventory_items")
+}
+
+/// Nutrition per 100 g / 100 ml of the item (per 1 piece when unit = piece). NULL = unknown.
+model InventoryNutrition {
+  inventoryItemId String   @id @map("inventory_item_id") @db.Uuid
+  tenantId        String   @map("tenant_id") @db.Uuid
+  energyKcal      Decimal? @map("energy_kcal") @db.Decimal(8, 2)
+  proteinG        Decimal? @map("protein_g") @db.Decimal(8, 2)
+  carbohydrateG   Decimal? @map("carbohydrate_g") @db.Decimal(8, 2)
+  fatG            Decimal? @map("fat_g") @db.Decimal(8, 2)
+  saturatedFatG   Decimal? @map("saturated_fat_g") @db.Decimal(8, 2)
+  sugarG          Decimal? @map("sugar_g") @db.Decimal(8, 2)
+  fiberG          Decimal? @map("fiber_g") @db.Decimal(8, 2)
+  saltG           Decimal? @map("salt_g") @db.Decimal(8, 2)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("inventory_nutrition")
+}
+
+model InventoryItemAllergen {
+  inventoryItemId String           @map("inventory_item_id") @db.Uuid
+  allergenId      String           @map("allergen_id") @db.Uuid
+  tenantId        String           @map("tenant_id") @db.Uuid
+  presence        AllergenPresence @default(contains)
+
+  inventoryItem InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  allergen      Allergen      @relation(fields: [allergenId], references: [id], onDelete: Restrict)
+
+  @@id([inventoryItemId, allergenId])
+  @@index([tenantId])
+  @@map("inventory_item_allergens")
 }
 
 model InventoryStock {
@@ -2019,4 +2057,35 @@ model DeliveryOutbox {
   @@unique([orderId, action])
   @@index([status, createdAt])
   @@map("delivery_outbox")
+}
+
+enum SupplierTransactionType {
+  invoice
+  payment
+}
+
+/// Supplier current account (cari): invoices raise the debt, payments lower it.
+/// Never deleted; mistakes are voided with a reason.
+model SupplierTransaction {
+  id          String                  @id @default(uuid(7)) @db.Uuid
+  tenantId    String                  @map("tenant_id") @db.Uuid
+  supplierId  String                  @map("supplier_id") @db.Uuid
+  branchId    String?                 @map("branch_id") @db.Uuid
+  type        SupplierTransactionType
+  amountMinor Int                     @map("amount_minor")
+  occurredOn  DateTime                @map("occurred_on") @db.Date
+  dueOn       DateTime?               @map("due_on") @db.Date
+  method      PaymentMethod?
+  reference   String?                 @db.VarChar(80)
+  description String                  @db.VarChar(280)
+  createdById String                  @map("created_by_id") @db.Uuid
+  createdAt   DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  voidedAt    DateTime?               @map("voided_at") @db.Timestamptz(3)
+  voidedById  String?                 @map("voided_by_id") @db.Uuid
+  voidReason  String?                 @map("void_reason") @db.VarChar(280)
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, supplierId, occurredOn])
+  @@map("supplier_transactions")
 }

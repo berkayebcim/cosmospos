@@ -3,6 +3,9 @@ import { emailSchema, idSchema, nonNegativeMinorSchema, phoneSchema } from './co
 
 export const STOCK_UNITS = ['g', 'kg', 'ml', 'l', 'piece'] as const;
 
+/** NULL = unknown (never treated as 0). */
+const nutrient = z.number().min(0).max(100_000).nullable().default(null);
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -53,6 +56,34 @@ export const inventoryItemSchema = z.object({
   unitCostMinor: nonNegativeMinorSchema.default(0),
   supplierId: idSchema.nullable().default(null),
   isActive: z.boolean().default(true),
+  /** Per 100 g / 100 ml (per piece for unit = piece). Omitted = unchanged, null = clear. */
+  nutrition: z
+    .object({
+      energyKcal: nutrient,
+      proteinG: nutrient,
+      carbohydrateG: nutrient,
+      fatG: nutrient,
+      saturatedFatG: nutrient,
+      sugarG: nutrient,
+      fiberG: nutrient,
+      saltG: nutrient,
+    })
+    .nullable()
+    .optional(),
+  /** Omitted = unchanged. */
+  allergens: z
+    .array(
+      z.object({
+        code: z.string().min(2).max(32),
+        presence: z.enum(['contains', 'may_contain']),
+      }),
+    )
+    .max(20)
+    .refine(
+      (a) => new Set(a.map((x) => x.code)).size === a.length,
+      'Aynı alerjen iki kez seçilemez.',
+    )
+    .optional(),
 });
 
 export const inventoryListQuerySchema = z.object({
@@ -151,4 +182,44 @@ export const recipeSaveSchema = z.object({
     )
     .max(200)
     .default([]),
+});
+
+export const recipeNutritionQuerySchema = z.object({
+  variantId: idSchema.optional(),
+});
+
+export const SUPPLIER_TRANSACTION_TYPES = ['invoice', 'payment'] as const;
+
+export const supplierTransactionSchema = z
+  .object({
+    type: z.enum(SUPPLIER_TRANSACTION_TYPES),
+    amountMinor: z.number().int().min(1).max(10_000_000_000),
+    occurredOn: z.iso.date(),
+    dueOn: z.iso
+      .date()
+      .nullish()
+      .transform((v) => v ?? null),
+    method: z
+      .enum(['cash', 'card_manual', 'online', 'other'])
+      .nullish()
+      .transform((v) => v ?? null),
+    branchId: idSchema.nullish().transform((v) => v ?? null),
+    reference: optionalText(80),
+    description: z.string().trim().min(2).max(280),
+  })
+  .refine((v) => v.type === 'payment' || v.method === null, {
+    message: 'Ödeme yöntemi yalnızca ödemede seçilir.',
+    path: ['method'],
+  })
+  .refine((v) => v.type === 'invoice' || v.dueOn === null, {
+    message: 'Vade yalnızca faturada girilir.',
+    path: ['dueOn'],
+  });
+
+export const supplierTransactionVoidSchema = z.object({
+  reason: z.string().trim().min(3).max(280),
+});
+
+export const supplierLedgerQuerySchema = z.object({
+  includeVoided: z.coerce.boolean().default(false),
 });

@@ -9,11 +9,18 @@ import type {
   MediaRef,
   ModifierGroupView,
   ProductDetail,
+  RecipeNutritionView,
 } from '@orbitora/types';
 import { productSchema } from '@orbitora/validation';
 import { api } from '../../lib/auth-client';
 import { confirmDiscard, useUnsavedChangesWarning } from '../../lib/forms';
-import { selectionRule, STATION_LABELS, STOCK_LABELS } from '../../lib/menu-labels';
+import {
+  NUTRITION_FIELDS,
+  selectionRule,
+  STATION_LABELS,
+  STOCK_LABELS,
+  type NutritionKey,
+} from '../../lib/menu-labels';
 import { inputToMinor, minorToInput } from '../../lib/money';
 import { slugify } from '../../lib/slug';
 import { errorMessage, fieldErrors, useApi } from '../../lib/use-api';
@@ -22,6 +29,7 @@ import { Button } from '../ui/button';
 import { Segmented } from '../ui/data';
 import { Checkbox, FormField, Input, Select, Switch, Textarea } from '../ui/form';
 import { ConfirmDialog, IconButton, useToast } from '../ui/overlay';
+import { useSession } from '../session/session-provider';
 import { ImageUpload } from './image-upload';
 
 interface Allergen {
@@ -38,18 +46,6 @@ interface VariantRow {
   weight: string;
   isDefault: boolean;
 }
-
-const NUTRITION_FIELDS = [
-  ['energyKcal', 'Enerji', 'kcal'],
-  ['proteinG', 'Protein', 'g'],
-  ['carbohydrateG', 'Karbonhidrat', 'g'],
-  ['sugarG', 'Şeker', 'g'],
-  ['fatG', 'Yağ', 'g'],
-  ['saturatedFatG', 'Doymuş yağ', 'g'],
-  ['fiberG', 'Lif', 'g'],
-  ['saltG', 'Tuz', 'g'],
-] as const;
-type NutritionKey = (typeof NUTRITION_FIELDS)[number][0];
 
 const TAX_PRESETS = [0, 100, 1000, 2000];
 
@@ -98,6 +94,12 @@ export function ProductEditor({
   const categories = useApi<CategoryView[]>('/categories');
   const groups = useApi<ModifierGroupView[]>('/modifier-groups');
   const allergens = useApi<Allergen[]>('/allergens');
+  const { can, hasModule } = useSession();
+  const canRecipe = Boolean(product) && hasModule('module.stock') && can('stock.view');
+  const [fromRecipe, setFromRecipe] = useState<{ loading: boolean; note: string | null }>({
+    loading: false,
+    note: null,
+  });
 
   const [name, setName] = useState(product?.name ?? '');
   const [slug, setSlug] = useState(product?.slug ?? '');
@@ -144,6 +146,48 @@ export function ProductEditor({
   const [isActive, setIsActive] = useState(product?.isActive ?? true);
   const [stockStatus, setStockStatus] = useState(product?.stockStatus ?? 'in_stock');
   const [image, setImage] = useState<MediaRef | null>(product?.image ?? null);
+
+  /** Fills the label from the recipe; nothing is saved until the form is saved. */
+  const fillFromRecipe = async () => {
+    if (!product) return;
+    setFromRecipe({ loading: true, note: null });
+    try {
+      const r = await api<RecipeNutritionView>(`/products/${product.id}/recipe-nutrition`);
+      if (!r.recipeFound) {
+        setFromRecipe({
+          loading: false,
+          note: 'Bu ürünün reçetesi yok. Önce Stok › Reçeteler ekranından reçete girin.',
+        });
+        return;
+      }
+      setDirty(true);
+      setHasNutrition(true);
+      setBasis('per_serving');
+      setNutrition(
+        Object.fromEntries(
+          NUTRITION_FIELDS.map(([k]) => [k, numToInput(r.nutrition[k])]),
+        ) as Record<NutritionKey, string>,
+      );
+      // Recipe allergens are added; hand-declared ones stay ("contains" wins).
+      setAllergenMap((prev) => {
+        const next = { ...prev };
+        for (const a of r.allergens) {
+          if (next[a.code] !== 'contains') next[a.code] = a.presence;
+        }
+        return next;
+      });
+      const parts = [
+        `Reçeteden hesaplandı${r.weightG ? ` (porsiyon ≈ ${r.weightG} g)` : ''}.`,
+        r.missing.length
+          ? `Besin değeri girilmemiş stok kartları: ${r.missing.join(', ')} — bu yüzden bazı alanlar boş kaldı.`
+          : '',
+        'Kontrol edip kaydedin.',
+      ];
+      setFromRecipe({ loading: false, note: parts.filter(Boolean).join(' ') });
+    } catch (err) {
+      setFromRecipe({ loading: false, note: errorMessage(err) });
+    }
+  };
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -745,6 +789,24 @@ export function ProductEditor({
               onChange={edit(setHasNutrition)}
               label="Besin değerlerini göster"
             />
+            {canRecipe ? (
+              <div className="space-y-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  loading={fromRecipe.loading}
+                  onClick={fillFromRecipe}
+                >
+                  Reçeteden hesapla
+                </Button>
+                <p className="text-xs text-muted">
+                  Reçetedeki stok kartlarının besin değerleri ve alerjenleriyle porsiyon başına
+                  hesaplar. Hesap tahminidir; etiket doğruluğundan işletme sorumludur.
+                </p>
+                {fromRecipe.note ? <Alert tone="info">{fromRecipe.note}</Alert> : null}
+              </div>
+            ) : null}
             {hasNutrition ? (
               <>
                 <Segmented

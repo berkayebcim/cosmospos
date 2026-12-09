@@ -8,6 +8,15 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Rakip incelemesinden eklenenler (2026-12-09)
+
+#### Eklendi
+
+- Masa taşıma ve birleştirme: açık hesap boş masaya taşınır ya da dolu masanın hesabına eklenir; ödeme veya indirim almış hesap ayrı adisyon olarak kalır (Garson ekranı).
+- Stok kartlarında 100 g / 100 ml / adet başına besin değeri ve alerjenler; ürün düzenleyicide "Reçeteden hesapla" ile porsiyon başına kalori, besin değeri ve alerjen önerisi. Eksik veri kısmi toplamla doldurulmaz, "bilgi yok" kalır.
+- Tedarikçi cari hesabı: fatura (vadeli) ve ödeme kayıtları, yürüyen bakiye, vadesi geçen borç; kayıt silinmez, gerekçeyle iptal edilir.
+- Kullanım şartları sayfası (bağlayıcı metin hukuk onayı bekliyor).
+
 ### Faz 13 — Tanıtım sitesi ve demo talepleri (2026-12-09)
 
 #### Eklendi

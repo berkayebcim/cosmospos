@@ -9,7 +9,9 @@ import type {
   BranchStock,
   BranchStockRow,
   InventoryItemView,
+  NutrientValues,
   Paginated,
+  RecipeNutritionView,
   RecipeDetail,
   RecipeOverviewRow,
   StockLevel,
@@ -37,10 +39,19 @@ import {
 import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
+import { computeRecipeNutrition, mergeAllergens, NUTRIENT_KEYS } from './recipe-nutrition.js';
 import { applyMovements, lockStock, q3, toNumber } from './stock-flow.js';
 
 type SupplierInput = z.infer<typeof supplierSchema>;
 type ItemInput = z.infer<typeof inventoryItemSchema>;
+
+type NutritionRow = Record<(typeof NUTRIENT_KEYS)[number], Prisma.Decimal | null>;
+function nutrientValues(row: NutritionRow | null): NutrientValues | null {
+  if (!row) return null;
+  const out = {} as NutrientValues;
+  for (const k of NUTRIENT_KEYS) out[k] = row[k] === null ? null : toNumber(row[k]);
+  return out;
+}
 type MovementBody = z.infer<typeof stockMovementCreateSchema>;
 type TransferBody = z.infer<typeof stockTransferSchema>;
 type RecipeBody = z.infer<typeof recipeSaveSchema>;
@@ -146,6 +157,8 @@ export class InventoryService {
         include: {
           supplier: { select: { id: true, name: true } },
           recipeItems: { select: { recipe: { select: { productId: true } } } },
+          nutrition: true,
+          allergens: { select: { presence: true, allergen: { select: { code: true } } } },
         },
       });
       return rows.map((r) => ({
@@ -157,6 +170,8 @@ export class InventoryService {
         supplier: r.supplier,
         isActive: r.isActive,
         recipeCount: new Set(r.recipeItems.map((x) => x.recipe.productId)).size,
+        nutrition: nutrientValues(r.nutrition),
+        allergens: r.allergens.map((a) => ({ code: a.allergen.code, presence: a.presence })),
       }));
     });
   }
@@ -187,9 +202,41 @@ export class InventoryService {
             );
           }
         }
+        const { nutrition, allergens, ...fields } = input;
         const saved = id
-          ? await tx.inventoryItem.update({ where: { id }, data: input })
-          : await tx.inventoryItem.create({ data: { tenantId, ...input } });
+          ? await tx.inventoryItem.update({ where: { id }, data: fields })
+          : await tx.inventoryItem.create({ data: { tenantId, ...fields } });
+        if (nutrition === null) {
+          await tx.inventoryNutrition.deleteMany({ where: { inventoryItemId: saved.id } });
+        } else if (nutrition) {
+          await tx.inventoryNutrition.upsert({
+            where: { inventoryItemId: saved.id },
+            create: { inventoryItemId: saved.id, tenantId, ...nutrition },
+            update: nutrition,
+          });
+        }
+        if (allergens) {
+          const known = await tx.allergen.findMany({
+            where: { code: { in: allergens.map((a) => a.code) } },
+            select: { id: true, code: true },
+          });
+          const unknown = allergens.find((a) => !known.some((k) => k.code === a.code));
+          if (unknown) {
+            const message = `Bilinmeyen alerjen: ${unknown.code}`;
+            throw new BadRequestException({ message, details: [{ path: 'allergens', message }] });
+          }
+          await tx.inventoryItemAllergen.deleteMany({ where: { inventoryItemId: saved.id } });
+          if (allergens.length) {
+            await tx.inventoryItemAllergen.createMany({
+              data: allergens.map((a) => ({
+                inventoryItemId: saved.id,
+                tenantId,
+                allergenId: known.find((k) => k.code === a.code)!.id,
+                presence: a.presence,
+              })),
+            });
+          }
+        }
         await this.audit.record(tx, {
           tenantId,
           actorUserId: auth.userId,
@@ -542,6 +589,165 @@ export class InventoryService {
           ),
         })),
       }));
+    });
+  }
+
+  // --- recipe nutrition -------------------------------------------------------------------
+
+  private async computeNutrition(
+    tx: Tx,
+    tenantId: string,
+    productId: string,
+    variantId: string | null,
+  ): Promise<RecipeNutritionView> {
+    const product = await tx.product.findFirst({
+      where: { id: productId, tenantId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!product) throw new NotFoundException('Ürün bulunamadı.');
+    // Variant recipe first, then the product's base recipe.
+    const recipe =
+      (variantId
+        ? await tx.recipe.findFirst({ where: { productId, variantId }, select: { id: true } })
+        : null) ??
+      (await tx.recipe.findFirst({
+        where: { productId, variantId: null },
+        select: { id: true },
+      })) ??
+      // No base recipe: fall back to the first variant's recipe (e.g. "Küçük boy").
+      (!variantId
+        ? await tx.recipe.findFirst({
+            where: { productId },
+            orderBy: { variant: { sortOrder: 'asc' } },
+            select: { id: true },
+          })
+        : null);
+    const items = recipe
+      ? await tx.recipeItem.findMany({
+          where: { recipeId: recipe.id },
+          select: {
+            quantity: true,
+            inventoryItem: {
+              select: {
+                name: true,
+                unit: true,
+                unitCostMinor: true,
+                nutrition: true,
+                allergens: {
+                  select: { presence: true, allergen: { select: { code: true, nameTr: true } } },
+                },
+              },
+            },
+          },
+        })
+      : [];
+    const calc = computeRecipeNutrition(
+      items.map((i) => ({
+        name: i.inventoryItem.name,
+        unit: i.inventoryItem.unit,
+        quantity: toNumber(i.quantity),
+        nutrition: nutrientValues(i.inventoryItem.nutrition),
+      })),
+    );
+    const names = new Map(
+      items.flatMap((i) =>
+        i.inventoryItem.allergens.map((a) => [a.allergen.code, a.allergen.nameTr]),
+      ),
+    );
+    const allergens = mergeAllergens(
+      items.map((i) =>
+        i.inventoryItem.allergens.map((a) => ({ code: a.allergen.code, presence: a.presence })),
+      ),
+    ).map((a) => ({ ...a, name: names.get(a.code) ?? a.code }));
+    return {
+      recipeFound: !!recipe,
+      nutrition: calc.nutrition,
+      allergens,
+      missing: calc.missing,
+      weightG: calc.weightG,
+      costMinor: Math.round(
+        items.reduce((sum, i) => sum + toNumber(i.quantity) * i.inventoryItem.unitCostMinor, 0),
+      ),
+    };
+  }
+
+  async recipeNutrition(
+    auth: AuthContext,
+    productId: string,
+    variantId: string | null,
+  ): Promise<RecipeNutritionView> {
+    assertCan(auth, 'stock.view');
+    const tenantId = tenantOf(auth);
+    return this.prisma.withTenant(tenantId, (tx) =>
+      this.computeNutrition(tx, tenantId, productId, variantId),
+    );
+  }
+
+  /**
+   * Writes the computed values to the product label (per serving). Allergens found in the
+   * recipe are added; allergens declared by hand stay (a recipe cannot prove their absence).
+   */
+  async applyRecipeNutrition(
+    auth: AuthContext,
+    productId: string,
+    variantId: string | null,
+    meta: RequestMeta,
+  ): Promise<RecipeNutritionView> {
+    assertCan(auth, 'product.edit', null);
+    const tenantId = tenantOf(auth);
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const view = await this.computeNutrition(tx, tenantId, productId, variantId);
+      if (!view.recipeFound) throw new ConflictException('Bu ürünün reçetesi yok.');
+      if (NUTRIENT_KEYS.every((k) => view.nutrition[k] === null)) {
+        throw new ConflictException(
+          'Reçetedeki stok kartlarında besin değeri eksik; önce stok kartlarına besin değerlerini girin.',
+        );
+      }
+      const before = await tx.nutritionFact.findUnique({ where: { productId } });
+      await tx.nutritionFact.upsert({
+        where: { productId },
+        create: { productId, basis: 'per_serving', ...view.nutrition },
+        update: { basis: 'per_serving', ...view.nutrition },
+      });
+      const current = await tx.productAllergen.findMany({
+        where: { productId },
+        select: { allergenId: true, presence: true, allergen: { select: { code: true } } },
+      });
+      const ids = await tx.allergen.findMany({
+        where: { code: { in: view.allergens.map((a) => a.code) } },
+        select: { id: true, code: true },
+      });
+      for (const a of view.allergens) {
+        const allergenId = ids.find((x) => x.code === a.code)!.id;
+        const have = current.find((c) => c.allergenId === allergenId);
+        if (!have) {
+          await tx.productAllergen.create({
+            data: { productId, allergenId, presence: a.presence },
+          });
+        } else if (have.presence === 'may_contain' && a.presence === 'contains') {
+          await tx.productAllergen.update({
+            where: { productId_allergenId: { productId, allergenId } },
+            data: { presence: 'contains' },
+          });
+        }
+      }
+      await this.audit.record(tx, {
+        tenantId,
+        actorUserId: auth.userId,
+        action: 'product.nutrition_from_recipe',
+        entityType: 'product',
+        entityId: productId,
+        before: before
+          ? { energyKcal: before.energyKcal === null ? null : toNumber(before.energyKcal) }
+          : undefined,
+        after: {
+          energyKcal: view.nutrition.energyKcal,
+          allergens: view.allergens.map((a) => a.code),
+          missing: view.missing,
+        },
+        meta,
+      });
+      return view;
     });
   }
 

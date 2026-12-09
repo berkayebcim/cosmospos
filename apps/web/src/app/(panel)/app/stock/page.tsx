@@ -23,9 +23,11 @@ import type {
   Paginated,
   StockMovementType,
   StockMovementView,
+  SupplierBalanceRow,
   SupplierView,
 } from '@orbitora/types';
 import { ItemDrawer, SupplierDrawer } from '../../../../components/stock/catalog-drawers';
+import { SupplierLedgerDrawer } from '../../../../components/stock/supplier-ledger-drawer';
 import { MovementDialog, type MovementKind } from '../../../../components/stock/movement-dialog';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
@@ -75,6 +77,7 @@ export default function StockPage() {
   const [supplierDrawer, setSupplierDrawer] = useState<{ supplier: SupplierView | null } | null>(
     null,
   );
+  const [ledgerFor, setLedgerFor] = useState<string | null>(null);
   const [mvType, setMvType] = useState<StockMovementType | ''>('');
   const [mvPage, setMvPage] = useState(1);
 
@@ -99,6 +102,11 @@ export default function StockPage() {
   const suppliers = useApi<SupplierView[]>(
     canView && (tab === 'suppliers' || tab === 'items' || itemDrawer) ? '/suppliers' : null,
   );
+  const canLedger = can('report.financial', null);
+  const balances = useApi<SupplierBalanceRow[]>(
+    canView && canLedger && tab === 'suppliers' ? '/suppliers/balances' : null,
+  );
+  const balanceOf = (id: string) => balances.data?.find((b) => b.supplierId === id);
 
   if (!canView) return <ForbiddenState />;
 
@@ -632,6 +640,31 @@ export default function StockPage() {
                   hideOnMobile: true,
                   cell: (s) => s.itemCount,
                 },
+                ...(canLedger
+                  ? [
+                      {
+                        key: 'balance',
+                        header: 'Cari bakiye',
+                        numeric: true,
+                        cell: (s: SupplierView) => {
+                          const b = balanceOf(s.id);
+                          if (!b) return <span className="text-muted">—</span>;
+                          return (
+                            <div>
+                              <div className="font-medium tabular-nums">
+                                {formatMoney(b.balanceMinor)}
+                              </div>
+                              {b.overdueMinor > 0 ? (
+                                <div className="text-xs text-danger tabular-nums">
+                                  Vadesi geçen {formatMoney(b.overdueMinor)}
+                                </div>
+                              ) : null}
+                            </div>
+                          );
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   key: 'status',
                   header: 'Durum',
@@ -641,20 +674,34 @@ export default function StockPage() {
                     </Badge>
                   ),
                 },
-                ...(manageSuppliers
+                ...(manageSuppliers || canLedger
                   ? [
                       {
                         key: 'edit',
                         header: '',
                         cell: (s: SupplierView) => (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            icon={<Pencil className="size-4" aria-hidden />}
-                            onClick={() => setSupplierDrawer({ supplier: s })}
-                          >
-                            Düzenle
-                          </Button>
+                          <div className="flex justify-end gap-1">
+                            {canLedger ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                icon={<ClipboardList className="size-4" aria-hidden />}
+                                onClick={() => setLedgerFor(s.id)}
+                              >
+                                Cari
+                              </Button>
+                            ) : null}
+                            {manageSuppliers ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                icon={<Pencil className="size-4" aria-hidden />}
+                                onClick={() => setSupplierDrawer({ supplier: s })}
+                              >
+                                Düzenle
+                              </Button>
+                            ) : null}
+                          </div>
                         ),
                       },
                     ]
@@ -709,6 +756,12 @@ export default function StockPage() {
           setItemDrawer(null);
           void items.reload();
         }}
+      />
+      <SupplierLedgerDrawer
+        supplierId={ledgerFor}
+        canRecord={can('expense.manage', null)}
+        onClose={() => setLedgerFor(null)}
+        onChanged={() => void balances.reload()}
       />
       <SupplierDrawer
         open={supplierDrawer !== null}

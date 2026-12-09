@@ -20,7 +20,10 @@ import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
+import { TableTransferService } from './table-transfer.js';
 import { TablesService } from './tables.service.js';
+
+const transferBody = z.object({ targetTableId: idSchema });
 
 const sheetQuery = z.object({
   /** Comma separated table ids; empty = all active tables. */
@@ -35,7 +38,25 @@ const sheetQuery = z.object({
 @ApiBearerAuth()
 @Controller('branches/:branchId')
 export class TablesController {
-  constructor(private readonly tables: TablesService) {}
+  constructor(
+    private readonly tables: TablesService,
+    private readonly transfers: TableTransferService,
+  ) {}
+
+  /** Move the open bill to an empty table, or merge it into the target table's bill. */
+  @Post('tables/:tableId/transfer')
+  @HttpCode(200)
+  @RequirePermissions('order.update')
+  @ApiZodBody(transferBody)
+  transfer(
+    @CurrentAuth() auth: AuthContext,
+    @Param('branchId', ParseUUIDPipe) branchId: string,
+    @Param('tableId', ParseUUIDPipe) tableId: string,
+    @Body(new ZodPipe(transferBody)) body: z.infer<typeof transferBody>,
+    @ReqMeta() meta: RequestMeta,
+  ) {
+    return this.transfers.transfer(auth, branchId, tableId, body.targetTableId, meta);
+  }
 
   @Get('floor-plan')
   @RequirePermissions('table.view')

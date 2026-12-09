@@ -21,6 +21,15 @@ Entegrasyon testleri `.env` içindeki `TEST_DATABASE_URL` ve `TEST_APP_DATABASE_
 
 Entegrasyon kurulumu **yıkıcı değildir**: `prisma migrate deploy` + idempotent seed çalışır; testler her çalıştırmada benzersiz anahtarlarla veri ürettiği için aynı veritabanında tekrar koşturulabilir. CI her seferinde boş bir PostgreSQL servisiyle başlar. Test veritabanını sıfırlamak gerekirse bu, kullanıcı onayıyla elle yapılır (`prisma migrate reset` yapay zekâ ajanları tarafından onaysız çalıştırılamaz).
 
+## Rakip incelemesi eklemeleri (+13 test, toplam 246)
+
+| Paket                                                        | Test | Kapsadığı                                                                                                                                                                                                       |
+| ------------------------------------------------------------ | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@orbitora/api` birim — `recipe-nutrition.spec.ts`           | 5    | Birim dönüşümü (kg/l/g/ml/adet), eksik besinde kısmi toplam yapılmaması, boş reçete, alerjen birleştirmede "içerir" önceliği                                                                                    |
+| `@orbitora/api` birim — `supplier-ledger.spec.ts`            | 2    | Bakiye, ödemenin en eski vadeyi kapatması, vadesi geçen borç, fazla ödeme (alacak)                                                                                                                              |
+| `@orbitora/api` entegrasyon — `table-transfer.int-spec.ts`   | 4    | Aynı masa 400, açık hesap yok 409, mutfak 403, bilinmeyen hedef 404; boş masaya taşıma ve masa durumları; birleştirmede toplamın tek adisyonda toplanması, denetim kaydı; kısmen ödenmiş adisyonun ayrı kalması |
+| `@orbitora/api` entegrasyon — `nutrition-ledger.int-spec.ts` | 2    | Stok kartı besin/alerjen kaydı, bilinmeyen alerjen 400, reçeteden hesap ve ürüne yazma (yetki, kiracı izolasyonu); cari fatura/ödeme, alan kuralları, ileri tarih, iptal ve silme yasağı, bakiye listesi        |
+
 ## Faz 12 kapsamı (+5 test, toplam 219)
 
 | Paket                                                     | Test | Kapsadığı                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |

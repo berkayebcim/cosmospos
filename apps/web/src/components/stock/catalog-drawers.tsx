@@ -1,14 +1,30 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { InventoryItemView, StockUnit, SupplierView } from '@orbitora/types';
+import type { AllergenPresence, InventoryItemView, StockUnit, SupplierView } from '@orbitora/types';
 import { Button } from '../ui/button';
+import { Segmented } from '../ui/data';
 import { FormField, Input, Select, Switch, Textarea } from '../ui/form';
 import { Drawer, useToast } from '../ui/overlay';
 import { api } from '../../lib/auth-client';
+import { NUTRITION_FIELDS, type NutritionKey } from '../../lib/menu-labels';
 import { inputToMinor, minorToInput } from '../../lib/money';
 import { UNIT_LABELS } from '../../lib/stock';
-import { errorMessage, fieldErrors } from '../../lib/use-api';
+import { errorMessage, fieldErrors, useApi } from '../../lib/use-api';
+
+const emptyNutrition = () =>
+  Object.fromEntries(NUTRITION_FIELDS.map(([k]) => [k, ''])) as Record<NutritionKey, string>;
+const numOrNull = (v: string) => {
+  const t = v.trim().replace(',', '.');
+  return t === '' ? null : Number(t);
+};
+const REF_LABEL: Record<StockUnit, string> = {
+  g: '100 g',
+  kg: '100 g',
+  ml: '100 ml',
+  l: '100 ml',
+  piece: '1 adet',
+};
 
 /** Create / edit a stock card (business-wide). */
 export function ItemDrawer({
@@ -33,9 +49,20 @@ export function ItemDrawer({
   const [active, setActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [nutrition, setNutrition] = useState(emptyNutrition);
+  const [allergenMap, setAllergenMap] = useState<Record<string, AllergenPresence>>({});
+  const allergenList = useApi<{ code: string; nameTr: string }[]>(open ? '/allergens' : null);
 
   useEffect(() => {
     if (!open) return;
+    setNutrition(
+      item?.nutrition
+        ? (Object.fromEntries(
+            NUTRITION_FIELDS.map(([k]) => [k, item.nutrition![k]?.toString() ?? '']),
+          ) as Record<NutritionKey, string>)
+        : emptyNutrition(),
+    );
+    setAllergenMap(Object.fromEntries(item?.allergens.map((a) => [a.code, a.presence]) ?? []));
     setName(item?.name ?? '');
     setSku(item?.sku ?? '');
     setUnit(item?.unit ?? 'kg');
@@ -58,6 +85,10 @@ export function ItemDrawer({
           unitCostMinor: inputToMinor(cost) ?? 0,
           supplierId: supplierId || null,
           isActive: active,
+          nutrition: NUTRITION_FIELDS.some(([k]) => nutrition[k].trim() !== '')
+            ? Object.fromEntries(NUTRITION_FIELDS.map(([k]) => [k, numOrNull(nutrition[k])]))
+            : null,
+          allergens: Object.entries(allergenMap).map(([code, presence]) => ({ code, presence })),
         },
       });
       toast.success(item ? 'Stok kartı güncellendi.' : 'Stok kartı eklendi.');
@@ -144,6 +175,66 @@ export function ItemDrawer({
           label="Aktif"
           description="Pasif kart stok listesinde görünmez ve tedarik girişi alınmaz; geçmişi korunur."
         />
+        <section className="space-y-3 border-t border-border pt-4">
+          <div>
+            <h3 className="text-sm font-semibold">Besin değerleri ({REF_LABEL[unit]} başına)</h3>
+            <p className="text-xs text-muted">
+              İsteğe bağlı. Ürün etiketleri reçeteden bu değerlerle hesaplanır. Bilinmeyeni boş
+              bırakın; 0 yazmayın.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {NUTRITION_FIELDS.map(([k, label, u]) => (
+              <FormField key={k} label={`${label} (${u})`} error={errors[`nutrition.${k}`]}>
+                <Input
+                  inputMode="decimal"
+                  value={nutrition[k]}
+                  onChange={(e) => setNutrition({ ...nutrition, [k]: e.target.value })}
+                />
+              </FormField>
+            ))}
+          </div>
+        </section>
+        <section className="space-y-3 border-t border-border pt-4">
+          <div>
+            <h3 className="text-sm font-semibold">Alerjenler</h3>
+            <p className="text-xs text-muted">
+              Bu malzemenin içerdiği alerjenler; reçetesinde kullanıldığı ürünlere önerilir.
+            </p>
+          </div>
+          {errors.allergens ? <p className="text-sm text-danger">{errors.allergens}</p> : null}
+          {allergenList.data ? (
+            <div className="grid gap-2">
+              {allergenList.data.map((a) => (
+                <div
+                  key={a.code}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-3 py-2"
+                >
+                  <span className="text-sm">{a.nameTr}</span>
+                  <Segmented
+                    label={`${a.nameTr} durumu`}
+                    value={allergenMap[a.code] ?? 'none'}
+                    onChange={(v) =>
+                      setAllergenMap((prev) => {
+                        const next = { ...prev };
+                        if (v === 'none') delete next[a.code];
+                        else next[a.code] = v;
+                        return next;
+                      })
+                    }
+                    options={[
+                      { value: 'none', label: 'Yok' },
+                      { value: 'contains', label: 'İçerir' },
+                      { value: 'may_contain', label: 'İçerebilir' },
+                    ]}
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">Alerjen listesi yükleniyor…</p>
+          )}
+        </section>
       </div>
     </Drawer>
   );

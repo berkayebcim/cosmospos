@@ -18,6 +18,18 @@ export const ALLERGEN_PRESENCE_LABELS = {
   may_contain: 'İçerebilir',
 } as const;
 
+export const NUTRITION_FIELDS = [
+  ['energyKcal', 'Enerji', 'kcal'],
+  ['proteinG', 'Protein', 'g'],
+  ['carbohydrateG', 'Karbonhidrat', 'g'],
+  ['sugarG', 'Şeker', 'g'],
+  ['fatG', 'Yağ', 'g'],
+  ['saturatedFatG', 'Doymuş yağ', 'g'],
+  ['fiberG', 'Lif', 'g'],
+  ['saltG', 'Tuz', 'g'],
+] as const;
+export type NutritionKey = (typeof NUTRITION_FIELDS)[number][0];
+
 export function selectionRule(g: {
   kind: 'add_on' | 'choice';
   minSelect: number;

@@ -67,6 +67,7 @@ export default function WaitersPage() {
   const [sound, setSound] = useState(false);
   const [openTable, setOpenTable] = useState<string | null>(null);
   const [ordering, setOrdering] = useState<ServiceTable | null>(null);
+  const [moveTo, setMoveTo] = useState('');
   const seen = useRef<Set<string> | null>(null);
 
   const board = useApi<ServiceBoard>(
@@ -75,6 +76,7 @@ export default function WaitersPage() {
   const { data, reload } = board;
   const canProcess = branchId ? can('service.process', branchId) : false;
   const canOrder = branchId ? can('order.create', branchId) : false;
+  const canMove = branchId ? can('order.update', branchId) : false;
 
   useEffect(() => setSound(localStorage.getItem(SOUND_KEY) === '1'), []);
   useEffect(() => {
@@ -353,7 +355,10 @@ export default function WaitersPage() {
 
       <Drawer
         open={tableOpen !== null}
-        onClose={() => setOpenTable(null)}
+        onClose={() => {
+          setOpenTable(null);
+          setMoveTo('');
+        }}
         title={tableOpen ? tableLabel(tableOpen) : ''}
         description={
           tableOpen
@@ -425,6 +430,56 @@ export default function WaitersPage() {
                 onServe={(ids, k) => deliver('serve', ids, k, 'Servis edildi.')}
                 groupKey={`drawer-${tableOpen.id}`}
               />
+            ) : null}
+
+            {tableOpen.openedAt && canMove && branchId ? (
+              <section aria-labelledby="move-h" className="rounded-card border border-border p-3">
+                <h3 id="move-h" className="text-sm font-semibold">
+                  Masayı taşı / birleştir
+                </h3>
+                <p className="mt-1 text-xs text-muted">
+                  Boş masaya taşınır. Dolu masayla birleştirilirse ödenmemiş hesap o masanın
+                  hesabına eklenir; ödeme veya indirim almış hesap ayrı kalır.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <Select
+                    aria-label="Hedef masa"
+                    value={moveTo}
+                    onChange={(e) => setMoveTo(e.target.value)}
+                  >
+                    <option value="">Hedef masa seçin</option>
+                    {(data?.tables ?? [])
+                      .filter((t) => t.id !== tableOpen.id)
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {tableLabel(t)} {t.openedAt ? '· dolu (birleştir)' : '· boş (taşı)'}
+                        </option>
+                      ))}
+                  </Select>
+                  <Button
+                    variant="secondary"
+                    disabled={!moveTo}
+                    loading={busy === 'move'}
+                    onClick={() => {
+                      const target = data?.tables.find((t) => t.id === moveTo);
+                      void run(
+                        'move',
+                        async () => {
+                          await api(`/branches/${branchId}/tables/${tableOpen.id}/transfer`, {
+                            method: 'POST',
+                            body: { targetTableId: moveTo },
+                          });
+                          setOpenTable(moveTo);
+                          setMoveTo('');
+                        },
+                        target?.openedAt ? 'Masalar birleştirildi.' : 'Masa taşındı.',
+                      );
+                    }}
+                  >
+                    Uygula
+                  </Button>
+                </div>
+              </section>
             ) : null}
 
             {tableCalls.length === 0 && tableDeliveries.length === 0 ? (

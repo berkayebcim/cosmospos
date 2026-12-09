@@ -15,6 +15,7 @@ import type { z } from 'zod';
 import {
   inventoryItemSchema,
   inventoryListQuerySchema,
+  recipeNutritionQuerySchema,
   recipeSaveSchema,
   stockMinimumSchema,
   stockMovementCreateSchema,
@@ -168,6 +169,29 @@ export class InventoryController {
   @RequirePermissions('stock.view')
   recipe(@CurrentAuth() auth: AuthContext, @Param('productId', uuid()) productId: string) {
     return this.inv.recipe(auth, productId);
+  }
+
+  @Get('products/:productId/recipe-nutrition')
+  @RequirePermissions('stock.view')
+  recipeNutrition(
+    @CurrentAuth() auth: AuthContext,
+    @Param('productId', uuid()) productId: string,
+    @Query(new ZodPipe(recipeNutritionQuerySchema)) q: z.infer<typeof recipeNutritionQuerySchema>,
+  ) {
+    return this.inv.recipeNutrition(auth, productId, q.variantId ?? null);
+  }
+
+  /** Writes the recipe-computed nutrition and allergens to the product label. */
+  @Post('products/:productId/recipe-nutrition/apply')
+  @HttpCode(200)
+  @RequirePermissions('product.edit')
+  applyRecipeNutrition(
+    @CurrentAuth() auth: AuthContext,
+    @Param('productId', uuid()) productId: string,
+    @Query(new ZodPipe(recipeNutritionQuerySchema)) q: z.infer<typeof recipeNutritionQuerySchema>,
+    @ReqMeta() meta: RequestMeta,
+  ) {
+    return this.inv.applyRecipeNutrition(auth, productId, q.variantId ?? null, meta);
   }
 
   @Put('products/:productId/recipe')
