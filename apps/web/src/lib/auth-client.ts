@@ -109,21 +109,25 @@ export interface ApiOptions {
   auth?: boolean;
   /** Send the refresh cookie (auth endpoints that set or read it). */
   withCookie?: boolean;
+  /** Return the response body as a Blob (file downloads) instead of JSON. */
+  blob?: boolean;
 }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const { method = 'GET', body, auth = true, withCookie = false } = options;
+  const { method = 'GET', body, auth = true, withCookie = false, blob = false } = options;
+  // FormData (file uploads) sets its own multipart boundary header.
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   const send = async (token: string | null) =>
     fetch(`${baseUrl()}${path}`, {
       method,
       credentials: withCookie ? 'include' : 'omit',
       headers: {
-        accept: 'application/json',
-        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+        accept: blob ? '*/*' : 'application/json',
+        ...(body !== undefined && !isForm ? { 'content-type': 'application/json' } : {}),
         ...(withCookie ? { 'X-Requested-With': 'orbitora' } : {}),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: isForm ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,
     });
 
   let token = auth ? await ensureFreshToken() : null;
@@ -138,6 +142,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     throw await parseError(res);
   }
   if (res.status === 204) return undefined as T;
+  if (blob) return (await res.blob()) as T;
   return (await res.json()) as T;
 }
 

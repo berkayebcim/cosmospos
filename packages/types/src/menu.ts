@@ -6,7 +6,7 @@ export type AllergenPresence = 'contains' | 'may_contain';
 
 export interface MediaRef {
   id: string;
-  /** Path under the API (e.g. `/media/<key>`), public and cacheable. */
+  /** Path relative to the API base URL incl. prefix (`${NEXT_PUBLIC_API_URL}/media/<key>`); public, cacheable. */
   url: string;
   width: number | null;
   height: number | null;

@@ -105,7 +105,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: ListTree,
     anyOf: ['menu.view'],
     phase: 4,
-    ready: false,
+    ready: true,
     group: 'catalog',
   },
   {
@@ -114,7 +114,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: UtensilsCrossed,
     anyOf: ['product.edit', 'menu.view'],
     phase: 4,
-    ready: false,
+    ready: true,
     group: 'catalog',
   },
   {
@@ -123,7 +123,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: Shapes,
     anyOf: ['category.edit'],
     phase: 4,
-    ready: false,
+    ready: true,
     group: 'catalog',
   },
   {

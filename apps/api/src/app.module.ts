@@ -4,7 +4,9 @@ import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AppConfigModule } from './config/config.module.js';
 import type { ApiEnv } from './config/env.js';
+import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MenuModule } from './menu/menu.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 
@@ -20,6 +22,8 @@ export class AppModule {
         AuditModule,
         AuthModule,
         HealthModule,
+        FilesModule,
+        MenuModule,
         AdminModule,
       ],
     };

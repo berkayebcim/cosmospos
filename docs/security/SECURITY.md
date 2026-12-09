@@ -83,3 +83,12 @@ ORBITORA hukuki uyumluluk garantisi vermez.
 ## 7. Güvenlik açığı bildirimi
 
 Güvenlik açıkları Orbit's Code'a özel kanaldan bildirilmelidir (iletişim adresi yayın öncesi belirlenecek). Açık issue olarak paylaşılmamalıdır.
+
+## 8. Dosya yükleme (Faz 4)
+
+- Dosya türü istemcinin bildirdiği ad/Content-Type'a göre değil, içeriğin ilk baytlarına göre belirlenir; yalnızca JPEG, PNG, WebP. SVG ve diğer biçimler reddedilir.
+- Her görsel sharp ile çözülüp yeniden kodlanır (WebP); piksel sınırı 40 MP (sıkıştırma bombası koruması); EXIF/GPS, XMP, ICC dahil meta veri silinir.
+- İstek sınırı 5 MB (multer, bellek içi; tek dosya, ek alan yok). CSV için 2 MB / 1000 satır.
+- Depolama anahtarı sunucuda rastgele üretilir (128 bit); istemci dosya yolunu belirleyemez; yol geçişi (path traversal) desen kontrolü ve kök dizin kontrolüyle engellenir.
+- `/media` yalnızca `is_public` işaretli dosyaları sunar; yanıtlar `nosniff`, `Content-Security-Policy: default-src 'none'`.
+- CSV dışa aktarmada `= + - @` ile başlayan hücreler önüne `'` eklenerek formül enjeksiyonu engellenir.

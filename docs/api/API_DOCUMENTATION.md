@@ -105,6 +105,32 @@ Web ve API aynı **site** altında olmalıdır (ör. `app.ornek.com` + `api.orne
 
 Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../security/PERMISSIONS.md).
 
+### Menü (Faz 4)
+
+| Yöntem      | Yol                                                     | İzin                            | Açıklama                                                                                                                |
+| ----------- | ------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| GET         | `/categories`                                           | `menu.view`                     | Tüm kategoriler (sıralı), ürün sayısı, görsel                                                                           |
+| POST, PATCH | `/categories`, `/categories/:id`                        | `category.edit` (kiracı geneli) | En fazla iki seviye; aynı üst kategoride aynı ad 409                                                                    |
+| DELETE      | `/categories/:id`                                       | `category.edit`                 | Yumuşak silme; ürün veya alt kategori varsa 409                                                                         |
+| POST        | `/categories/reorder` `{ ids }`                         | `category.edit`                 | Bir seviyenin tamamı, yeni sırayla                                                                                      |
+| PUT, DELETE | `/categories/:id/image`                                 | `category.edit`                 | `multipart/form-data`, alan `file`                                                                                      |
+| GET         | `/modifier-groups`                                      | `menu.view`                     | Ekstra grupları ve seçenekleri                                                                                          |
+| POST, PUT   | `/modifier-groups`, `/modifier-groups/:id`              | `product.edit` (kiracı geneli)  | Seçenek listesi bütün olarak gönderilir; `id`'si olan seçenek güncellenir, olmayan eklenir, listede olmayan kaldırılır  |
+| DELETE      | `/modifier-groups/:id`                                  | `product.edit`                  | Üründe kullanılıyorsa 409; siparişte kullanıldıysa pasife alınır                                                        |
+| GET         | `/allergens`                                            | `menu.view`                     | 14 alerjen (kod, Türkçe/İngilizce ad)                                                                                   |
+| GET         | `/products?search=&categoryId=&active=&page=&pageSize=` | `menu.view`                     | Sayfalı ürün özeti                                                                                                      |
+| GET         | `/products/:id`                                         | `menu.view`                     | Varyant, ekstra, alerjen, malzeme, besin dahil                                                                          |
+| POST, PUT   | `/products`, `/products/:id`                            | `product.edit` (kiracı geneli)  | Tam ürün; kısa ad çakışması 409 (`details[0].path = slug`)                                                              |
+| PATCH       | `/products/:id`                                         | `product.edit`                  | Hızlı değişiklik: `isActive`, `stockStatus`, `categoryId`                                                               |
+| DELETE      | `/products/:id`                                         | `product.edit`                  | Yumuşak silme; geçmiş siparişler etkilenmez                                                                             |
+| POST        | `/products/reorder` `{ ids }`                           | `product.edit`                  | Bir kategorinin tüm ürünleri, yeni sırayla                                                                              |
+| PUT, DELETE | `/products/:id/image`                                   | `product.edit`                  | JPEG/PNG/WebP ≤ 5 MB → WebP ≤ 1600 px, meta veri silinir; 400 geçersiz dosya, 413 büyük dosya                           |
+| GET         | `/products/export`                                      | `menu.view`                     | CSV (`;`, UTF-8 BOM)                                                                                                    |
+| POST        | `/products/import?dryRun=true`                          | `product.edit`                  | CSV (≤ 2 MB, ≤ 1000 satır); `dryRun=false` yalnızca hiç hata yoksa uygular                                              |
+| GET         | `/branches/:branchId/menu`                              | `menu.view` (şube kapsamı)      | Kategorilere göre ürünler + şube durumu; kapsam dışı şube 404                                                           |
+| PUT         | `/branches/:branchId/products/:productId`               | `product.edit` (o şube)         | `isAvailable`, `priceOverrideMinor` (null = genel fiyat; varyantlı üründe 400), `stockStatus`                           |
+| GET         | `/media/t/:owner/:name.webp`                            | herkese açık                    | Menü görselleri; `Cache-Control: immutable`, `nosniff`, `default-src 'none'`. `MediaRef.url` API taban adresine göredir |
+
 ### Platform (`/platform`)
 
 | Yöntem     | Yol                                                          | İzin                                      | Açıklama                                                                                 |

@@ -70,7 +70,11 @@ flowchart LR
 - **Ekranlar (gerçek veriyle):** platform dashboard (kiracı/şube/kullanıcı metrikleri), restoranlar listesi/oluştur/detay/askıya al, denetim kayıtları, şubeler, personel, vardiyalar, müşteri kartları, temel ayarlar, roller.
 - **Denetim:** tüm ekranlar için açık/koyu × mobil/masaüstü görsel kontrol, klavye ve kontrast denetimi.
 
-### Faz 4–13
+### Faz 4 — Menü ve ürün yönetimi
+
+> Teslim edildi; ayrıntılar [PHASE-04.md](progress/PHASE-04.md)'de. Plandan sapmalar: sürükle-bırak yerine erişilebilir yukarı/aşağı sıralama; Excel yerine CSV; üretim depolama sağlayıcısı kararı OI-40'ta.
+
+### Faz 5–13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

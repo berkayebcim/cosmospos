@@ -8,6 +8,20 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 4 — Menü, kategori ve ürün yönetimi (2026-12-09)
+
+#### Eklendi
+
+- Görsel yükleme hattı (sharp): içerik bazlı tür kontrolü, WebP'ye yeniden kodlama, boyut sınırı, EXIF/GPS dahil meta veri temizliği; yerel ve S3 uyumlu depolama sürücüleri; `GET /media/...`.
+- API: kategoriler, ekstra grupları, alerjenler, ürünler (varyant, ekstra, alerjen, malzeme, besin, görsel), sıralama, şube menüsü, CSV içe/dışa aktarma.
+- Ekranlar: Menü Yönetimi, Ürünler, ürün oluştur/düzenle, Ekstra grupları, Kategoriler.
+- Veritabanı: `files` tablosuna `is_public`, `width`, `height`; kategori adı benzersizliği; gramaj CHECK'leri.
+- 28 yeni test (toplam 165).
+
+#### Değişti
+
+- Web API istemcisi dosya yükleme (FormData) ve dosya indirmeyi destekler.
+
 ### Faz 3 — Tasarım sistemi, kabuklar, yönetim ekranları (2026-12-09)
 
 #### Eklendi
