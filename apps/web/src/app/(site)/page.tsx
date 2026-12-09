@@ -147,7 +147,7 @@ export default function HomePage() {
             RESTORAN YÖNETİM PLATFORMU
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            {BRAND.sloganTr}
+            {BRAND.slogan}
           </h1>
           <p className="mt-6 max-w-2xl text-lg text-muted">
             QR menüden mutfağa, garsondan kasaya, stoktan online sipariş platformlarına kadar

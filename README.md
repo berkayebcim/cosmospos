@@ -1,7 +1,7 @@
 # CosmosPos
 
-**Restaurant Management Platform** — _Your restaurant. In orbit._
-Restoranınızın tüm operasyonu tek yörüngede.
+**Restaurant Management Platform** — _Restoranınızı tek ekrandan yönetin._
+Sipariş, mutfak, kasa, stok ve raporlar tek panelde.
 
 > A product by **Galaxy's Code**
 

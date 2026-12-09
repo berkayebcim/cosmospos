@@ -1,6 +1,6 @@
 # CosmosPos — Ürün Gereksinimleri (PRD)
 
-> **CosmosPos** — Restaurant Management Platform · _Your restaurant. In orbit._
+> **CosmosPos** — Restaurant Management Platform · _Restoranınızı tek ekrandan yönetin._
 > A product by **Galaxy's Code**
 
 | Alan           | Değer                                              |
@@ -13,7 +13,7 @@
 
 CosmosPos; restoran, kafe, lokanta, otel F&B ve benzeri işletmelerin QR menüden siparişe, mutfaktan garsona, kasadan stok ve raporlamaya kadar bütün operasyonunu tek platformda birleştiren, çok kiracılı (multi-tenant) bir SaaS ürünüdür.
 
-Konumlandırma cümlesi: _Restoranınızın tüm operasyonu tek yörüngede._
+Konumlandırma cümlesi: _Sipariş, mutfak, kasa, stok ve raporlar tek panelde._
 
 ## 2. Hedef kullanıcılar ve personalar
 

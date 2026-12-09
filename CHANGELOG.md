@@ -11,6 +11,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 ### Yeni marka ve tema (2026-12-09)
 
 - Ürün adı CosmosPos, firma adı Galaxy's Code oldu: arayüz, belgeler, paketler, logo dosyaları, veritabanı adları ve webhook başlıkları (`X-CosmosPos-*`). Açık oturumlar kapanır; yayından önce olduğu için migration dosyaları da güncellendi.
+- Slogan: "Restoranınızı tek ekrandan yönetin."
 - Beyaz ve koyu olmak üzere iki tema; seçim cihazda saklanır, seçilmemişse cihaz ayarı geçerlidir. Tema düğmesi panelde, girişte ve tanıtım sitesinde.
 - Fatura numarası öneki `CSM-` oldu; eski faturalar numarasını korur.
 - Gece 00:00–03:00 arasında bugünün tarihiyle gider girilemiyor, tedarikçi vadeleri ve pasife alma tarihi bir gün geride kalıyordu; gün artık Türkiye saatine göre.

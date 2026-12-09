@@ -2,8 +2,8 @@
 export const BRAND = {
   productName: 'CosmosPos',
   category: 'Restaurant Management Platform',
-  slogan: 'Your restaurant. In orbit.',
-  sloganTr: 'Restoranınızın tüm operasyonu tek yörüngede.',
+  slogan: 'Restoranınızı tek ekrandan yönetin.',
+  sloganTr: 'Sipariş, mutfak, kasa, stok ve raporlar tek panelde.',
   company: "Galaxy's Code",
   signature: "A product by Galaxy's Code",
   poweredBy: "Powered by Galaxy's Code",
