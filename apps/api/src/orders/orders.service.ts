@@ -35,6 +35,7 @@ import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { ResolvedQr } from '../tables/public-menu.service.js';
+import { onOrderAccepted, onOrderCancelled } from '../inventory/stock-flow.js';
 import { recalcCheck, settleSession } from './checks.js';
 import { routeToKitchen } from './kitchen-flow.js';
 import { buildOrderItems, nextBranchNumber } from './order-builder.js';
@@ -334,6 +335,7 @@ export class OrdersService {
         const to = input.action === 'reject' ? 'rejected' : 'cancelled';
         this.assertTransition(order.status, to);
         await this.applyStop(tx, tenantId, order, to, auth.userId, input.reason);
+        await onOrderCancelled(tx, tenantId, order.branchId, order.id, auth.userId);
         await this.audit.record(tx, {
           tenantId,
           branchId: order.branchId,
@@ -383,6 +385,7 @@ export class OrdersService {
       data: { status: 'accepted' },
     });
     await routeToKitchen(tx, tenantId, order.branchId, orderId);
+    await onOrderAccepted(tx, tenantId, order.branchId, orderId, userId);
     await this.history(
       tx,
       tenantId,

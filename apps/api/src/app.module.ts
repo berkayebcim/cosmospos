@@ -11,6 +11,7 @@ import { TablesModule } from './tables/tables.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { KitchenModule } from './kitchen/kitchen.module.js';
 import { ServiceModule } from './service/service.module.js';
+import { InventoryModule } from './inventory/inventory.module.js';
 import { PosModule } from './pos/pos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
@@ -34,6 +35,7 @@ export class AppModule {
         KitchenModule,
         ServiceModule,
         PosModule,
+        InventoryModule,
         AdminModule,
       ],
     };

@@ -31,6 +31,7 @@ import {
 } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { onCheckPaid } from '../inventory/stock-flow.js';
 import { recalcCheck, settleSession } from '../orders/checks.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { dayRange } from './day-range.js';
@@ -356,6 +357,9 @@ export class PosService {
           status: paid >= check.totalMinor ? 'paid' : 'partially_paid',
         },
       });
+      if (paid >= check.totalMinor) {
+        await onCheckPaid(tx, tenantId, check.branchId, checkId, auth.userId);
+      }
       await this.audit.record(tx, {
         tenantId,
         branchId: check.branchId,

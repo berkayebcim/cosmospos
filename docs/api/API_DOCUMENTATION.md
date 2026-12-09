@@ -146,6 +146,24 @@ Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../
 | GET         | `/branches/:branchId/qr-sheet.pdf?tableIds=a,b`  | `qr.manage`                   | A4, sayfa başına 6 kesilebilir masa kartı; `tableIds` boşsa tüm aktif masalar                                        |
 | GET         | `/public/qr/:token/menu`                         | herkese açık, IP başına 60/dk | Misafir menüsü: restoran, şube (açık mı), masa, kategoriler, şube fiyatlı ürünler. Geçersiz/iptal/pasif kod 404      |
 
+### Stok ve reçeteler (Faz 10)
+
+| Yöntem     | Yol                                         | İzin                                            | Açıklama                                                                                                                                                                              |
+| ---------- | ------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET        | `/suppliers`                                | `stock.view`                                    | Tedarikçiler ve bağlı kart sayısı                                                                                                                                                     |
+| POST/PATCH | `/suppliers`, `/suppliers/:id`              | `supplier.manage` (işletme)                     | `{name, contactName?, phone?, email?, taxNumber?, notes?, isActive}`; aynı ad 409                                                                                                     |
+| GET        | `/inventory-items?search=&includeInactive=` | `stock.view`                                    | Stok kartları (reçetede kullanıldığı ürün sayısı)                                                                                                                                     |
+| POST/PATCH | `/inventory-items`, `/inventory-items/:id`  | `stock.manage` (işletme)                        | `{name, unit, unitCostMinor, sku?, supplierId?, isActive}`; hareketi/reçetesi olan kartın birimi değişmez (409)                                                                       |
+| GET        | `/branches/:branchId/stock?filter=&search=` | `stock.view` (şube)                             | Şube stoğu: miktar, kritik seviye, `level` (`ok`/`low`/`out`), değer; toplamlar ve şubenin düşüm ayarı                                                                                |
+| PATCH      | `/branches/:branchId/stock/:itemId`         | `stock.manage` (şube)                           | `{minimumQuantity}`                                                                                                                                                                   |
+| POST       | `/branches/:branchId/stock/movements`       | `stock.manage` (şube)                           | `type`: `purchase_in` (`quantity`, `unitCostMinor?`), `waste` (`quantity`, `note`), `manual_adjustment` (± `quantity`, `note`), `count` (`countedQuantity`). `idempotencyKey` zorunlu |
+| POST       | `/branches/:branchId/stock/transfers`       | `stock.manage` (kaynak şube)                    | `{idempotencyKey, toBranchId, inventoryItemId, quantity}`; yetersiz stok 409                                                                                                          |
+| GET        | `/branches/:branchId/stock/movements`       | `stock.view` (şube)                             | Hareket geçmişi (`inventoryItemId`, `type` filtresi; sipariş ve transfer karşı şubesi)                                                                                                |
+| GET        | `/recipes`                                  | `stock.view`                                    | Ürünler, reçeteleri ve maliyetleri                                                                                                                                                    |
+| GET / PUT  | `/products/:productId/recipe`               | görüntüleme `stock.view`; kayıt `recipe.manage` | `{variantId?, items:[{inventoryItemId, quantity}], modifiers:[{modifierId, inventoryItemId, inventoryQuantity}]}`; boş `items` reçeteyi kaldırır                                      |
+
+Stok düşümü şube ayarı `stockDeduction`'a göre (`on_accept`, `on_ready`, `on_payment`, `manual`) otomatik yapılır; iptal/ret edilen siparişin düşümü bir kez geri alınır. Hareketler silinemez ve değiştirilemez.
+
 ### Kasa ve ödemeler (Faz 9)
 
 | Yöntem | Yol                                              | İzin                        | Açıklama                                                                                                                                                |

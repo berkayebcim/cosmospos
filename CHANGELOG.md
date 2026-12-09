@@ -8,6 +8,16 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 10 — Stok, tedarik ve reçeteler (2026-12-09)
+
+#### Eklendi
+
+- Stok kartları, tedarikçiler, şube stoğu (kritik seviye, azalan/tükenen, stok değeri).
+- Tedarik girişi, fire, sayım, düzeltme ve şubeler arası transfer; değiştirilemez hareket geçmişi.
+- Reçeteler (ürün/varyant, ekstraların stok kullanımı, maliyet ve maliyet oranı).
+- Satışta reçeteye göre otomatik stok düşümü (onay / hazır / ödeme anında), iptalde geri alma; çıkarılan malzeme düşülmez.
+- Mutfak ekranında eksik stok uyarısı.
+
 ### Faz 9 — Kasa ve ödemeler (2026-12-09)
 
 #### Eklendi

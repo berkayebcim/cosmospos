@@ -171,7 +171,7 @@ export const SYSTEM_ROLES: readonly SystemRoleDefinition[] = [
     key: 'kitchen_staff',
     name: 'Mutfak Personeli',
     scope: 'tenant',
-    permissions: ['kitchen.view', 'kitchen.process', 'notification.view'],
+    permissions: ['kitchen.view', 'kitchen.process', 'stock.view', 'notification.view'],
   },
   {
     key: 'waiter',

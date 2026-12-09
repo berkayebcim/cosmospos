@@ -7,6 +7,7 @@ import type {
   KitchenTicketView,
 } from '@orbitora/types';
 import type { kitchenStationSchema } from '@orbitora/validation';
+import { onItemsReady } from '../inventory/stock-flow.js';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,
@@ -287,6 +288,13 @@ export class KitchenService {
         await tx.kitchenTicket.update({ where: { id: ticketId }, data: { startedAt: now } });
       }
       await syncTicketStatus(tx, ticketId);
+      await onItemsReady(
+        tx,
+        tenantId,
+        ticket.branchId,
+        chosen.map((c) => c.orderItemId),
+        auth.userId,
+      );
       await syncOrderStatus(tx, tenantId, ticket.orderId, auth.userId);
       if (ticket.order.tableId) await refreshTableStatus(tx, ticket.order.tableId);
       return this.ticket(tx, ticketId);

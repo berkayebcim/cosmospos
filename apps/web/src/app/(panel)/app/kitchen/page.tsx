@@ -1,5 +1,6 @@
 'use client';
 
+import { LowStockPanel } from '../../../../components/stock/low-stock-panel';
 import {
   BellRing,
   ChefHat,
@@ -238,6 +239,8 @@ export default function KitchenPage() {
           ))}
         </div>
       ) : null}
+
+      {branchId && can('stock.view', branchId) ? <LowStockPanel branchId={branchId} /> : null}
 
       {!branchId ? (
         <EmptyState icon={ChefHat} title="Şube yok" />
