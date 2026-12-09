@@ -16,7 +16,7 @@ export class PublicMenuController {
 
   @Public()
   @Get('menu')
-  @RateLimit({ name: 'qr-menu', limit: 60, windowMs: MINUTE, by: 'ip' })
+  @RateLimit({ name: 'qr-menu', limit: 60, windowMs: MINUTE, by: 'ip-token' })
   get(@Param('token', new ZodPipe(qrTokenSchema)) token: string) {
     return this.menu.menu(token);
   }

@@ -42,7 +42,9 @@ export const apiEnvSchema = z
     COOKIE_SECURE: booleanString.default(false),
     /** Trust X-Forwarded-For from one proxy hop (load balancer) for client IPs. */
     TRUST_PROXY: booleanString.default(false),
-    /** Requests per minute per client IP across the whole API. */
+    /** Requests per minute per IP; every device in a restaurant shares one address. */
+    RATE_LIMIT_IP_PER_MINUTE: z.coerce.number().int().min(10).default(3000),
+    /** Requests per minute per signed-in session or QR table (per IP when neither is known). */
     RATE_LIMIT_GLOBAL_PER_MINUTE: z.coerce.number().int().min(10).default(300),
     /** Uploaded files: `local` (development/test only) or S3-compatible object storage. */
     STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),

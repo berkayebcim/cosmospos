@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isGuessablePassword } from './password-strength';
 
 /** UUID (any version; we generate v7). */
 export const idSchema = z.uuid();
@@ -42,7 +43,14 @@ export const currencySchema = z.string().regex(/^[A-Z]{3}$/, 'ISO 4217 para biri
  * Password policy: length over complexity (NIST SP 800-63B).
  * Breached-password screening is added server-side in Phase 2.
  */
-export const passwordSchema = z.string().min(12, 'En az 12 karakter').max(128);
+export const passwordSchema = z
+  .string()
+  .min(12, 'En az 12 karakter')
+  .max(128)
+  .refine(
+    (v) => !isGuessablePassword(v),
+    'Bu şifre kolay tahmin edilir; daha özgün bir şifre seçin',
+  );
 
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

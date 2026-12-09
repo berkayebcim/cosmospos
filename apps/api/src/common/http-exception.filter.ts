@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { ApiErrorBody } from '@orbitora/types';
+import { reportError } from './error-reporting.js';
 import { Prisma } from '../generated/prisma/client.js';
 
 /**
@@ -48,8 +49,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
       };
     } else {
       this.logger.error(
-        `Unhandled error [${req.id ?? '-'}] ${req.method} ${req.url}: ${(exception as Error)?.stack ?? String(exception)}`,
+        `Unhandled error [${req.id ?? '-'}] ${req.method} ${req.url.split('?')[0]}: ${(exception as Error)?.stack ?? String(exception)}`,
       );
+      reportError(exception, {
+        requestId: req.id,
+        method: req.method,
+        // The route pattern, not the URL: QR and display tokens are in the path.
+        path: String((req.route as { path?: unknown } | undefined)?.path ?? 'unknown'),
+      });
       body = {
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         error: 'INTERNAL_SERVER_ERROR',

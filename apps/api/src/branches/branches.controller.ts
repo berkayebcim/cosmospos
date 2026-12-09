@@ -14,8 +14,8 @@ import { BranchesService } from './branches.service.js';
 export class BranchesController {
   constructor(private readonly branches: BranchesService) {}
 
+  /** Every employee needs their own branches to work (kitchen, waiter, till). */
   @Get()
-  @RequirePermissions('branch.view')
   list(@CurrentAuth() auth: AuthContext) {
     return this.branches.list(auth);
   }

@@ -406,6 +406,24 @@ describe('Phase 6 orders: QR and staff ordering (integration)', () => {
     expect(closed.body.items.map((o: { id: string }) => o.id)).toContain(ids.order1);
   });
 
+  it('puts simultaneous first orders of a table on one check', async () => {
+    const table = await request(server)
+      .post(`${API}/branches/${a.branches[0]!.id}/tables`)
+      .set(as('a.owner'))
+      .send({ number: 77, capacity: 6, areaId: null, posX: 0, posY: 0, width: 2, height: 2 })
+      .expect(201);
+    const item = { productId: ids.cola, variantId: ids.colaSmall, quantity: 1 };
+    const same = randomUUID();
+    const keys = [same, same, ...Array.from({ length: 5 }, () => randomUUID())];
+    const results = await Promise.all(
+      keys.map((key) => qrOrder([item], key, guest, table.body.qr.token)),
+    );
+    expect(results.map((r) => r.status)).toEqual(keys.map(() => 201));
+    const orders = await db.order.findMany({ where: { tableId: table.body.id } });
+    expect(orders).toHaveLength(6);
+    expect(new Set(orders.map((x) => x.checkId)).size).toBe(1);
+  });
+
   it('isolates orders between tenants and branches', async () => {
     await request(server).get(`${API}/orders/${ids.order1}`).set(as('b.owner')).expect(404);
     await request(server)

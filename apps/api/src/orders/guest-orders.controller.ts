@@ -22,7 +22,7 @@ export class GuestOrdersController {
 
   @Public()
   @Post()
-  @RateLimit({ name: 'qr-order', limit: 10, windowMs: MINUTE, by: 'ip' })
+  @RateLimit({ name: 'qr-order', limit: 10, windowMs: MINUTE, by: 'ip-token' })
   async place(
     @Param('token', new ZodPipe(qrTokenSchema)) token: string,
     @Body(new ZodPipe(guestOrderSchema)) body: z.infer<typeof guestOrderSchema>,
@@ -33,7 +33,7 @@ export class GuestOrdersController {
 
   @Public()
   @Get()
-  @RateLimit({ name: 'qr-order-status', limit: 60, windowMs: MINUTE, by: 'ip' })
+  @RateLimit({ name: 'qr-order-status', limit: 120, windowMs: MINUTE, by: 'ip-token' })
   async mine(
     @Param('token', new ZodPipe(qrTokenSchema)) token: string,
     @Query(new ZodPipe(guestQuery)) q: z.infer<typeof guestQuery>,

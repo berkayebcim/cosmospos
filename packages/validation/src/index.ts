@@ -1,3 +1,4 @@
+export * from './password-strength';
 export * from './common';
 export * from './env';
 export * from './auth';

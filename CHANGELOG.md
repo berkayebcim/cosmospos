@@ -8,6 +8,20 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 14 — Kabul ve sertleştirme (2026-12-09)
+
+#### Düzeltildi
+
+- Garson, kasa ve mutfak hesapları şubelerini göremiyordu; ekranları "Şube yok" gösteriyordu.
+- İstek limitleri IP başınaydı; aynı Wi-Fi'daki misafirlerin siparişleri reddedilebilirdi.
+- Aynı masadan eşzamanlı ilk siparişlerden biri reddediliyordu.
+- Docker web imajında logo dosyaları eksikti.
+
+#### Eklendi
+
+- 20 akışlık Playwright kabul testi, güvenlik taraması, yük testi, yedekleme ve geri yükleme tatbikatı.
+- Nonce'lı içerik güvenlik politikası, kolay şifre reddi, kişisel verisiz Sentry bildirimi.
+
 ### İkinci rakip incelemesinden eklenenler (2026-12-09)
 
 #### Eklendi

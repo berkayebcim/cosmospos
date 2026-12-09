@@ -9,6 +9,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { createHash } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { API_ENV, type ApiEnv } from '../config/env.js';
 import { RATE_LIMIT_STORE } from './rate-limit.constants.js';
@@ -18,15 +19,21 @@ export interface RateLimitRule {
   name: string;
   limit: number;
   windowMs: number;
-  /** ip: per client IP; ip-email: per IP + submitted email (login). */
-  by: 'ip' | 'ip-email';
+  /**
+   * ip: per client IP; ip-email: per IP + submitted email (login);
+   * ip-token: per IP + `:token` in the path (one table's QR or one screen);
+   * client: per IP + session token, or + path token, or the IP alone.
+   * Guests and staff of a restaurant share one Wi-Fi address, so per-IP limits
+   * alone would lock out a busy restaurant.
+   */
+  by: 'ip' | 'ip-email' | 'ip-token' | 'client';
 }
 
 const RULES = 'orbitora:rateLimits';
 export const RateLimit = (...rules: RateLimitRule[]) => SetMetadata(RULES, rules);
 
 /**
- * Global per-IP limit plus stricter per-route rules (login, token endpoints).
+ * Global per-IP and per-client limits plus stricter per-route rules (login, token endpoints).
  * If the store is unavailable the request is allowed and the error logged:
  * account lockout still protects credentials, and an outage of Redis must
  * not take down sign-in.
@@ -46,7 +53,13 @@ export class RateLimitGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<Request>();
     const res = context.switchToHttp().getResponse<Response>();
     const rules: RateLimitRule[] = [
-      { name: 'global', limit: this.env.RATE_LIMIT_GLOBAL_PER_MINUTE, windowMs: 60_000, by: 'ip' },
+      { name: 'global', limit: this.env.RATE_LIMIT_IP_PER_MINUTE, windowMs: 60_000, by: 'ip' },
+      {
+        name: 'client',
+        limit: this.env.RATE_LIMIT_GLOBAL_PER_MINUTE,
+        windowMs: 60_000,
+        by: 'client',
+      },
       ...(this.reflector.getAllAndOverride<RateLimitRule[]>(RULES, [
         context.getHandler(),
         context.getClass(),
@@ -58,6 +71,13 @@ export class RateLimitGuard implements CanActivate {
       if (rule.by === 'ip-email') {
         const email = (req.body as { email?: unknown } | undefined)?.email;
         key += `:${typeof email === 'string' ? email.trim().toLowerCase().slice(0, 254) : '-'}`;
+      } else if (rule.by !== 'ip') {
+        const bearer = rule.by === 'client' ? req.headers.authorization : undefined;
+        const secret = bearer ?? (req.params as { token?: unknown } | undefined)?.token;
+        // Hashed: session and QR tokens must not sit in the limiter store.
+        if (typeof secret === 'string') {
+          key += `:${createHash('sha256').update(secret).digest('base64url').slice(0, 22)}`;
+        }
       }
       let hit;
       try {

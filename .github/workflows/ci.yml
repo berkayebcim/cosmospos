@@ -88,8 +88,19 @@ jobs:
       - name: Tests (unit + integration against PostgreSQL)
         run: npm test
 
+      - name: Backup and restore drill (dump, restore, compare every table and rule)
+        env:
+          BACKUP_DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+          PG_TOOLS_PREFIX: docker run --rm -i --network host postgres:18-alpine
+        run: npm run db:drill
+
       - name: Build
         run: npm run build
+
+      - name: Acceptance tests (Playwright, real API and database)
+        run: |
+          npx -w @orbitora/web playwright install --with-deps chromium
+          npm run test:e2e
 
       - name: Dependency audit (production, high+)
         run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit reported issues — see docs/security/SECURITY.md#dependency-audit"

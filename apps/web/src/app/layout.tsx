@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { Inter } from 'next/font/google';
 import { BRAND } from '@orbitora/shared';
 import { THEME_INIT_SCRIPT } from '../lib/theme';
@@ -24,12 +25,18 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Reading the nonce renders every page per request, which the script policy needs (src/proxy.ts).
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html lang="tr" className={inter.variable} suppressHydrationWarning>
       <head>
         {/* Applies a saved light/dark choice before first paint (no flash). */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
       </head>
       <body className="min-h-dvh bg-background text-foreground">
         <ToastProvider>{children}</ToastProvider>

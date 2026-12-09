@@ -17,7 +17,7 @@ Güvenlik, görsel tasarımdan önceliklidir. Bu doküman **uygulanmış** önle
 | QR token                                              | ✅ Faz 1       | 192 bit rastgele, base64url, masa başına tek aktif, yenilenebilir (test)                                                                                                                                                                                                               |
 | Varsayılan parola yok                                 | ✅ Faz 1       | Seed kullanıcıları `invited` durumunda, parolasız (test)                                                                                                                                                                                                                               |
 | Parola hashleme                                       | ✅ Faz 2       | Argon2id (Node yerleşik `crypto.argon2`, m=19 MiB, t=2, p=1), PHC formatı, parametre yükseltmede şeffaf yeniden hash — `apps/api/src/security/password.ts` (test)                                                                                                                      |
-| Parola politikası                                     | ✅ Faz 2       | 12–128 karakter, karmaşıklık kuralı yok (NIST 800-63B); sızmış parola listesi kontrolü ⏳ Faz 14                                                                                                                                                                                       |
+| Parola politikası                                     | ✅ Faz 2       | 12–128 karakter, karmaşıklık kuralı yok (NIST 800-63B); kolay tahmin edilen şifreler yerel kurallarla reddedilir (Faz 14, test); dış sızıntı servisine veri gönderilmez                                                                                                                |
 | Kullanıcı sayımı (enumeration) önleme                 | ✅ Faz 2       | Bilinmeyen e-posta, yanlış parola ve kilitli hesap aynı mesaj ve sahte hash doğrulamasıyla aynı süreyi alır (test)                                                                                                                                                                     |
 | Hesap kilitleme                                       | ✅ Faz 2       | 5 hatalı denemede 15 dk; kilitliyken doğru parola da reddedilir; `auth.account_locked` denetim kaydı (test)                                                                                                                                                                            |
 | Access token                                          | ✅ Faz 2       | HS256 JWT, 15 dk, `iss`/`aud`/`alg` sabit; yalnızca bellekte tutulur (localStorage yok). İptal oturum satırı üzerinden her istekte kontrol edilir (test)                                                                                                                               |
@@ -38,7 +38,7 @@ Güvenlik, görsel tasarımdan önceliklidir. Bu doküman **uygulanmış** önle
 | Denetim kaydı                                         | ✅ Faz 2       | `audit_logs` append-only (trigger); giriş/başarısız giriş/kilit/2FA/oturum/parola/davet/rol/şube/kiracı işlemleri IP, user agent ve request id ile yazılır; kiracı yalnızca kendi kayıtlarını görür (test)                                                                             |
 | Kontrollü destek erişimi (OI-27)                      | ✅ Faz 3       | Platform yöneticisi kiracı verisini varsayılan olarak göremez; kiracının onayladığı 1–72 saatlik, salt okunur izinle görür. Kiracı süreyi kısaltabilir, istediği an geri alabilir; her görüntüleme kiracının denetim kaydına `support_access.data_viewed` olarak yazılır (test)        |
 | Müşteri verisi silme                                  | ✅ Faz 3       | Silme = anonimleştirme (ad, telefon, e-posta, not temizlenir); denetim kaydına kişisel veri yazılmaz (test)                                                                                                                                                                            |
-| Yedekleme                                             | ⏳ Faz 14      | `DEPLOYMENT.md`                                                                                                                                                                                                                                                                        |
+| Yedekleme                                             | ✅ Faz 14      | Yedek ve geri yükleme tatbikatı: `DEPLOYMENT.md` §5                                                                                                                                                                                                                                    |
 
 ## 2. Sırlar (secret management)
 
@@ -101,3 +101,11 @@ Güvenlik açıkları Orbit's Code'a özel kanaldan bildirilmelidir (iletişim a
 - Misafir uç noktası IP başına dakikada 60 istekle sınırlıdır; sayfa `noindex` olarak işaretlenir.
 - Kod yenilendiğinde eski kod anında geçersizdir (kopyalanan/fotoğraflanan kartlara karşı). Masa başına aynı anda en fazla bir aktif kod veritabanı kısıtıyla garanti edilir.
 - PNG/PDF çıktıları yetki ister (`qr.manage`) ve önbelleğe alınmaz (`Cache-Control: no-store`).
+
+## Faz 14 denetimi
+
+`apps/api/test/security.int-spec.ts` OpenAPI'deki her uç noktayı dolaşır: oturumsuz istek 401, restoran sahibine platform uçları 403, yetkisiz personel hiçbir yazma ucunda başarı veya 500 almaz; her kiracı tablosunda RLS ve politika vardır.
+
+- **CSP:** istek başına nonce'lı `script-src` (`apps/web/src/proxy.ts`); bu nedenle tüm sayfalar istek anında üretilir. `style-src` satır içi stile izin verir.
+- **İstek limitleri:** restorandaki herkes aynı IP'yi kullandığı için QR limitleri masa başınadır; IP toplamı dakikada 3000.
+- **Yapılmadı:** OWASP ZAP taraması, bağımsız sızma testi, şifreleme anahtarı rotasyonu.

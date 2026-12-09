@@ -2,7 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { z } from 'zod';
 import type { branchCreateSchema, branchUpdateSchema } from '@orbitora/validation';
 import { AuditService } from '../audit/audit.service.js';
-import { assertBranchAccess, assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
+import {
+  assertBranchAccess,
+  branchesWith,
+  assertCan,
+  tenantOf,
+  type AuthContext,
+} from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EntitlementsService } from '../tenancy/entitlements.service.js';
@@ -38,9 +44,13 @@ export class BranchesService {
     private readonly entitlements: EntitlementsService,
   ) {}
 
-  list(auth: AuthContext) {
+  /**
+   * The caller's branches. Staff without `branch.view` need them to work, but do
+   * not get the company's contact and tax details.
+   */
+  async list(auth: AuthContext) {
     const tenantId = tenantOf(auth);
-    return this.prisma.withTenant(tenantId, (tx) =>
+    const rows = await this.prisma.withTenant(tenantId, (tx) =>
       tx.branch.findMany({
         where: {
           deletedAt: null,
@@ -49,6 +59,12 @@ export class BranchesService {
         orderBy: { createdAt: 'asc' },
         select: BRANCH_SELECT,
       }),
+    );
+    const full = branchesWith(auth, 'branch.view');
+    return rows.map((b) =>
+      full === 'all' || full.includes(b.id)
+        ? b
+        : { ...b, email: null, taxOffice: null, taxNumber: null },
     );
   }
 

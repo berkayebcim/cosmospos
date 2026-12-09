@@ -7,7 +7,7 @@ import type { createTestPrisma } from './helpers.js';
 
 type Db = ReturnType<typeof createTestPrisma>;
 
-export const PASSWORD = 'Test-Password-2026!';
+export const PASSWORD = 'mor-kapi-ince-cay-2026!';
 export const API = '/api/v1';
 
 /** Unique per run so suites can be re-run against the same test database. */

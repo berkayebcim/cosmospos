@@ -24,7 +24,7 @@
 | 11  | Raporlar (PDF/Excel), bildirimler, WebSocket, dashboard metriklerinin tamamı                                          | Rapor–ödeme tutarlılık testleri                                          | ⬜                                            |
 | 12  | SaaS abonelik, paket limitleri, deneme süresi, faturalar, white-label                                                 | Abonelik limit testleri                                                  | ⬜                                            |
 | 13  | Tanıtım sitesi, demo talep formu, yasal sayfalar                                                                      | Lighthouse ≥ 90, form uçtan uca                                          | ⬜                                            |
-| 14  | Güvenlik sertleştirme, performans, 20 kabul akışı E2E, gözlemlenebilirlik, yedek, deployment                          | Kabul kriterlerinin tamamı                                               | ⬜                                            |
+| 14  | Güvenlik sertleştirme, performans, 20 kabul akışı E2E, gözlemlenebilirlik, yedek, deployment                          | Kabul kriterlerinin tamamı                                               | 🟡 Kod tamam; ortam kararları bekliyor        |
 
 ## Bağımlılıklar
 
@@ -115,6 +115,8 @@ Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri 
 ### Faz 14 — Kabul
 
 PRD'deki 20 kabul akışı (restoran oluşturma → rapor) tek bir Playwright senaryo setinde gerçek API + DB ile koşar; güvenlik taraması (OWASP ZAP baseline), yük testi (k6: sipariş ve KDS akışı), yedekten geri yükleme tatbikatı, Sentry, yayın kontrol listesi.
+
+> Teslim edildi; ayrıntılar [PHASE-14.md](progress/PHASE-14.md)'de. ZAP ve Lighthouse test ortamı bekliyor.
 
 ## Karar takvimi
 

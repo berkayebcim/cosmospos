@@ -216,6 +216,10 @@ export class OrdersService {
 
   /** Returns the order id. Idempotent per (tenant, idempotencyKey). */
   private async place(tx: Tx, input: PlaceInput): Promise<string> {
+    // Orders of one table queue up: two phones ordering at once must share one
+    // session and check. An advisory lock, so it cannot deadlock with the till.
+    const queue = input.tableId ?? input.idempotencyKey;
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${queue}, 0))`;
     const existing = await tx.order.findFirst({
       where: { tenantId: input.tenantId, idempotencyKey: input.idempotencyKey },
       select: { id: true, branchId: true, tableId: true },
@@ -347,7 +351,12 @@ export class OrdersService {
         select: { id: true, currency: true, customerId: true },
         orderBy: { openedAt: 'asc' },
       });
-      if (open) return open;
+      if (open) {
+        // The till may be closing this check right now: wait, then look again.
+        const [row] = await tx.$queryRaw<{ status: string }[]>`
+          SELECT status::text AS status FROM checks WHERE id = ${open.id}::uuid FOR UPDATE`;
+        if (row && (row.status === 'open' || row.status === 'partially_paid')) return open;
+      }
     }
     const branch = await tx.branch.findUniqueOrThrow({
       where: { id: input.branchId },

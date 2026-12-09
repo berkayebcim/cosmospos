@@ -4,7 +4,7 @@
 | ----------- | --------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Birim       | Vitest                            | `packages/*/src/**/*.test.ts`, `apps/api/src/**/*.spec.ts`, `apps/web/src/**/*.test.ts` | Yok                                                                                                       |
 | Entegrasyon | Vitest + Supertest + Nest testing | `apps/api/test/**/*.int-spec.ts`                                                        | **Gerçek PostgreSQL**: API `TEST_APP_DATABASE_URL` (RLS'e tabi rol), hazırlık `TEST_DATABASE_URL` (sahip) |
-| E2E         | Playwright                        | `apps/web/e2e` (Faz 5+)                                                                 | Gerçek API + DB                                                                                           |
+| E2E         | Playwright                        | `apps/web/e2e`                                                                          | Gerçek API + DB                                                                                           |
 
 NestJS dependency injection için gereken decorator metadata, Vite 8'in Oxc dönüştürücüsüyle üretilir (`apps/api/vitest.config.ts`); native SWC eklentisi gerekmez.
 
@@ -20,6 +20,24 @@ npm run test:integration -w @orbitora/api
 Entegrasyon testleri `.env` içindeki `TEST_DATABASE_URL` ve `TEST_APP_DATABASE_URL`'i kullanır; ikisi de geliştirme veritabanından farklı olmalıdır (kurulum bunu denetler). Testler `TRUST_PROXY=true` ile her senaryoya ayrı istemci IP'si (`X-Forwarded-For`) verir; böylece IP bazlı limitler yalnızca bilerek test edildiği yerde devreye girer.
 
 Entegrasyon kurulumu **yıkıcı değildir**: `prisma migrate deploy` + idempotent seed çalışır; testler her çalıştırmada benzersiz anahtarlarla veri ürettiği için aynı veritabanında tekrar koşturulabilir. CI her seferinde boş bir PostgreSQL servisiyle başlar. Test veritabanını sıfırlamak gerekirse bu, kullanıcı onayıyla elle yapılır (`prisma migrate reset` yapay zekâ ajanları tarafından onaysız çalıştırılamaz).
+
+## Faz 14: kabul, güvenlik ve yük
+
+```powershell
+npm run test:e2e                         # 26 kabul testi (derler, test veritabanı, :3100 / :4100)
+npm run test:load -w @orbitora/api       # yük testi (önce npm run build)
+```
+
+| Paket                                                | Test | Kapsadığı                                                                                                                                                                                             |
+| ---------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/e2e/acceptance.spec.ts`                    | 26   | 20 kabul akışı (17: sağlayıcı yokken online ödemenin sunulmaması), garson siparişi, hızlı satış, salon ekranı, kampanya, yetkisiz ekran, tüm panel ekranları; her adımda betik ve CSP hatası denetimi |
+| `@orbitora/api` — `security.int-spec.ts`             | 7    | Tüm uçlarda yetki taraması, RLS, masa bazlı limit, başlıklar, personelin kendi şubesi                                                                                                                 |
+| `@orbitora/api` — `orders.int-spec.ts`               | +1   | Aynı masadan eşzamanlı siparişler                                                                                                                                                                     |
+| `@orbitora/api` — `error-reporting.spec.ts`          | 1    | Hata bildiriminde kişisel veri olmaması                                                                                                                                                               |
+| `@orbitora/validation` — `password-strength.test.ts` | 14   | Kolay şifreler                                                                                                                                                                                        |
+| `@orbitora/web` — `csp.test.ts`                      | 2    | İçerik güvenlik politikası                                                                                                                                                                            |
+
+Yük sonucu (geliştirme bilgisayarı, 150 misafir, 30 masa, tek IP): 56 istek/sn, sipariş p95 38 ms, menü p95 19 ms, hata %0,30 (masa limiti). 400 misafirde IP limiti devreye girer.
 
 ## İkinci rakip incelemesi eklemeleri (+11 test, toplam 257)
 

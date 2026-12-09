@@ -16,6 +16,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio",
+    "test:load": "tsx scripts/load-test.ts",
     "auth:link": "tsx scripts/issue-link.ts"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "@orbitora/validation": "0.1.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@sentry/node": "^11.25.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "18.0.10",
     "geist": "1.9.2",

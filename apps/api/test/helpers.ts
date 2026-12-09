@@ -31,6 +31,7 @@ export async function createTestApp(
     // are exercised deliberately, not by accident.
     TRUST_PROXY: 'true',
     RATE_LIMIT_GLOBAL_PER_MINUTE: '100000',
+    RATE_LIMIT_IP_PER_MINUTE: '100000',
     REDIS_URL: '',
     ...overrides,
   });

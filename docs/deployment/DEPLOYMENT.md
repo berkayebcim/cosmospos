@@ -41,7 +41,7 @@ npm run dev:web
 - `COOKIE_SECURE=true` (HTTPS), `REDIS_URL` (çok örnekli rate limit) ve joker içermeyen `CORS_ORIGINS` üretimde zorunludur; ortam doğrulaması aksi halde API'yi başlatmaz.
 - Ters vekil arkasında `TRUST_PROXY=true`; aksi halde IP bazlı limitler vekilin adresine uygulanır.
 - Uygulama rolüne `BYPASSRLS`, süper kullanıcı veya `TRUNCATE` yetkisi verilmez.
-- `DATA_ENCRYPTION_KEY` değiştirilirse mevcut 2FA sırları çözülemez; anahtar rotasyonu Faz 14'te.
+- `DATA_ENCRYPTION_KEY` değiştirilirse mevcut 2FA sırları çözülemez; otomatik anahtar rotasyonu henüz yok.
 
 ## 4. Yayın akışı (hedef)
 
@@ -52,11 +52,25 @@ npm run dev:web
 
 ## 5. Yedekleme ve geri dönüş
 
-- PostgreSQL: günlük tam yedek + WAL arşivi (PITR), 30 gün saklama; aylık geri yükleme tatbikatı.
-- Migration'lar ileri yönlüdür; geri dönüş yeni bir düzeltici migration ile yapılır. Finansal tablolar asla silinmez.
-- S3: versioning açık.
+- Hedef: günlük tam yedek + WAL arşivi (PITR), 30 gün saklama. Barındırma seçilince yönetilen PostgreSQL üzerinde açılır.
+- `npm run db:backup -- <dosya>`: sahip rolüyle `pg_dump` (PostgreSQL 18 istemcisi gerekir). Yedek kişisel veri içerir; şifreli ve erişimi kısıtlı yerde saklanır.
+- `npm run db:drill`: yedek alır, geçici veritabanına yükler; tüm tabloların satır sayısını, para toplamlarını, RLS politikalarını, tetikleyicileri, kısıtları ve yetkileri karşılaştırır, geçici veritabanını siler. CI her çalıştırmada koşar; üretimde ayda bir çalıştırılır.
+- Geri yükleme: boş veritabanı oluştur, `orbitora_app` rolünün var olduğunu doğrula, `pg_restore --exit-on-error --dbname <ad> <dosya>`, `node infra/scripts/db-backup.mjs compare <kaynak> <kopya>`, uygulamayı yeni veritabanına yönlendir.
+- Migration'lar ileri yönlüdür. Finansal tablolar silinmez. S3: versioning açık.
 
 ## 6. Gözlemlenebilirlik
 
-- Yapılandırılmış log + `X-Request-Id` korelasyonu (Faz 1'de hazır).
-- Sentry (DSN ile, Faz 14), uptime kontrolü `/api/v1/health`.
+- Yapılandırılmış log + `X-Request-Id` korelasyonu; uptime kontrolü `/api/v1/health`.
+- Sentry (API): `SENTRY_DSN` verilince yalnız beklenmeyen hatalar, kişisel veri çıkarılarak gönderilir. Tarayıcı hataları henüz gönderilmiyor.
+
+## 7. Yayın öncesi kontrol listesi
+
+- [ ] CI yeşil (testler, kabul senaryosu, yedek tatbikatı, Docker duman testi)
+- [ ] Domain ve HTTPS; web ve API aynı site altında; `COOKIE_SECURE=true`, `TRUST_PROXY=true`
+- [ ] Üretim sırları secret manager'da; hiçbiri geliştirme değeri değil
+- [ ] `NEXT_PUBLIC_API_URL` üretim adresiyle imaj oluşturuldu (CSP bu adrese göre üretilir)
+- [ ] `SWAGGER_ENABLED=false`, demo hesapları yok, platform yöneticisi 2FA kurulu
+- [ ] Otomatik yedek açık ve geri yükleme tatbikatı yapıldı
+- [ ] Hukuki metinler onaylı; paket fiyatları girildi
+- [ ] Ödeme, e-posta ve S3 sağlayıcıları bağlandı
+- [ ] OWASP ZAP taraması ve Lighthouse ölçümü test ortamında yapıldı

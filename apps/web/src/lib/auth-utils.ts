@@ -1,3 +1,4 @@
+import { isGuessablePassword } from '@orbitora/validation';
 /** Pure helpers shared by the auth pages (unit tested). */
 
 /** Only same-origin relative paths are allowed as post-login redirects. */
@@ -16,7 +17,7 @@ export function safeNextPath(raw: string | null | undefined, fallback = '/app'):
 export const MIN_PASSWORD_LENGTH = 12;
 
 export interface PasswordCheck {
-  id: 'length' | 'match' | 'max';
+  id: 'length' | 'strong' | 'match' | 'max';
   label: string;
   ok: boolean;
 }
@@ -28,6 +29,11 @@ export function passwordChecks(password: string, confirmation: string): Password
       id: 'length',
       label: `En az ${MIN_PASSWORD_LENGTH} karakter`,
       ok: password.length >= MIN_PASSWORD_LENGTH,
+    },
+    {
+      id: 'strong',
+      label: 'Kolay tahmin edilen bir şifre değil',
+      ok: password.length > 0 && !isGuessablePassword(password),
     },
     { id: 'max', label: 'En fazla 128 karakter', ok: password.length <= 128 },
     {

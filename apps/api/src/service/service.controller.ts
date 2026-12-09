@@ -73,7 +73,7 @@ export class GuestCallsController {
 
   @Public()
   @Post()
-  @RateLimit({ name: 'qr-call', limit: 6, windowMs: MINUTE, by: 'ip' })
+  @RateLimit({ name: 'qr-call', limit: 6, windowMs: MINUTE, by: 'ip-token' })
   async create(
     @Param('token', new ZodPipe(qrTokenSchema)) token: string,
     @Body(new ZodPipe(guestCallSchema)) body: z.infer<typeof guestCallSchema>,
@@ -84,7 +84,7 @@ export class GuestCallsController {
 
   @Public()
   @Get()
-  @RateLimit({ name: 'qr-call-status', limit: 60, windowMs: MINUTE, by: 'ip' })
+  @RateLimit({ name: 'qr-call-status', limit: 60, windowMs: MINUTE, by: 'ip-token' })
   async list(@Param('token', new ZodPipe(qrTokenSchema)) token: string) {
     return this.service.guestCalls(await this.menu.resolve(token));
   }

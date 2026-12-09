@@ -107,7 +107,7 @@ export class CampaignsController {
   /** Public salon screen; the secret link is the credential. */
   @Public()
   @Get('public/displays/:token')
-  @RateLimit({ name: 'display', limit: 60, windowMs: 60_000, by: 'ip' })
+  @RateLimit({ name: 'display', limit: 60, windowMs: 60_000, by: 'ip-token' })
   publicDisplay(@Param('token', new ZodPipe(displayTokenSchema)) token: string) {
     return this.displays.publicView(token);
   }

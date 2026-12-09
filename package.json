@@ -22,7 +22,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run build:packages && npm run test --workspaces --if-present",
+    "test:e2e": "node infra/scripts/e2e.mjs",
     "db:start": "node infra/scripts/dev-db.mjs",
+    "db:backup": "node infra/scripts/db-backup.mjs dump",
+    "db:drill": "node infra/scripts/db-backup.mjs drill",
     "db:migrate": "npm run prisma:migrate:dev -w @orbitora/api",
     "db:deploy": "npm run prisma:migrate:deploy -w @orbitora/api",
     "db:seed": "npm run prisma:seed -w @orbitora/api",
@@ -47,5 +50,8 @@
     "prisma@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }

@@ -33,8 +33,8 @@ export function useBranches(): BranchValue {
 
 /** Branch selection shared by every screen; remembered per business on this device. */
 export function BranchProvider({ children }: { children: ReactNode }) {
-  const { me, can } = useSession();
-  const { data, loading, reload } = useApi<BranchView[]>(can('branch.view') ? '/branches' : null);
+  const { me } = useSession();
+  const { data, loading, reload } = useApi<BranchView[]>(me.tenant ? '/branches' : null);
   const key = `orb.branch.${me.tenant?.id ?? 'none'}`;
   const [selected, setSelected] = useState('all');
 
