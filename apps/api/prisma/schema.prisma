@@ -152,6 +152,24 @@ enum OrderSource {
   qr
   waiter
   pos
+  yemeksepeti
+  getir
+  trendyol
+  migros
+}
+
+enum DeliveryProvider {
+  yemeksepeti
+  getir
+  trendyol
+  migros
+}
+
+enum DeliveryOutboxStatus {
+  waiting_adapter
+  pending
+  sent
+  failed
 }
 
 enum OrderStatus {
@@ -456,6 +474,7 @@ model Tenant {
   supportAccessGrants  SupportAccessGrant[]
   expenses             Expense[]
   planChangeRequests   PlanChangeRequest[]
+  deliveryChannels     DeliveryChannel[]
 
   @@index([status])
   @@map("tenants")
@@ -549,25 +568,26 @@ model Branch {
   updatedAt                DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt                DateTime?             @map("deleted_at") @db.Timestamptz(3)
 
-  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  diningAreas     DiningArea[]
-  tables          DiningTable[]
-  qrCodes         QrCode[]
-  tableSessions   TableSession[]
-  kitchenStations KitchenStation[]
-  branchProducts  BranchProduct[]
-  orders          Order[]
-  checks          Check[]
-  payments        Payment[]
-  inventoryStocks InventoryStock[]
-  stockMovements  StockMovement[]
-  employees       Employee[]
-  shifts          Shift[]
-  userRoles       UserRole[]
-  waiterCalls     WaiterCall[]
-  dayClosures     DayClosure[]
-  sequences       BranchSequence[]
-  expenses        Expense[]
+  tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  diningAreas      DiningArea[]
+  tables           DiningTable[]
+  qrCodes          QrCode[]
+  tableSessions    TableSession[]
+  kitchenStations  KitchenStation[]
+  branchProducts   BranchProduct[]
+  orders           Order[]
+  checks           Check[]
+  payments         Payment[]
+  inventoryStocks  InventoryStock[]
+  stockMovements   StockMovement[]
+  employees        Employee[]
+  shifts           Shift[]
+  userRoles        UserRole[]
+  waiterCalls      WaiterCall[]
+  dayClosures      DayClosure[]
+  sequences        BranchSequence[]
+  expenses         Expense[]
+  deliveryChannels DeliveryChannel[]
 
   @@unique([tenantId, slug])
   @@unique([tenantId, id])
@@ -973,6 +993,7 @@ model Product {
   ingredients    ProductIngredient[]
   branchProducts BranchProduct[]
   recipes        Recipe[]
+  deliveryMaps   DeliveryProductMap[]
   orderItems     OrderItem[]
 
   @@unique([tenantId, slug])
@@ -1152,36 +1173,43 @@ model NutritionFact {
 // ----------------------------------------------------------------------------
 
 model Order {
-  id              String             @id @default(uuid(7)) @db.Uuid
-  tenantId        String             @map("tenant_id") @db.Uuid
-  branchId        String             @map("branch_id") @db.Uuid
-  tableId         String?            @map("table_id") @db.Uuid
-  tableSessionId  String?            @map("table_session_id") @db.Uuid
-  checkId         String?            @map("check_id") @db.Uuid
-  orderNumber     Int                @map("order_number")
-  source          OrderSource
-  status          OrderStatus        @default(draft)
-  paymentStatus   OrderPaymentStatus @default(unpaid) @map("payment_status")
-  customerNote    String?            @map("customer_note") @db.VarChar(500)
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  tenantId           String             @map("tenant_id") @db.Uuid
+  branchId           String             @map("branch_id") @db.Uuid
+  tableId            String?            @map("table_id") @db.Uuid
+  tableSessionId     String?            @map("table_session_id") @db.Uuid
+  checkId            String?            @map("check_id") @db.Uuid
+  orderNumber        Int                @map("order_number")
+  source             OrderSource
+  status             OrderStatus        @default(draft)
+  paymentStatus      OrderPaymentStatus @default(unpaid) @map("payment_status")
+  customerNote       String?            @map("customer_note") @db.VarChar(500)
   /// Opaque identifier of the anonymous QR guest device (no PII).
-  guestKey        String?            @map("guest_key") @db.VarChar(64)
-  customerId      String?            @map("customer_id") @db.Uuid
-  subtotalMinor   Int                @default(0) @map("subtotal_minor")
-  discountMinor   Int                @default(0) @map("discount_minor")
-  taxMinor        Int                @default(0) @map("tax_minor")
-  totalMinor      Int                @default(0) @map("total_minor")
-  currency        String             @default("TRY") @db.Char(3)
-  idempotencyKey  String?            @map("idempotency_key") @db.VarChar(80)
-  createdByUserId String?            @map("created_by_user_id") @db.Uuid
-  placedAt        DateTime?          @map("placed_at") @db.Timestamptz(3)
-  acceptedAt      DateTime?          @map("accepted_at") @db.Timestamptz(3)
-  readyAt         DateTime?          @map("ready_at") @db.Timestamptz(3)
-  servedAt        DateTime?          @map("served_at") @db.Timestamptz(3)
-  completedAt     DateTime?          @map("completed_at") @db.Timestamptz(3)
-  cancelledAt     DateTime?          @map("cancelled_at") @db.Timestamptz(3)
-  cancelReason    String?            @map("cancel_reason") @db.VarChar(280)
-  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  guestKey           String?            @map("guest_key") @db.VarChar(64)
+  customerId         String?            @map("customer_id") @db.Uuid
+  subtotalMinor      Int                @default(0) @map("subtotal_minor")
+  discountMinor      Int                @default(0) @map("discount_minor")
+  taxMinor           Int                @default(0) @map("tax_minor")
+  totalMinor         Int                @default(0) @map("total_minor")
+  currency           String             @default("TRY") @db.Char(3)
+  idempotencyKey     String?            @map("idempotency_key") @db.VarChar(80)
+  /// Online delivery platform channel the order came from (null for own channels).
+  channelId          String?            @map("channel_id") @db.Uuid
+  externalOrderId    String?            @map("external_order_id") @db.VarChar(120)
+  /// Total charged by the platform (may differ from our menu prices).
+  externalTotalMinor Int?               @map("external_total_minor")
+  /// Delivery details from the platform (name, phone, address, courier): personal data.
+  deliveryInfo       Json?              @map("delivery_info")
+  createdByUserId    String?            @map("created_by_user_id") @db.Uuid
+  placedAt           DateTime?          @map("placed_at") @db.Timestamptz(3)
+  acceptedAt         DateTime?          @map("accepted_at") @db.Timestamptz(3)
+  readyAt            DateTime?          @map("ready_at") @db.Timestamptz(3)
+  servedAt           DateTime?          @map("served_at") @db.Timestamptz(3)
+  completedAt        DateTime?          @map("completed_at") @db.Timestamptz(3)
+  cancelledAt        DateTime?          @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason       String?            @map("cancel_reason") @db.VarChar(280)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   tenant         Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   branch         Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
@@ -1193,8 +1221,11 @@ model Order {
   statusHistory  OrderStatusHistory[]
   kitchenTickets KitchenTicket[]
   payments       Payment[]
+  channel        DeliveryChannel?     @relation(fields: [channelId], references: [id], onDelete: Restrict)
+  outbox         DeliveryOutbox[]
 
   @@unique([branchId, orderNumber])
+  @@unique([channelId, externalOrderId])
   @@unique([tenantId, idempotencyKey])
   @@index([tenantId, branchId, status])
   @@index([tenantId, branchId, createdAt])
@@ -1918,4 +1949,74 @@ model PlanChangeRequest {
   @@index([status, createdAt])
   @@index([tenantId, createdAt])
   @@map("plan_change_requests")
+}
+
+/// A branch's store on an online delivery platform (Yemeksepeti, Getir, ...).
+model DeliveryChannel {
+  id                     String            @id @default(uuid(7)) @db.Uuid
+  tenantId               String            @map("tenant_id") @db.Uuid
+  branchId               String            @map("branch_id") @db.Uuid
+  provider               DeliveryProvider
+  externalStoreId        String            @map("external_store_id") @db.VarChar(120)
+  status                 IntegrationStatus @default(pending)
+  autoAccept             Boolean           @default(false) @map("auto_accept")
+  /// Platform commission in basis points (informational, for net income).
+  commissionBps          Int               @default(0) @map("commission_bps")
+  /// Platform API credentials (AES-GCM, bound to the channel id).
+  encryptedCredentials   Bytes?            @map("encrypted_credentials")
+  encryptedWebhookSecret Bytes             @map("encrypted_webhook_secret")
+  lastOrderAt            DateTime?         @map("last_order_at") @db.Timestamptz(3)
+  lastError              String?           @map("last_error") @db.VarChar(500)
+  lastErrorAt            DateTime?         @map("last_error_at") @db.Timestamptz(3)
+  createdById            String?           @map("created_by_id") @db.Uuid
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant   Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch   Branch               @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  orders   Order[]
+  mappings DeliveryProductMap[]
+  outbox   DeliveryOutbox[]
+
+  @@unique([branchId, provider])
+  @@index([tenantId])
+  @@map("delivery_channels")
+}
+
+/// Platform product code → menu product (and variant).
+model DeliveryProductMap {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  channelId    String   @map("channel_id") @db.Uuid
+  externalCode String   @map("external_code") @db.VarChar(120)
+  productId    String   @map("product_id") @db.Uuid
+  variantId    String?  @map("variant_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  channel DeliveryChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([channelId, externalCode])
+  @@map("delivery_product_maps")
+}
+
+/// Status updates owed to the platform (accept, reject, ready, picked up).
+model DeliveryOutbox {
+  id        String               @id @default(uuid(7)) @db.Uuid
+  tenantId  String               @map("tenant_id") @db.Uuid
+  channelId String               @map("channel_id") @db.Uuid
+  orderId   String               @map("order_id") @db.Uuid
+  action    String               @db.VarChar(30)
+  status    DeliveryOutboxStatus @default(waiting_adapter)
+  attempts  Int                  @default(0)
+  lastError String?              @map("last_error") @db.VarChar(500)
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt    DateTime?            @map("sent_at") @db.Timestamptz(3)
+
+  channel DeliveryChannel @relation(fields: [channelId], references: [id], onDelete: Restrict)
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, action])
+  @@index([status, createdAt])
+  @@map("delivery_outbox")
 }

@@ -12,7 +12,8 @@ export const ORDER_STATUS_TRANSITIONS: Readonly<Record<OrderStatus, readonly Ord
   preparing: ['partially_ready', 'ready', 'cancelled'],
   partially_ready: ['ready', 'cancelled'],
   ready: ['picked_up'],
-  picked_up: ['served'],
+  // Delivery orders finish when the courier takes them (no table service).
+  picked_up: ['served', 'completed'],
   served: ['completed'],
   rejected: [],
   cancelled: [],

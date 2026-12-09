@@ -246,6 +246,23 @@ Yönlendirme: sipariş onaylandığında kalemler istasyon türüne göre aynı 
 
 Sipariş kalemi doğrulaması: ürün aktif, kategorisi görünür ve şubede satışta olmalı; tükenmiş ürün 409; varyantlı üründe varyant zorunlu; ekstra seçimleri grubun en az/en fazla kuralına uymalı ve ürüne bağlı gruptan olmalı; yalnızca "çıkarılabilir" işaretli malzeme çıkarılabilir. Hata yanıtında `details[0].path` hatalı satırı gösterir (`items.0.modifierIds`).
 
+### Online sipariş platformları (`module.integrations`)
+
+| Yöntem | Yol                                    | İzin                            | Açıklama                                                                                                                                         |
+| ------ | -------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/delivery/board?branchId=`            | `order.view`                    | Kanallar, aktif platform siparişleri, son 24 saat                                                                                                |
+| GET    | `/delivery/channels`                   | `order.view`                    | Kanal listesi (API bilgileri hiçbir zaman dönmez, yalnızca `hasCredentials`)                                                                     |
+| POST   | `/delivery/channels`                   | `delivery.manage`               | `{branchId, provider, externalStoreId, autoAccept, commissionBps, credentials?}`; webhook anahtarı yanıtta bir kez döner; aynı şube+platform 409 |
+| PATCH  | `/delivery/channels/:id`               | `delivery.manage`               | Mağaza kodu, otomatik kabul, komisyon, `status` (`active`/`disabled`), `credentials` (`null` siler)                                              |
+| POST   | `/delivery/channels/:id/rotate-secret` | `delivery.manage`               | Yeni webhook anahtarı; eskisi hemen geçersiz                                                                                                     |
+| GET    | `/delivery/channels/:id/mappings`      | `order.view`                    | Platform ürün kodu → menü ürünü/varyant                                                                                                          |
+| PUT    | `/delivery/channels/:id/mappings`      | `delivery.manage`               | Eşleştirmenin tamamını değiştirir; varyantlı üründe varyant zorunlu                                                                              |
+| POST   | `/delivery/channels/:id/orders`        | `order.create`                  | Tabletteki siparişin elle girilmesi; aynı platform sipariş no 409                                                                                |
+| POST   | `/delivery/orders/:id/accept`          | `order.update`                  | Kabul → mutfak; platform bildirimi sıraya                                                                                                        |
+| POST   | `/delivery/orders/:id/reject`          | `order.cancel`                  | `{reason}`; onaydan önce ret, sonra iptal; stok iadesi                                                                                           |
+| POST   | `/delivery/orders/:id/handoff`         | `order.update`                  | Yalnızca hazır sipariş; platform ön ödemesi (`online`) kaydedilir, sipariş tamamlanır                                                            |
+| POST   | `/webhooks/delivery/:channelId`        | herkese açık, imzalı, IP 120/dk | `order.created` / `order.cancelled`; imza ve biçim için `docs/DELIVERY_INTEGRATION.md`. Eşleşmeyen ürün 422, kapalı kanal 503                    |
+
 ### Platform (`/platform`)
 
 | Yöntem     | Yol                                                          | İzin                                      | Açıklama                                                                                 |

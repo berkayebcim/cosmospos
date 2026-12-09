@@ -85,6 +85,10 @@ export const ORDER_SOURCE_LABELS: Record<string, string> = {
   qr: 'QR menü',
   waiter: 'Garson',
   pos: 'Kasa',
+  yemeksepeti: 'Yemeksepeti',
+  getir: 'Getir Yemek',
+  trendyol: 'Trendyol Yemek',
+  migros: 'Migros Yemek',
 };
 
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {

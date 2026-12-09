@@ -8,6 +8,7 @@ import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MenuModule } from './menu/menu.module.js';
 import { TablesModule } from './tables/tables.module.js';
+import { DeliveryModule } from './delivery/delivery.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { KitchenModule } from './kitchen/kitchen.module.js';
 import { ServiceModule } from './service/service.module.js';
@@ -34,6 +35,7 @@ export class AppModule {
         MenuModule,
         TablesModule,
         OrdersModule,
+        DeliveryModule,
         KitchenModule,
         ServiceModule,
         PosModule,

@@ -34,6 +34,7 @@ const GROUP_LABELS: Record<string, string> = {
   inventory: 'Stok ve reçete',
   customers: 'Müşteriler',
   reports: 'Raporlar',
+  integrations: 'Online platformlar',
   billing: 'Abonelik',
   notifications: 'Bildirimler',
 };

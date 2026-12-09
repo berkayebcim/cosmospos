@@ -32,7 +32,7 @@ import {
   type AuthContext,
 } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma, type OrderSource } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { ResolvedQr } from '../tables/public-menu.service.js';
 import { onOrderAccepted, onOrderCancelled } from '../inventory/stock-flow.js';
@@ -40,20 +40,32 @@ import { recalcCheck, settleSession } from './checks.js';
 import { routeToKitchen } from './kitchen-flow.js';
 import { buildOrderItems, nextBranchNumber } from './order-builder.js';
 
-type Actor = { type: 'customer'; guestKey: string } | { type: 'user'; userId: string };
+type Actor =
+  { type: 'customer'; guestKey: string } | { type: 'user'; userId: string } | { type: 'system' };
 
 interface PlaceInput {
   tenantId: string;
   branchId: string;
   tableId: string | null;
-  source: 'qr' | 'waiter' | 'pos';
+  source: OrderSource;
   idempotencyKey: string;
   note: string | null;
   items: z.infer<typeof orderLineSchema>[];
   actor: Actor;
   /** QR orders wait for kitchen acceptance when the branch requires it. */
   needsAcceptance: boolean;
+  /** Online delivery platform order. */
+  channel?: {
+    channelId: string;
+    externalOrderId: string;
+    externalTotalMinor: number | null;
+    deliveryInfo: Prisma.InputJsonValue | null;
+  };
 }
+
+export type ChannelPlaceInput = Omit<PlaceInput, 'tableId'> & {
+  channel: NonNullable<PlaceInput['channel']>;
+};
 
 const ACTIVE: OrderStatus[] = [
   'placed',
@@ -169,6 +181,39 @@ export class OrdersService {
     return this.detail(auth, id);
   }
 
+  // --- delivery platforms (called by DeliveryService inside its transaction) -----------
+
+  placeForChannel(tx: Tx, input: ChannelPlaceInput): Promise<string> {
+    return this.place(tx, { ...input, tableId: null });
+  }
+
+  async acceptInTx(tx: Tx, tenantId: string, orderId: string, userId: string | null) {
+    const order = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { status: true },
+    });
+    this.assertTransition(order.status, 'accepted');
+    await this.applyAccept(tx, tenantId, orderId, userId ? 'user' : 'system', userId, null);
+  }
+
+  async stopInTx(
+    tx: Tx,
+    tenantId: string,
+    orderId: string,
+    to: 'rejected' | 'cancelled',
+    userId: string | null,
+    reason: string,
+  ) {
+    await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
+    const order = await tx.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { id: true, status: true, checkId: true, branchId: true },
+    });
+    this.assertTransition(order.status, to);
+    await this.applyStop(tx, tenantId, order, to, userId, reason);
+    await onOrderCancelled(tx, tenantId, order.branchId, order.id, userId);
+  }
+
   /** Returns the order id. Idempotent per (tenant, idempotencyKey). */
   private async place(tx: Tx, input: PlaceInput): Promise<string> {
     const existing = await tx.order.findFirst({
@@ -209,6 +254,14 @@ export class OrdersService {
         idempotencyKey: input.idempotencyKey,
         createdByUserId: actorUserId,
         placedAt: now,
+        ...(input.channel
+          ? {
+              channelId: input.channel.channelId,
+              externalOrderId: input.channel.externalOrderId,
+              externalTotalMinor: input.channel.externalTotalMinor,
+              deliveryInfo: input.channel.deliveryInfo ?? Prisma.JsonNull,
+            }
+          : {}),
       },
       select: { id: true },
     });
@@ -404,7 +457,7 @@ export class OrdersService {
     tenantId: string,
     order: { id: string; status: OrderStatus; checkId: string | null },
     to: 'rejected' | 'cancelled',
-    userId: string,
+    userId: string | null,
     reason: string,
   ) {
     await tx.order.update({
@@ -431,7 +484,16 @@ export class OrdersService {
       });
       await recalcCheck(tx, order.checkId);
     }
-    await this.history(tx, tenantId, order.id, order.status, to, 'user', userId, reason);
+    await this.history(
+      tx,
+      tenantId,
+      order.id,
+      order.status,
+      to,
+      userId ? 'user' : 'system',
+      userId,
+      reason,
+    );
   }
 
   /** Row lock so two screens cannot move the same order at once. */

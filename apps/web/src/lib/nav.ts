@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Banknote,
   BarChart3,
+  Bike,
   Boxes,
   Building2,
   CalendarClock,
@@ -44,7 +45,7 @@ export interface NavItem {
 }
 
 /**
- * Restaurant panel navigation: all 21 destinations of the product, in sidebar
+ * Restaurant panel navigation: all 23 destinations of the product, in sidebar
  * order. Items whose phase has not shipped stay hidden (never a dead link).
  */
 export const RESTAURANT_NAV: NavItem[] = [
@@ -65,6 +66,16 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 6,
     ready: true,
     group: 'operations',
+  },
+  {
+    href: '/app/delivery',
+    label: 'Online Siparişler',
+    icon: Bike,
+    anyOf: ['order.view'],
+    phase: 12,
+    ready: true,
+    group: 'operations',
+    module: 'module.integrations',
   },
   {
     href: '/app/tables',

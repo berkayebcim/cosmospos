@@ -1,6 +1,7 @@
 import type { OrderPaymentStatus, OrderStatus, StationType } from './enums';
 
-export type OrderSource = 'qr' | 'waiter' | 'pos';
+export type OrderSource = 'qr' | 'waiter' | 'pos' | DeliveryProvider;
+export type DeliveryProvider = 'yemeksepeti' | 'getir' | 'trendyol' | 'migros';
 export type OrderItemStatus =
   | 'pending'
   | 'accepted'

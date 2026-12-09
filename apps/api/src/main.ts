@@ -15,6 +15,7 @@ async function main(): Promise<void> {
   const env = loadApiEnv();
   const app = await NestFactory.create(AppModule.forRoot(env), {
     logger: loggerLevels(env.LOG_LEVEL),
+    rawBody: true,
   });
   configureApp(app, env);
   await app.listen(env.API_PORT);

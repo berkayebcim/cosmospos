@@ -8,6 +8,19 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Online sipariş platformları (2026-12-09)
+
+#### Eklendi
+
+- Online Siparişler ekranı: Yemeksepeti, Getir Yemek, Trendyol Yemek ve Migros Yemek kanalları (şube başına), ürün eşleştirme, gelen siparişlerin kabul/ret, mutfak ve kuryeye teslim akışı.
+- İmzalı sipariş webhook'u (HMAC, 5 dk zaman penceresi, tekrar koruması) ve platform tabletindeki siparişin elle girilmesi.
+- Kurye tesliminde platform ön ödemesi gelir olarak kaydedilir; platform bildirimleri resmî bağlantı açılana kadar sırada tutulur.
+- Yeni `delivery.manage` izni; `module.integrations` paket modülü.
+
+#### Bekleyen
+
+- Resmî platform API adaptörleri: ORBIT'S CODE'un platform entegrasyon ortaklığı onayı gerekiyor (bkz. `docs/DELIVERY_INTEGRATION.md`).
+
 ### Faz 12 — Abonelik, paket limitleri ve modüller (2026-12-09)
 
 #### Eklendi
