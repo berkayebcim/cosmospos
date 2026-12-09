@@ -8,6 +8,25 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### İkinci rakip incelemesinden eklenenler (2026-12-09)
+
+#### Eklendi
+
+- Hızlı satış: Kasa ekranından masasız sipariş; adisyon doğrudan tahsilata açılır.
+- Salon ekranları: TV'de hazırlanan/hazır sipariş numaraları veya dönen dijital menü (`/ekran/:token`, gizli ve yenilenebilir bağlantı).
+- Kampanyalar: gün, saat, tarih ve şubeye göre yüzde indirim veya sabit fiyat; sipariş anında sunucuda uygulanır, online platform siparişlerine uygulanmaz.
+- Mutfak/bar fişi: fiş başına yazdırma ve yeni siparişte otomatik yazdırma (tarayıcı yazdırması).
+- Müşteri tanıma: adisyona müşteri bağlama; kartta ziyaret, harcama ve en çok alınan ürünler.
+- Raporlarda personel performansı.
+
+#### Düzeltildi
+
+- Sepetteki ürün fiyatı güncel menü fiyatını izler.
+
+#### Bekleyen
+
+- WhatsApp siparişi (Meta WhatsApp Business erişimi) ve yazar kasa/ÖKC bağlantısı (cihaz ve sağlayıcı seçimi).
+
 ### Rakip incelemesinden eklenenler (2026-12-09)
 
 #### Eklendi

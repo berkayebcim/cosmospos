@@ -153,7 +153,17 @@ export function ProductSheet({
             {product.variants.length > 0
               ? `${formatMoney(Math.min(...product.variants.map((v) => v.priceMinor)), currency)}'den başlayan`
               : formatMoney(product.priceMinor, currency)}
+            {product.campaign && product.variants.length === 0 ? (
+              <s className="ml-2 text-sm font-normal text-muted">
+                {formatMoney(product.campaign.listPriceMinor, currency)}
+              </s>
+            ) : null}
           </p>
+          {product.campaign ? (
+            <p className="mt-1 text-xs font-medium text-primary">
+              Kampanya: {product.campaign.name}
+            </p>
+          ) : null}
           {product.description ? (
             <p className="mt-2 text-sm leading-relaxed text-muted">{product.description}</p>
           ) : null}
@@ -209,6 +219,11 @@ export function ProductSheet({
                   </span>
                   <span className="font-medium tabular-nums">
                     {formatMoney(v.priceMinor, currency)}
+                    {v.listPriceMinor !== null ? (
+                      <s className="ml-1 text-xs text-muted">
+                        {formatMoney(v.listPriceMinor, currency)}
+                      </s>
+                    ) : null}
                   </span>
                 </label>
               ))}

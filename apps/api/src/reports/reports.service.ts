@@ -149,6 +149,27 @@ export class ReportsService {
           AND i.status NOT IN ('cancelled', 'rejected')
           AND o.created_at >= ${start} AND o.created_at < ${end} ${bo}
         GROUP BY 1 ORDER BY 3 DESC, 2 DESC LIMIT 10`;
+      // Staff performance: orders entered (waiter / till) and table service delivered.
+      const staffOrders = await tx.$queryRaw<{ uid: string; cnt: bigint; amount: bigint }[]>`
+        SELECT o.created_by_user_id::text AS uid, COUNT(*) AS cnt, SUM(o.total_minor) AS amount
+        FROM orders o
+        WHERE o.tenant_id = ${tenantId}::uuid AND ${LIVE_ORDER} AND o.created_by_user_id IS NOT NULL
+          AND o.created_at >= ${start} AND o.created_at < ${end} ${bo}
+        GROUP BY 1`;
+      const staffServed = await tx.$queryRaw<{ uid: string; cnt: bigint; secs: number | null }[]>`
+        SELECT d.served_by_id::text AS uid, COUNT(*) AS cnt,
+               AVG(EXTRACT(EPOCH FROM (d.served_at - d.ready_at)))::float8 AS secs
+        FROM service_deliveries d
+        WHERE d.tenant_id = ${tenantId}::uuid AND d.served_by_id IS NOT NULL AND d.served_at IS NOT NULL
+          AND d.served_at >= ${start} AND d.served_at < ${end} ${this.branchSql('d', scope)}
+        GROUP BY 1`;
+      const staffIds = [...new Set([...staffOrders, ...staffServed].map((r) => r.uid))];
+      const staffUsers = staffIds.length
+        ? await tx.user.findMany({
+            where: { id: { in: staffIds } },
+            select: { id: true, fullName: true },
+          })
+        : [];
       const discounts = await tx.$queryRaw<{ type: string; amount: bigint }[]>`
         SELECT a.type::text AS type, SUM(a.amount_minor) AS amount
         FROM check_adjustments a JOIN checks c ON c.id = a.check_id
@@ -259,6 +280,23 @@ export class ReportsService {
         bySource: [...bySource.entries()]
           .map(([source, v]) => ({ source, ...v }))
           .sort((a, b) => b.amountMinor - a.amountMinor),
+        byStaff: staffIds
+          .map((uid) => {
+            const o = staffOrders.find((x) => x.uid === uid);
+            const d = staffServed.find((x) => x.uid === uid);
+            const orders = n(o?.cnt);
+            const amount = n(o?.amount);
+            return {
+              userId: uid,
+              name: staffUsers.find((u) => u.id === uid)?.fullName ?? 'Silinmiş kullanıcı',
+              orders,
+              amountMinor: amount,
+              averageMinor: orders ? Math.round(amount / orders) : 0,
+              served: n(d?.cnt),
+              avgServeSeconds: typeof d?.secs !== 'number' ? null : Math.round(d.secs),
+            };
+          })
+          .sort((a, b) => b.amountMinor - a.amountMinor || b.served - a.served),
         topProducts: top.map((t) => ({
           name: t.name,
           quantity: n(t.qty),

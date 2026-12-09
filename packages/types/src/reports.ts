@@ -68,5 +68,16 @@ export interface FinancialReport {
   byMethod: { method: string; amountMinor: number; count: number }[];
   bySource: { source: string; orders: number; amountMinor: number }[];
   topProducts: { name: string; quantity: number; amountMinor: number }[];
+  /** Orders entered and table deliveries served, per staff member. */
+  byStaff: {
+    userId: string;
+    name: string;
+    orders: number;
+    amountMinor: number;
+    averageMinor: number;
+    served: number;
+    /** Average ready → served time; null when nothing was served. */
+    avgServeSeconds: number | null;
+  }[];
   byHour: { hour: number; orders: number }[];
 }

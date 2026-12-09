@@ -6,6 +6,7 @@ import type {
   customerQuerySchema,
   customerUpdateSchema,
 } from '@orbitora/validation';
+import { customerStats } from './customer-stats.js';
 import { AuditService } from '../audit/audit.service.js';
 import { tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
@@ -77,7 +78,17 @@ export class CustomersService {
 
   async get(auth: AuthContext, id: string) {
     const tenantId = tenantOf(auth);
-    return view(await this.prisma.withTenant(tenantId, (tx) => this.find(tx, tenantId, id)));
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const row = view(await this.find(tx, tenantId, id));
+      const s = await customerStats(tx, id);
+      return {
+        ...row,
+        stats: {
+          ...s,
+          averageMinor: s.visits ? Math.round(s.spentMinor / s.visits) : 0,
+        },
+      };
+    });
   }
 
   async create(auth: AuthContext, input: z.infer<typeof customerCreateSchema>, meta: RequestMeta) {

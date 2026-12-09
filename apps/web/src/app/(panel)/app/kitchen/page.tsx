@@ -4,6 +4,7 @@ import { LowStockPanel } from '../../../../components/stock/low-stock-panel';
 import {
   BellRing,
   ChefHat,
+  Printer,
   Settings2,
   Type,
   Maximize2,
@@ -14,7 +15,9 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KitchenBoard, KitchenPendingOrder } from '@orbitora/types';
+import type { KitchenBoard, KitchenPendingOrder, KitchenTicketView } from '@orbitora/types';
+import { KitchenSlip } from '../../../../components/kitchen/kitchen-slip';
+import { printSlip } from '../../../../components/pos/receipt';
 import {
   elapsedMinutes,
   formatElapsed,
@@ -39,6 +42,7 @@ import { errorMessage, qs, useApi } from '../../../../lib/use-api';
 
 const POLL_MS = 5_000;
 const SOUND_KEY = 'orbitora:kds-sound';
+const AUTOPRINT_KEY = 'orbitora:kds-autoprint';
 const STATION_KEY = 'orbitora:kds-station';
 const LARGE_KEY = 'orbitora:kds-large';
 
@@ -49,6 +53,9 @@ export default function KitchenPage() {
   const branchId = selected !== 'all' ? selected : (branches[0]?.id ?? null);
   const [stationId, setStationId] = useState('');
   const [sound, setSound] = useState(false);
+  const [autoPrint, setAutoPrint] = useState(false);
+  const [slips, setSlips] = useState<KitchenTicketView[]>([]);
+  const printedRef = useRef<Set<string> | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState<string | null>(null);
   const [showRecent, setShowRecent] = useState(false);
@@ -62,6 +69,7 @@ export default function KitchenPage() {
 
   useEffect(() => {
     setSound(localStorage.getItem(SOUND_KEY) === '1');
+    setAutoPrint(localStorage.getItem(AUTOPRINT_KEY) === '1');
     setStationId(localStorage.getItem(STATION_KEY) ?? '');
     setLarge(localStorage.getItem(LARGE_KEY) === '1');
   }, []);
@@ -94,6 +102,28 @@ export default function KitchenPage() {
     if (seen.current && sound && soundOn && ids.some((id) => !seen.current!.has(id))) chime();
     seen.current = new Set(ids);
   }, [data, sound, stationId]);
+
+  // Auto print: slips for tickets this screen has not seen yet (first load only marks them).
+  useEffect(() => {
+    if (!data) return;
+    // Only recent tickets: switching station or branch must not reprint the whole board.
+    const recent = Date.now() - 2 * 60_000;
+    const fresh = data.tickets.filter(
+      (t) =>
+        !printedRef.current?.has(t.id) && new Date(t.acceptedAt ?? t.placedAt).getTime() > recent,
+    );
+    const first = printedRef.current === null;
+    printedRef.current = new Set([...(printedRef.current ?? []), ...data.tickets.map((t) => t.id)]);
+    if (!first && autoPrint && fresh.length) setSlips(fresh);
+  }, [data, autoPrint]);
+  useEffect(() => {
+    if (slips.length === 0) return;
+    const id = requestAnimationFrame(() => {
+      printSlip();
+      setSlips([]);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [slips]);
 
   // A station from another branch (or a deleted one) must not filter the board empty.
   useEffect(() => {
@@ -176,6 +206,18 @@ export default function KitchenPage() {
               }
             >
               {sound ? 'Ses açık' : 'Ses kapalı'}
+            </Button>
+            <Button
+              variant="secondary"
+              aria-pressed={autoPrint}
+              title="Yeni gelen fişleri bu cihazın yazıcısına gönderir. Sessiz yazdırma için tarayıcıyı kiosk yazdırma modunda açın."
+              onClick={() => {
+                localStorage.setItem(AUTOPRINT_KEY, autoPrint ? '0' : '1');
+                setAutoPrint(!autoPrint);
+              }}
+              icon={<Printer className="size-4" aria-hidden />}
+            >
+              {autoPrint ? 'Otomatik fiş açık' : 'Otomatik fiş kapalı'}
             </Button>
             <Button
               variant="secondary"
@@ -351,6 +393,7 @@ export default function KitchenPage() {
                 <TicketCard
                   key={t.id}
                   ticket={t}
+                  onPrint={() => setSlips([t])}
                   now={now}
                   busy={busy === t.id}
                   canProcess={canProcess}
@@ -456,6 +499,7 @@ export default function KitchenPage() {
           />
         </FormField>
       </ConfirmDialog>
+      <KitchenSlip tickets={slips} />
     </div>
   );
 }

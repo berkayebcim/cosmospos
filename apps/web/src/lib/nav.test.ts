@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { isActive, PLATFORM_NAV, RESTAURANT_NAV, visibleNav } from './nav';
 
 describe('navigation', () => {
-  it('lists all 23 restaurant destinations in sidebar order', () => {
-    expect(RESTAURANT_NAV).toHaveLength(23);
-    expect(new Set(RESTAURANT_NAV.map((i) => i.href)).size).toBe(23);
+  it('lists all 25 restaurant destinations in sidebar order', () => {
+    expect(RESTAURANT_NAV).toHaveLength(25);
+    expect(new Set(RESTAURANT_NAV.map((i) => i.href)).size).toBe(25);
   });
 
   it('hides screens that are not built yet, even with permission (OI-38)', () => {

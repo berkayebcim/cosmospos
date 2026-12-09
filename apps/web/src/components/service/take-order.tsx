@@ -25,17 +25,20 @@ const needsChoices = (p: PublicProduct) =>
 export function TakeOrder({
   branchId,
   table,
+  source = 'waiter',
   onDone,
   onCancel,
 }: {
   branchId: string;
-  table: { id: string; number: number; name: string | null };
-  onDone: () => void;
+  /** Null = counter / takeaway sale without a table. */
+  table: { id: string; number: number; name: string | null } | null;
+  source?: 'waiter' | 'pos';
+  onDone: (order: { id: string; orderNumber: number; checkId: string | null }) => void;
   onCancel: () => void;
 }) {
   const toast = useToast();
   const menu = useApi<StaffMenu>(`/branches/${branchId}/order-menu`);
-  const cart = useCart(`staff:${branchId}:${table.id}`, menu.data ?? null);
+  const cart = useCart(`staff:${branchId}:${table?.id ?? 'counter'}`, menu.data ?? null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('');
   const [open, setOpen] = useState<PublicProduct | null>(null);
@@ -77,29 +80,32 @@ export function TakeOrder({
     setError(null);
     pendingKey.current ??= crypto.randomUUID();
     try {
-      const order = await api<{ orderNumber: number }>(`/branches/${branchId}/orders`, {
-        method: 'POST',
-        body: {
-          idempotencyKey: pendingKey.current,
-          tableId: table.id,
-          source: 'waiter',
-          note: note.trim() || null,
-          items: cart.lines.map((l) => ({
-            productId: l.productId,
-            variantId: l.variantId,
-            modifierIds: l.modifierIds,
-            removedIngredientIds: l.removedIngredientIds,
-            quantity: l.quantity,
-            note: l.note,
-          })),
+      const order = await api<{ id: string; orderNumber: number; checkId: string | null }>(
+        `/branches/${branchId}/orders`,
+        {
+          method: 'POST',
+          body: {
+            idempotencyKey: pendingKey.current,
+            tableId: table?.id ?? null,
+            source,
+            note: note.trim() || null,
+            items: cart.lines.map((l) => ({
+              productId: l.productId,
+              variantId: l.variantId,
+              modifierIds: l.modifierIds,
+              removedIngredientIds: l.removedIngredientIds,
+              quantity: l.quantity,
+              note: l.note,
+            })),
+          },
         },
-      });
+      );
       pendingKey.current = null;
       cart.clear();
       setNote('');
       setCartOpen(false);
       toast.success(`Sipariş #${order.orderNumber} mutfağa gönderildi.`);
-      onDone();
+      onDone(order);
     } catch (err) {
       setError(errorMessage(err));
       // Menu may have changed (price, stock): refresh so the cart drops what is gone.
@@ -109,7 +115,9 @@ export function TakeOrder({
     }
   };
 
-  const label = `Masa ${table.number}${table.name && table.name !== `Masa ${table.number}` ? ` · ${table.name}` : ''}`;
+  const label = table
+    ? `Masa ${table.number}${table.name && table.name !== `Masa ${table.number}` ? ` · ${table.name}` : ''}`
+    : 'Hızlı satış (masasız)';
 
   return (
     <div className="pb-24">
@@ -228,7 +236,10 @@ export function TakeOrder({
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 p-3 backdrop-blur lg:left-64">
           <button
             type="button"
-            onClick={() => setCartOpen(true)}
+            onClick={() => {
+              setCartOpen(true);
+              void menu.reload();
+            }}
             className="mx-auto flex h-12 w-full max-w-3xl cursor-pointer items-center justify-between gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105"
           >
             <span className="inline-flex items-center gap-2">

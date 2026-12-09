@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } fr
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
 import {
+  checkCustomerSchema,
   checkDiscountSchema,
   checkItemVoidSchema,
   checkListQuerySchema,
@@ -38,6 +39,19 @@ export class PosController {
   @RequirePermissions('check.view')
   detail(@CurrentAuth() auth: AuthContext, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.pos.detail(auth, id);
+  }
+
+  @Post('checks/:id/customer')
+  @HttpCode(200)
+  @RequirePermissions('payment.collect')
+  @ApiZodBody(checkCustomerSchema)
+  setCustomer(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodPipe(checkCustomerSchema)) body: z.infer<typeof checkCustomerSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ) {
+    return this.pos.setCustomer(auth, id, body.customerId, meta);
   }
 
   @Post('checks/:id/discounts')

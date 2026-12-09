@@ -588,6 +588,8 @@ model Branch {
   sequences        BranchSequence[]
   expenses         Expense[]
   deliveryChannels DeliveryChannel[]
+  displayScreens   DisplayScreen[]
+  campaigns        Campaign[]
 
   @@unique([tenantId, slug])
   @@unique([tenantId, id])
@@ -1429,6 +1431,8 @@ model Check {
   currency           String      @default("TRY") @db.Char(3)
   openedById         String?     @map("opened_by_id") @db.Uuid
   closedById         String?     @map("closed_by_id") @db.Uuid
+  /// Guest recognised at the till (loyalty / visit history); orders of the check inherit it.
+  customerId         String?     @map("customer_id") @db.Uuid
   openedAt           DateTime    @default(now()) @map("opened_at") @db.Timestamptz(3)
   closedAt           DateTime?   @map("closed_at") @db.Timestamptz(3)
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -1443,6 +1447,7 @@ model Check {
   adjustments  CheckAdjustment[]
   orders       Order[]
   payments     Payment[]
+  customer     Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
 
   @@unique([branchId, checkNumber])
   @@index([tenantId, branchId, status])
@@ -1824,6 +1829,7 @@ model Customer {
 
   tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   orders Order[]
+  checks Check[]
 
   @@index([tenantId, phone])
   @@index([tenantId, email])
@@ -2088,4 +2094,70 @@ model SupplierTransaction {
 
   @@index([tenantId, supplierId, occurredOn])
   @@map("supplier_transactions")
+}
+
+enum DisplayMode {
+  order_status
+  menu_board
+}
+
+/// Screen in the restaurant (TV / tablet) opened by a secret link: live order status board
+/// or rotating digital menu. Shows order numbers only — never names or amounts per guest.
+model DisplayScreen {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  tenantId     String      @map("tenant_id") @db.Uuid
+  branchId     String      @map("branch_id") @db.Uuid
+  name         String      @db.VarChar(80)
+  mode         DisplayMode
+  token        String      @unique @db.VarChar(64)
+  isActive     Boolean     @default(true) @map("is_active")
+  /// Menu board: announcement line; status board: footer note.
+  message      String?     @db.VarChar(280)
+  slideSeconds Int         @default(12) @map("slide_seconds")
+  /// Menu board: categories to show (empty = all).
+  categoryIds  String[]    @default([]) @map("category_ids") @db.Uuid
+  lastSeenAt   DateTime?   @map("last_seen_at") @db.Timestamptz(3)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, branchId])
+  @@map("display_screens")
+}
+
+enum CampaignKind {
+  percent
+  fixed_price
+}
+
+/// Time-limited price rule ("öğle indirimi", "bugün kahve 50 TL"). Applied on the server
+/// when the order is priced and shown in menus; list prices stay unchanged.
+model Campaign {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tenantId    String       @map("tenant_id") @db.Uuid
+  /// Null = every branch.
+  branchId    String?      @map("branch_id") @db.Uuid
+  name        String       @db.VarChar(80)
+  kind        CampaignKind
+  percentBps  Int?         @map("percent_bps")
+  priceMinor  Int?         @map("price_minor")
+  productIds  String[]     @default([]) @map("product_ids") @db.Uuid
+  categoryIds String[]     @default([]) @map("category_ids") @db.Uuid
+  /// ISO weekdays 1 (Mon) … 7 (Sun); empty = every day.
+  daysOfWeek  Int[]        @default([]) @map("days_of_week")
+  /// Minutes from midnight in branch time; both null = all day. end ≤ start runs past midnight.
+  startMinute Int?         @map("start_minute")
+  endMinute   Int?         @map("end_minute")
+  startsOn    DateTime?    @map("starts_on") @db.Date
+  endsOn      DateTime?    @map("ends_on") @db.Date
+  isActive    Boolean      @default(true) @map("is_active")
+  createdById String       @map("created_by_id") @db.Uuid
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, isActive])
+  @@map("campaigns")
 }

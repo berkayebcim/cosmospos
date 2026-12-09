@@ -104,6 +104,17 @@ export interface CustomerView {
   orderCount: number;
 }
 
+export interface CustomerDetailView extends CustomerView {
+  stats: {
+    visits: number;
+    spentMinor: number;
+    averageMinor: number;
+    firstVisitAt: string | null;
+    lastVisitAt: string | null;
+    topProducts: { name: string; quantity: number }[];
+  };
+}
+
 export interface SubscriptionSummary {
   status: string;
   plan: { code: string; name: string };

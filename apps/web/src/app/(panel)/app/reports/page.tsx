@@ -334,6 +334,67 @@ export default function ReportsPage() {
             />
           </div>
 
+          <section className="rounded-card-lg border border-border bg-surface p-5">
+            <h2 className="font-semibold">Personel performansı</h2>
+            <p className="mb-4 text-xs text-muted">
+              Garson ve kasanın girdiği siparişler ile masaya yapılan servisler. QR ve online
+              siparişler sayılmaz.
+            </p>
+            {r.byStaff.length === 0 ? (
+              <p className="text-sm text-muted">Bu dönemde personel kaydı yok.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-xl text-sm">
+                  <caption className="sr-only">Personel performansı</caption>
+                  <thead className="text-left text-xs text-muted">
+                    <tr>
+                      <th scope="col" className="pb-2 font-medium">
+                        Personel
+                      </th>
+                      <th scope="col" className="pb-2 text-right font-medium">
+                        Sipariş
+                      </th>
+                      <th scope="col" className="pb-2 text-right font-medium">
+                        Tutar
+                      </th>
+                      <th scope="col" className="pb-2 text-right font-medium">
+                        Sipariş başına
+                      </th>
+                      <th scope="col" className="pb-2 text-right font-medium">
+                        Servis edilen ürün
+                      </th>
+                      <th scope="col" className="pb-2 text-right font-medium">
+                        Ort. servis süresi
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {r.byStaff.map((s) => (
+                      <tr key={s.userId}>
+                        <td className="py-2">{s.name}</td>
+                        <td className="py-2 text-right tabular-nums">{s.orders}</td>
+                        <td className="py-2 text-right tabular-nums">
+                          {formatMoney(s.amountMinor)}
+                        </td>
+                        <td className="py-2 text-right tabular-nums">
+                          {s.orders ? formatMoney(s.averageMinor) : '—'}
+                        </td>
+                        <td className="py-2 text-right tabular-nums">{s.served}</td>
+                        <td className="py-2 text-right tabular-nums">
+                          {s.avgServeSeconds === null
+                            ? '—'
+                            : s.avgServeSeconds < 60
+                              ? '1 dk altı'
+                              : `${Math.round(s.avgServeSeconds / 60)} dk`}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="rounded-card-lg border border-border bg-surface p-5">
               <h2 className="mb-4 font-semibold">En çok satanlar</h2>

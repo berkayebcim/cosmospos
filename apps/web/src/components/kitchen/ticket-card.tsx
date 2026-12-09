@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Clock, Flame, MessageSquareText, Play } from 'lucide-react';
+import { Check, Clock, Flame, MessageSquareText, Play, Printer } from 'lucide-react';
 import type { KitchenTicketView } from '@orbitora/types';
 import { Button } from '../ui/button';
 
@@ -41,8 +41,10 @@ export function TicketCard({
   canProcess,
   onStart,
   onReady,
+  onPrint,
 }: {
   ticket: KitchenTicketView;
+  onPrint?: () => void;
   now: number;
   busy: boolean;
   canProcess: boolean;
@@ -70,8 +72,18 @@ export function TicketCard({
                 : 'Masasız'}
             </span>
           </div>
-          <div className="mt-0.5 text-xs text-muted">
+          <div className="mt-0.5 flex items-center gap-2 text-xs text-muted">
             {ticket.station.name} · {started ? 'Hazırlanıyor' : 'Sırada'}
+            {onPrint ? (
+              <button
+                type="button"
+                onClick={onPrint}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-surface hover:text-foreground"
+                aria-label={`Sipariş ${ticket.orderNumber} fişini yazdır`}
+              >
+                <Printer className="size-3.5" aria-hidden /> Fiş
+              </button>
+            ) : null}
           </div>
         </div>
         <div

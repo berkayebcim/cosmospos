@@ -262,6 +262,19 @@ Sipariş kalemi doğrulaması: ürün aktif, kategorisi görünür ve şubede sa
 | GET    | `/platform/demo-requests`     | `platform.tenants.manage` | `?status=&page=&pageSize=`                                                                                                   |
 | PATCH  | `/platform/demo-requests/:id` | `platform.tenants.manage` | `{status}`; denetim kaydı                                                                                                    |
 
+### Kampanyalar ve salon ekranları
+
+| Yöntem           | Yol                                       | İzin                     | Açıklama                                                                                                                                   |
+| ---------------- | ----------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET              | `/campaigns`                              | `menu.view`              | Kampanyalar; `activeNow` şube saatine göre                                                                                                 |
+| POST, PUT        | `/campaigns`, `/campaigns/:id`            | `product.edit` (işletme) | `kind`: `percent` (1–90) veya `fixed_price` (yalnız seçeneksiz ürün); gün, saat, tarih, şube. En düşük fiyat geçerli, ekstralar indirimsiz |
+| GET, POST, PATCH | `/branches/:branchId/displays`, `/:id`    | `qr.manage` (şube)       | Salon ekranı: `order_status` veya `menu_board`                                                                                             |
+| POST             | `/branches/:branchId/displays/:id/rotate` | `qr.manage` (şube)       | Eski bağlantıyı iptal eder                                                                                                                 |
+| GET              | `/public/displays/:token`                 | herkese açık, IP 60/dk   | Yalnız sipariş numaraları veya menü; geçersiz/kapalı 404                                                                                   |
+| POST             | `/checks/:id/customer`                    | `payment.collect`        | `{customerId}` veya `null`; açık adisyonun siparişlerini müşteriye bağlar                                                                  |
+
+`GET /customers/:id` yanıtında `stats`, `GET /reports/financial` yanıtında `byStaff` bulunur.
+
 ### Online sipariş platformları (`module.integrations`)
 
 | Yöntem | Yol                                    | İzin                            | Açıklama                                                                                                                                         |

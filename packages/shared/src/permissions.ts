@@ -38,7 +38,7 @@ export const PERMISSIONS = [
 
   p('table.view', 'tables', 'Masaları görüntüleme'),
   p('table.manage', 'tables', 'Masa planı ve masa işlemleri (taşıma, birleştirme)'),
-  p('qr.manage', 'tables', 'QR kod oluşturma, yenileme, yazdırma'),
+  p('qr.manage', 'tables', 'QR kod ve salon ekranları (oluşturma, yenileme, yazdırma)'),
 
   p('order.view', 'orders', 'Siparişleri görüntüleme'),
   p('order.create', 'orders', 'Sipariş oluşturma'),

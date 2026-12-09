@@ -227,7 +227,9 @@ export class OrdersService {
       return existing.id;
     }
 
-    const built = await buildOrderItems(tx, input.tenantId, input.branchId, input.items);
+    const built = await buildOrderItems(tx, input.tenantId, input.branchId, input.items, {
+      campaigns: !input.channel,
+    });
     const session = input.tableId ? await this.openSession(tx, input, input.tableId) : null;
     const check = await this.openCheck(tx, input, session?.id ?? null);
     const orderNumber = await nextBranchNumber(tx, input.branchId, 'order');
@@ -242,6 +244,7 @@ export class OrdersService {
         tableId: input.tableId,
         tableSessionId: session?.id ?? null,
         checkId: check.id,
+        customerId: check.customerId,
         orderNumber,
         source: input.source,
         status: 'placed',
@@ -341,7 +344,7 @@ export class OrdersService {
           parentCheckId: null,
           status: { in: ['open', 'partially_paid'] },
         },
-        select: { id: true, currency: true },
+        select: { id: true, currency: true, customerId: true },
         orderBy: { openedAt: 'asc' },
       });
       if (open) return open;
@@ -359,7 +362,7 @@ export class OrdersService {
         currency: branch.currency,
         openedById: input.actor.type === 'user' ? input.actor.userId : null,
       },
-      select: { id: true, currency: true },
+      select: { id: true, currency: true, customerId: true },
     });
   }
 

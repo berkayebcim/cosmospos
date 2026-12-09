@@ -27,6 +27,7 @@ import {
 } from '../../lib/menu-labels';
 import { formatMoney, formatPercentBps, inputToMinor, minorToInput } from '../../lib/money';
 import { errorMessage, fieldErrors } from '../../lib/use-api';
+import { CheckCustomer } from './check-customer';
 import { printSlip, Receipt } from './receipt';
 
 type Method = 'cash' | 'card_manual' | 'other';
@@ -187,6 +188,11 @@ export function CheckPanel({
           </Button>
         </div>
       </div>
+      <CheckCustomer
+        check={check}
+        canLink={open && can('payment.collect', branchId)}
+        onChange={onChange}
+      />
 
       {/* Lines */}
       <section className="rounded-card-lg border border-border bg-surface">

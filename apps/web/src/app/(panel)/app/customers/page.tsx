@@ -3,7 +3,7 @@
 import { Mail, Phone, Plus, UserRound } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import type { CustomerView, Paginated } from '@orbitora/types';
+import type { CustomerDetailView, CustomerView, Paginated } from '@orbitora/types';
 import { customerCreateSchema } from '@orbitora/validation';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';
@@ -36,6 +36,7 @@ import {
   str,
   useUnsavedChangesWarning,
 } from '../../../../lib/forms';
+import { formatMoney } from '../../../../lib/money';
 import { errorMessage, qs, useApi } from '../../../../lib/use-api';
 
 export default function CustomersPage() {
@@ -108,7 +109,7 @@ export default function CustomersPage() {
     <>
       <PageHeader
         title="Müşteriler"
-        description="Müşteri kartları, iletişim bilgileri ve KVKK izinleri. Sipariş geçmişi sipariş modülüyle birlikte eklenecek."
+        description="Müşteri kartları, iletişim bilgileri ve KVKK izinleri ve ziyaret geçmişi. Kasada adisyona bağlanan müşterinin siparişleri kartına işlenir."
         actions={
           manage ? (
             <Button icon={<Plus className="size-4" aria-hidden />} onClick={() => setOpen('new')}>
@@ -209,6 +210,8 @@ function CustomerDrawer({
   const [error, setError] = useState<string | null>(null);
   const [erase, setErase] = useState(false);
   const [erasing, setErasing] = useState(false);
+  const detail = useApi<CustomerDetailView>(customer ? `/customers/${customer.id}` : null);
+  const stats = detail.data?.stats;
   const {
     register,
     handleSubmit,
@@ -294,6 +297,32 @@ function CustomerDrawer({
     >
       <form id="customer-form" onSubmit={submit} className="space-y-5" noValidate>
         {error ? <Alert tone="danger">{error}</Alert> : null}
+        {detail.error ? <Alert tone="warning">{detail.error.message}</Alert> : null}
+        {stats ? (
+          <section aria-label="Ziyaret özeti" className="rounded-xl border border-border p-4">
+            {stats.visits === 0 ? (
+              <p className="text-sm text-muted">
+                Henüz bağlı sipariş yok. Kasada adisyona “Müşteri bağla” ile eklenir.
+              </p>
+            ) : (
+              <DescriptionList
+                items={[
+                  { term: 'Ziyaret', value: stats.visits },
+                  { term: 'Toplam sipariş', value: formatMoney(stats.spentMinor) },
+                  { term: 'Ziyaret başına', value: formatMoney(stats.averageMinor) },
+                  {
+                    term: 'Son ziyaret',
+                    value: stats.lastVisitAt ? formatDateTimeShort(stats.lastVisitAt) : '—',
+                  },
+                  {
+                    term: 'En çok aldıkları',
+                    value: stats.topProducts.map((p) => `${p.name} (${p.quantity})`).join(', '),
+                  },
+                ]}
+              />
+            )}
+          </section>
+        ) : null}
         <fieldset disabled={!canManage} className="space-y-4">
           <FormField
             label="Ad soyad"

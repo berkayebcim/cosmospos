@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BadgePercent,
   Banknote,
   BarChart3,
   Bike,
@@ -16,6 +17,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LifeBuoy,
+  MonitorPlay,
   Package,
   ListTree,
   QrCode,
@@ -46,7 +48,7 @@ export interface NavItem {
 }
 
 /**
- * Restaurant panel navigation: all 23 destinations of the product, in sidebar
+ * Restaurant panel navigation: all 25 destinations of the product, in sidebar
  * order. Items whose phase has not shipped stay hidden (never a dead link).
  */
 export const RESTAURANT_NAV: NavItem[] = [
@@ -97,6 +99,15 @@ export const RESTAURANT_NAV: NavItem[] = [
     group: 'operations',
   },
   {
+    href: '/app/displays',
+    label: 'Salon Ekranları',
+    icon: MonitorPlay,
+    anyOf: ['qr.manage'],
+    phase: 13,
+    ready: true,
+    group: 'operations',
+  },
+  {
     href: '/app/kitchen',
     label: 'Mutfak',
     icon: ChefHat,
@@ -140,6 +151,15 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: Shapes,
     anyOf: ['category.edit'],
     phase: 4,
+    ready: true,
+    group: 'catalog',
+  },
+  {
+    href: '/app/campaigns',
+    label: 'Kampanyalar',
+    icon: BadgePercent,
+    anyOf: ['product.edit'],
+    phase: 13,
     ready: true,
     group: 'catalog',
   },

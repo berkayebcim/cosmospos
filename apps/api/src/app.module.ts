@@ -9,6 +9,7 @@ import { HealthModule } from './health/health.module.js';
 import { MenuModule } from './menu/menu.module.js';
 import { TablesModule } from './tables/tables.module.js';
 import { DeliveryModule } from './delivery/delivery.module.js';
+import { CampaignsModule } from './campaigns/campaigns.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { KitchenModule } from './kitchen/kitchen.module.js';
 import { ServiceModule } from './service/service.module.js';
@@ -36,6 +37,7 @@ export class AppModule {
         TablesModule,
         OrdersModule,
         DeliveryModule,
+        CampaignsModule,
         KitchenModule,
         ServiceModule,
         PosModule,

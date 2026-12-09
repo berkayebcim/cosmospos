@@ -47,7 +47,24 @@ export const lineKey = (
     l.note ?? '',
   ].join('|');
 
-/** Cart kept per table in localStorage; lines for products no longer on the menu are dropped. */
+/** Unit price on the current menu (campaign and extras included); null when the choice is gone. */
+export function menuUnitMinor(
+  line: Pick<CartLine, 'productId' | 'variantId' | 'modifierIds'>,
+  products: PublicMenu['products'],
+): number | null {
+  const p = products.find((x) => x.id === line.productId);
+  if (!p) return null;
+  const variant = p.variants.find((v) => v.id === line.variantId);
+  if (line.variantId && !variant) return null;
+  const extras = p.modifierGroups
+    .flatMap((g) => g.modifiers)
+    .filter((m) => line.modifierIds.includes(m.id))
+    .reduce((n, m) => n + m.priceDeltaMinor, 0);
+  return (variant?.priceMinor ?? p.priceMinor) + extras;
+}
+
+/** Cart kept per table in localStorage; lines for products no longer on the
+ * menu are dropped and prices follow the menu (a campaign may start or end meanwhile). */
 export function useCart(token: string, menu: Pick<PublicMenu, 'products'> | null) {
   const storageKey = `orbitora:cart:${token}`;
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -68,11 +85,15 @@ export function useCart(token: string, menu: Pick<PublicMenu, 'products'> | null
     const available = new Set(
       menu.products.filter((p) => p.stockStatus !== 'out_of_stock').map((p) => p.id),
     );
-    setLines((prev) =>
-      prev.every((l) => available.has(l.productId))
-        ? prev
-        : prev.filter((l) => available.has(l.productId)),
-    );
+    setLines((prev) => {
+      const next = prev
+        .filter((l) => available.has(l.productId))
+        .map((l) => {
+          const unitMinor = menuUnitMinor(l, menu.products);
+          return unitMinor === null || unitMinor === l.unitMinor ? l : { ...l, unitMinor };
+        });
+      return next.length === prev.length && next.every((l, i) => l === prev[i]) ? prev : next;
+    });
   }, [menu, loaded]);
 
   useEffect(() => {
@@ -85,7 +106,13 @@ export function useCart(token: string, menu: Pick<PublicMenu, 'products'> | null
       const found = prev.find((l) => l.key === key);
       if (found)
         return prev.map((l) =>
-          l.key === key ? { ...l, quantity: Math.min(50, l.quantity + line.quantity) } : l,
+          l.key === key
+            ? {
+                ...l,
+                unitMinor: line.unitMinor,
+                quantity: Math.min(50, l.quantity + line.quantity),
+              }
+            : l,
         );
       return [...prev, { ...line, key }];
     });

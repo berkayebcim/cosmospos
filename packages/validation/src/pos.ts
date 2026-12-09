@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { idSchema } from './common';
 
 const reason = z.string().trim().min(3, 'Gerekçe en az 3 karakter olmalı.').max(280);
 
@@ -63,4 +64,8 @@ export const paymentListQuerySchema = z.object({
   date: businessDate,
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export const checkCustomerSchema = z.object({
+  customerId: idSchema.nullable(),
 });

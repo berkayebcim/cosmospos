@@ -91,6 +91,15 @@ export interface CheckDetail extends CheckSummary {
   lines: CheckLineView[];
   adjustments: CheckAdjustmentView[];
   payments: PaymentView[];
+  /** Guest recognised at the till, with visit history (this check included). */
+  customer: {
+    id: string;
+    fullName: string | null;
+    phone: string | null;
+    visits: number;
+    spentMinor: number;
+    lastVisitAt: string | null;
+  } | null;
 }
 
 export interface DaySummary {

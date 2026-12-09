@@ -21,6 +21,7 @@ import type {
   paymentCreateSchema,
   refundCreateSchema,
 } from '@orbitora/validation';
+import { customerStats } from '../customers/customer-stats.js';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,
@@ -178,6 +179,44 @@ export class PosService {
           value: input.value,
           reason: input.reason,
         },
+        meta,
+      });
+      return this.load(tx, checkId);
+    });
+  }
+
+  /** Recognise the guest at the till; every order of the check (and later ones) is linked. */
+  async setCustomer(
+    auth: AuthContext,
+    checkId: string,
+    customerId: string | null,
+    meta: RequestMeta,
+  ): Promise<CheckDetail> {
+    const tenantId = tenantOf(auth);
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const check = await this.lockOpen(tx, auth, checkId, 'payment.collect');
+      if (customerId) {
+        const c = await tx.customer.count({ where: { id: customerId, tenantId, deletedAt: null } });
+        if (!c) {
+          const message = 'Müşteri bulunamadı.';
+          throw new NotFoundException({ message, details: [{ path: 'customerId', message }] });
+        }
+      }
+      const before = await tx.check.findUniqueOrThrow({
+        where: { id: checkId },
+        select: { customerId: true },
+      });
+      await tx.check.update({ where: { id: checkId }, data: { customerId } });
+      await tx.order.updateMany({ where: { checkId }, data: { customerId } });
+      await this.audit.record(tx, {
+        tenantId,
+        branchId: check.branchId,
+        actorUserId: auth.userId,
+        action: customerId ? 'check.customer_linked' : 'check.customer_unlinked',
+        entityType: 'check',
+        entityId: checkId,
+        before: { customerId: before.customerId },
+        after: { customerId },
         meta,
       });
       return this.load(tx, checkId);
@@ -782,6 +821,7 @@ export class PosService {
         taxMinor: true,
         tipMinor: true,
         refundedMinor: true,
+        customer: { select: { id: true, fullName: true, phone: true, deletedAt: true } },
         branch: { select: { id: true, name: true, tenant: { select: { name: true } } } },
         items: {
           orderBy: { createdAt: 'asc' },
@@ -868,8 +908,21 @@ export class PosService {
       });
     }
 
+    const guest = c.customer && !c.customer.deletedAt ? c.customer : null;
+    const stats = guest ? await customerStats(tx, guest.id) : null;
     return {
       ...summary(c),
+      customer:
+        guest && stats
+          ? {
+              id: guest.id,
+              fullName: guest.fullName,
+              phone: guest.phone,
+              visits: stats.visits,
+              spentMinor: stats.spentMinor,
+              lastVisitAt: stats.lastVisitAt,
+            }
+          : null,
       branch: { id: c.branch.id, name: c.branch.name },
       restaurant: { name: c.branch.tenant.name },
       subtotalMinor: c.subtotalMinor,

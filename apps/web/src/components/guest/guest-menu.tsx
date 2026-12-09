@@ -78,6 +78,16 @@ function ProductCard({
               ? `${formatMoney(fromPrice, currency)}+`
               : formatMoney(product.priceMinor, currency)}
           </span>
+          {product.campaign && fromPrice === null ? (
+            <s className="text-sm text-muted tabular-nums">
+              {formatMoney(product.campaign.listPriceMinor, currency)}
+            </s>
+          ) : null}
+          {product.campaign ? (
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+              {product.campaign.name}
+            </span>
+          ) : null}
           {out ? (
             <span className="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-medium text-danger">
               Tükendi
@@ -180,6 +190,14 @@ export function GuestMenu({ token }: { token: string }) {
   const [orders, setOrders] = useState<GuestOrderView[]>([]);
   // Reused when a send is retried (e.g. network drop) so the order is never placed twice.
   const pendingKey = useRef<string | null>(null);
+
+  // Opening the cart re-reads the menu, so a campaign that just ended is not shown as the price.
+  useEffect(() => {
+    if (sheet !== 'cart') return;
+    void fetchPublicMenu(token).then((next) => {
+      if (next.kind === 'ready') setState(next);
+    });
+  }, [sheet, token]);
 
   const loadOrders = useCallback(async () => {
     const base = apiBaseUrl();

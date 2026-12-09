@@ -3,6 +3,11 @@ import type { z } from 'zod';
 import { calculateLine } from '@orbitora/shared';
 import type { orderLineSchema } from '@orbitora/validation';
 import type { Prisma } from '../generated/prisma/client.js';
+import {
+  campaignPrice,
+  runningCampaigns,
+  type CampaignRule,
+} from '../campaigns/campaign-pricing.js';
 import type { Tx } from '../prisma/prisma.service.js';
 
 type Line = z.infer<typeof orderLineSchema>;
@@ -38,7 +43,17 @@ export async function buildOrderItems(
   tenantId: string,
   branchId: string,
   lines: Line[],
+  opts: { campaigns?: boolean } = {},
 ): Promise<BuiltOrder> {
+  // Online platform orders keep the platform's own pricing; campaigns are for our channels.
+  let running: CampaignRule[] = [];
+  if (opts.campaigns !== false) {
+    const branch = await tx.branch.findUniqueOrThrow({
+      where: { id: branchId },
+      select: { timezone: true },
+    });
+    running = await runningCampaigns(tx, tenantId, branchId, branch.timezone);
+  }
   const productIds = [...new Set(lines.map((l) => l.productId))];
   const products = await tx.product.findMany({
     where: { id: { in: productIds }, tenantId, deletedAt: null },
@@ -51,7 +66,8 @@ export async function buildOrderItems(
       stationType: true,
       stockStatus: true,
       isActive: true,
-      category: { select: { name: true, isActive: true, deletedAt: true } },
+      categoryId: true,
+      category: { select: { name: true, isActive: true, deletedAt: true, parentId: true } },
       branchProducts: {
         where: { branchId },
         select: { isAvailable: true, priceOverrideMinor: true, stockStatus: true },
@@ -117,6 +133,19 @@ export async function buildOrderItems(
     } else if (line.variantId) {
       lineError(i, 'Bu ürünün seçeneği yok.', 'variantId');
     }
+
+    // Running campaign lowers the unit price (modifiers are not discounted).
+    const listUnitPrice = unitPrice;
+    const promo = campaignPrice(
+      unitPrice,
+      {
+        id: p.id,
+        categoryIds: [p.categoryId, p.category.parentId].filter((x): x is string => !!x),
+        hasVariants: p.variants.length > 0,
+      },
+      running,
+    );
+    unitPrice = promo.priceMinor;
 
     // Modifiers: each must belong to a group attached to the product; group min/max apply.
     const groups = p.modifierGroups.map((g) => g.modifierGroup);
@@ -213,6 +242,9 @@ export async function buildOrderItems(
             .filter((a) => a.presence === 'may_contain')
             .map((a) => a.allergen.code),
           removedIngredients: removed.map((id) => removable.get(id)!),
+          campaign: promo.campaign
+            ? { ...promo.campaign, listUnitPriceMinor: listUnitPrice }
+            : null,
         },
       },
       modifiers,

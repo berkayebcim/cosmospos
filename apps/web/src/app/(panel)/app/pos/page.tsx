@@ -1,9 +1,10 @@
 'use client';
 
-import { ArrowLeft, Receipt as ReceiptIcon } from 'lucide-react';
+import { ArrowLeft, Receipt as ReceiptIcon, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { CheckDetail, CheckSummary, Paginated } from '@orbitora/types';
 import { CheckPanel } from '../../../../components/pos/check-panel';
+import { TakeOrder } from '../../../../components/service/take-order';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';
@@ -34,6 +35,7 @@ export default function PosPage() {
   const [page, setPage] = useState(1);
   const [checkId, setCheckId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [quickSale, setQuickSale] = useState(false);
 
   const list = useApi<Paginated<CheckSummary>>(
     can('check.view') && branchId
@@ -53,6 +55,24 @@ export default function PosPage() {
   useEffect(() => setCheckId(null), [branchId]);
 
   if (!can('check.view')) return <ForbiddenState />;
+
+  const canSell = branchId ? can('order.create', branchId) : false;
+  if (quickSale && branchId) {
+    return (
+      <TakeOrder
+        branchId={branchId}
+        table={null}
+        source="pos"
+        onCancel={() => setQuickSale(false)}
+        onDone={(order) => {
+          setQuickSale(false);
+          setStatus('open');
+          if (order.checkId) setCheckId(order.checkId);
+          void reload();
+        }}
+      />
+    );
+  }
 
   const listView = (
     <div className="space-y-3">
@@ -148,20 +168,30 @@ export default function PosPage() {
         title="Kasa"
         description="Adisyonlar, tahsilat, indirim ve iade. Liste 10 saniyede bir yenilenir."
         actions={
-          branches.length > 1 ? (
-            <Select
-              aria-label="Şube"
-              value={branchId ?? ''}
-              onChange={(e) => select(e.target.value)}
-              className="w-52"
-            >
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {canSell ? (
+              <Button
+                onClick={() => setQuickSale(true)}
+                icon={<Zap className="size-4" aria-hidden />}
+              >
+                Hızlı satış
+              </Button>
+            ) : null}
+            {branches.length > 1 ? (
+              <Select
+                aria-label="Şube"
+                value={branchId ?? ''}
+                onChange={(e) => select(e.target.value)}
+                className="w-52"
+              >
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+            ) : null}
+          </div>
         }
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(300px,380px)_1fr]">

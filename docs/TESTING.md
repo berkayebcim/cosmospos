@@ -21,6 +21,15 @@ Entegrasyon testleri `.env` içindeki `TEST_DATABASE_URL` ve `TEST_APP_DATABASE_
 
 Entegrasyon kurulumu **yıkıcı değildir**: `prisma migrate deploy` + idempotent seed çalışır; testler her çalıştırmada benzersiz anahtarlarla veri ürettiği için aynı veritabanında tekrar koşturulabilir. CI her seferinde boş bir PostgreSQL servisiyle başlar. Test veritabanını sıfırlamak gerekirse bu, kullanıcı onayıyla elle yapılır (`prisma migrate reset` yapay zekâ ajanları tarafından onaysız çalıştırılamaz).
 
+## İkinci rakip incelemesi eklemeleri (+11 test, toplam 257)
+
+| Paket                                                      | Test | Kapsadığı                                                                                                           |
+| ---------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------- |
+| `@orbitora/api` birim — `campaign-pricing.spec.ts`         | 5    | Şube saati, gün/saat/tarih penceresi, gece yarısını aşan aralık, en düşük fiyat, seçenekli ürün                     |
+| `@orbitora/api` entegrasyon — `promotions.int-spec.ts`     | 3    | Kampanya yetki ve doğrulama, sipariş ve menü fiyatı, salon ekranı bağlantısı (yenileme, kapatma, kiracı izolasyonu) |
+| `@orbitora/api` entegrasyon — `customer-staff.int-spec.ts` | 2    | Adisyona müşteri bağlama/çıkarma, ziyaret istatistiği, personel raporu                                              |
+| `@orbitora/web` — `cart.test.ts`                           | 1    | Sepet fiyatının güncel menüyü izlemesi                                                                              |
+
 ## Rakip incelemesi eklemeleri (+13 test, toplam 246)
 
 | Paket                                                        | Test | Kapsadığı                                                                                                                                                                                                       |

@@ -1,3 +1,4 @@
+import { campaignPrice, runningCampaigns } from '../campaigns/campaign-pricing.js';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { PublicMenu, PublicProduct, StockStatus } from '@orbitora/types';
 import { MEDIA_SELECT, mediaRef } from '../files/files.service.js';
@@ -176,6 +177,8 @@ export class PublicMenuService {
     ]);
 
     const visibleCategories = new Set(categories.map((c) => c.id));
+    const parentOf = new Map(categories.map((c) => [c.id, c.parentId]));
+    const running = await runningCampaigns(tx, r.tenantId, r.branchId, branch.timezone);
     return {
       restaurant: { name: tenant.name, logo: null },
       branch: {
@@ -198,12 +201,22 @@ export class PublicMenuService {
         .map((p): PublicProduct => {
           const bp = p.branchProducts[0];
           const n = p.nutrition;
+          const target = {
+            id: p.id,
+            categoryIds: [p.categoryId, parentOf.get(p.categoryId)].filter((x): x is string => !!x),
+            hasVariants: p.variants.length > 0,
+          };
+          const listPrice = bp?.priceOverrideMinor ?? p.basePriceMinor;
+          const promo = campaignPrice(listPrice, target, running);
           return {
             id: p.id,
             categoryId: p.categoryId,
             name: p.name,
             description: p.description,
-            priceMinor: bp?.priceOverrideMinor ?? p.basePriceMinor,
+            priceMinor: promo.priceMinor,
+            campaign: promo.campaign
+              ? { name: promo.campaign.name, listPriceMinor: listPrice }
+              : null,
             image: mediaRef(p.image),
             weightGrams: p.weightGrams,
             portionLabel: p.portionLabel,
@@ -211,7 +224,14 @@ export class PublicMenuService {
             ingredientsText: p.ingredientsText,
             prepTimeMinutes: p.prepTimeMinutes,
             stockStatus: worst(p.stockStatus, bp?.stockStatus ?? 'in_stock'),
-            variants: p.variants,
+            variants: p.variants.map((v) => {
+              const vp = campaignPrice(v.priceMinor, target, running);
+              return {
+                ...v,
+                priceMinor: vp.priceMinor,
+                listPriceMinor: vp.campaign ? v.priceMinor : null,
+              };
+            }),
             modifierGroups: p.modifierGroups
               .map((g) => g.modifierGroup)
               .filter((g) => g.modifiers.length > 0),

@@ -56,8 +56,10 @@ export interface PublicProduct {
   categoryId: string;
   name: string;
   description: string | null;
-  /** Effective price at this branch (override or base). */
+  /** Effective price at this branch now (override or base, campaign applied). */
   priceMinor: number;
+  /** Running campaign that lowered the price (list price before the campaign). */
+  campaign: { name: string; listPriceMinor: number } | null;
   image: MediaRef | null;
   weightGrams: number | null;
   portionLabel: string | null;
@@ -70,6 +72,8 @@ export interface PublicProduct {
     id: string;
     name: string;
     priceMinor: number;
+    /** Price before a running campaign; null when no campaign applies. */
+    listPriceMinor: number | null;
     weightGrams: number | null;
     isDefault: boolean;
   }[];
