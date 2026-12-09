@@ -21,7 +21,7 @@ docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app 
 
 `--env-file .env` zorunludur: compose, `JWT_ACCESS_SECRET` ve `DATA_ENCRYPTION_KEY` olmadan başlamaz. Veritabanı iki rolle kullanılır: `migrate` işi sahip rolüyle (`DATABASE_MIGRATION_URL`), API RLS'e tabi `orbitora_app` rolüyle (`DATABASE_URL`) bağlanır; rol `postgres-init.sql` ile oluşturulur.
 
-- Web: http://localhost:3000 · API: http://localhost:4000/api/v1 · Swagger: http://localhost:4000/api/v1/docs · MinIO konsolu: http://localhost:9001
+- Web: http://localhost:3000 · API: http://localhost:4000/api/v1 · Swagger: http://localhost:4000/api/v1/docs
 
 ## 3. Yerel geliştirme (Docker olmadan)
 

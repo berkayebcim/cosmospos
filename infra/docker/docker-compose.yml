@@ -37,14 +37,13 @@ services:
       timeout: 3s
       retries: 20
 
-  minio:
-    image: minio/minio:latest
-    command: ['server', '/data', '--console-address', ':9001']
+  # S3 stand-in for local use and CI only: no authentication, files are not kept.
+  s3:
+    image: adobe/s3mock:5.2.3
     environment:
-      MINIO_ROOT_USER: orbitora
-      MINIO_ROOT_PASSWORD: orbitora_dev_only
-    ports: ['9000:9000', '9001:9001']
-    volumes: [miniodata:/data]
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: orbitora
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIALBUCKETS: orbitora
+    ports: ['127.0.0.1:9090:9090']
 
   migrate:
     profiles: [app]
@@ -76,12 +75,19 @@ services:
       # Browsers treat http://localhost as a secure context, so Secure cookies work here.
       COOKIE_SECURE: 'true'
       SWAGGER_ENABLED: 'true'
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://s3:9090
+      S3_REGION: us-east-1
+      S3_BUCKET: orbitora
+      S3_ACCESS_KEY_ID: local
+      S3_SECRET_ACCESS_KEY: local
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env (see .env.example)}
       DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?Set DATA_ENCRYPTION_KEY in .env (see .env.example)}
     ports: ['4000:4000']
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+      s3: { condition: service_started }
 
   web:
     profiles: [app]
@@ -99,4 +105,3 @@ services:
 volumes:
   pgdata:
   redisdata:
-  miniodata:

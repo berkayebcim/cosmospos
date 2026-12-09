@@ -79,7 +79,7 @@ Bölüm 21 (güvenlik) ayrıntısı SECURITY.md durum tablosundadır; 24–28 s�
 | TA-04 | WebSocket / Socket.IO                                        | 6, 11 | ⬜                                                                               |
 | TA-05 | PostgreSQL, Prisma, migration, transaction                   | 1     | ✅                                                                               |
 | TA-06 | Redis, background job                                        | 2, 11 | 🟡 Redis rate limit ✅ (Faz 2, bellek içi geliştirme yedeği); job kuyruğu Faz 11 |
-| TA-07 | S3 uyumlu depolama                                           | 4     | 🟡 compose'da MinIO                                                              |
+| TA-07 | S3 uyumlu depolama                                           | 4     | 🟡 compose'da S3Mock                                                             |
 | TA-08 | Docker, Compose, GitHub Actions                              | 1     | ✅ (Docker yerelde çalıştırılamadı)                                              |
 | TA-09 | Sentry, otomatik yedek                                       | 14    | ⬜                                                                               |
 | TA-10 | Modüler monolit, belirtilen monorepo yapısı                  | 1     | ✅                                                                               |

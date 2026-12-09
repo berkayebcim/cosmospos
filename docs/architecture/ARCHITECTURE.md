@@ -62,7 +62,7 @@ Paket yöneticisi: **npm workspaces** (Node ≥ 24). Ayrı bir build orkestratö
 | ORM         | Prisma 7 (`prisma-client` generator + `@prisma/adapter-pg`)       | Prisma 8 henüz RC — kullanılmadı                                                          |
 | DB          | PostgreSQL 18                                                     | Kritik kısıtlar (append-only, kısmi unique) migration SQL'inde                            |
 | Cache/Queue | Redis 8 + BullMQ (Faz 11)                                         | Rate limit deposu, Socket.IO adapter                                                      |
-| Depolama    | S3 uyumlu (MinIO yerelde)                                         | Ürün görselleri, QR PDF çıktıları                                                         |
+| Depolama    | S3 uyumlu (yerelde S3Mock)                                        | Ürün görselleri, QR PDF çıktıları                                                         |
 | Test        | Vitest (+ SWC, decorator metadata için), Playwright (E2E, Faz 14) | Entegrasyon testleri gerçek PostgreSQL'e karşı                                            |
 | Hata izleme | Sentry (DSN ortam değişkeniyle, opsiyonel)                        | Faz 14                                                                                    |
 

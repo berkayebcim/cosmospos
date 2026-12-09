@@ -122,7 +122,7 @@ jobs:
           echo "JWT_ACCESS_SECRET=$JWT" > .env
           echo "DATA_ENCRYPTION_KEY=$KEY" >> .env
 
-      - name: Build images and start the stack (postgres, redis, minio, migrate, api, web)
+      - name: Build images and start the stack (postgres, redis, s3, migrate, api, web)
         run: docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app up -d --build
 
       - name: Wait for API and web to become healthy
@@ -136,7 +136,7 @@ jobs:
           done
           curl -fsS http://localhost:4000/api/v1/health
           echo
-          docker compose -f infra/docker/docker-compose.yml --profile app ps -a
+          docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app ps -a
 
       - name: Smoke checks (DB reachable as RLS role, auth rejects anonymous, pages render)
         run: |
@@ -146,12 +146,12 @@ jobs:
           for path in / /login /status; do
             curl -fsS -o /dev/null "http://localhost:3000$path" || { echo "::error::web $path failed"; exit 1; }
           done
-          docker compose -f infra/docker/docker-compose.yml --profile app ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}' | grep '^migrate ' | grep -q ' 0$' || { echo "::error::migrate job did not exit 0"; exit 1; }
+          docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}' | grep '^migrate ' | grep -q ' 0$' || { echo "::error::migrate job did not exit 0"; exit 1; }
 
       - name: Logs on failure
         if: failure()
-        run: docker compose -f infra/docker/docker-compose.yml --profile app logs --no-color --tail 200
+        run: docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app logs --no-color --tail 200
 
       - name: Tear down
         if: always()
-        run: docker compose -f infra/docker/docker-compose.yml --profile app down -v
+        run: docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app down -v
