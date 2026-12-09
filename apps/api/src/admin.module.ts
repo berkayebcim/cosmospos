@@ -12,6 +12,11 @@ import { NotificationsController } from './notifications/notifications.controlle
 import { NotificationsService } from './notifications/notifications.service.js';
 import { PlatformController } from './platform/platform.controller.js';
 import { PlatformService } from './platform/platform.service.js';
+import {
+  PlatformBillingController,
+  SubscriptionController,
+} from './subscriptions/subscriptions.controller.js';
+import { SubscriptionsService } from './subscriptions/subscriptions.service.js';
 import { SupportOverviewService } from './platform/support-overview.service.js';
 import { RolesController } from './roles/roles.controller.js';
 import { RolesService } from './roles/roles.service.js';
@@ -21,7 +26,6 @@ import { SupportAccessService } from './support/support-access.service.js';
 import { TenantSupportAccessController } from './support/tenant-support-access.controller.js';
 import { TenantController } from './tenant/tenant.controller.js';
 import { TenantService } from './tenant/tenant.service.js';
-import { EntitlementsService } from './tenancy/entitlements.service.js';
 import { UsersController } from './users/users.controller.js';
 import { UsersService } from './users/users.service.js';
 
@@ -40,6 +44,8 @@ import { UsersService } from './users/users.service.js';
     TenantSupportAccessController,
     AuditLogsController,
     PlatformController,
+    PlatformBillingController,
+    SubscriptionController,
   ],
   providers: [
     TenantService,
@@ -54,7 +60,7 @@ import { UsersService } from './users/users.service.js';
     SupportAccessService,
     SupportOverviewService,
     PlatformService,
-    EntitlementsService,
+    SubscriptionsService,
   ],
 })
 export class AdminModule {}

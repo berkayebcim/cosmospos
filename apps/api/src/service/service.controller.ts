@@ -8,7 +8,7 @@ import {
   qrTokenSchema,
 } from '@orbitora/validation';
 import type { AuthContext } from '../auth/auth-context.js';
-import { CurrentAuth, Public, RequirePermissions } from '../auth/decorators.js';
+import { CurrentAuth, Public, RequireModule, RequirePermissions } from '../auth/decorators.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { RateLimit } from '../rate-limit/rate-limit.guard.js';
 import { PublicMenuService } from '../tables/public-menu.service.js';
@@ -18,6 +18,7 @@ const MINUTE = 60_000;
 
 @ApiTags('service')
 @ApiBearerAuth()
+@RequireModule('module.waiter')
 @Controller()
 export class ServiceController {
   constructor(private readonly service: ServiceService) {}

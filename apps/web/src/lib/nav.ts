@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LifeBuoy,
+  Package,
   ListTree,
   QrCode,
   ReceiptText,
@@ -38,6 +39,8 @@ export interface NavItem {
   /** OI-38: an item is shown only once its screen is complete with a real backend. */
   ready: boolean;
   group: 'operations' | 'catalog' | 'finance' | 'people' | 'business';
+  /** Plan module the screen belongs to; hidden when the business's plan lacks it. */
+  module?: string;
 }
 
 /**
@@ -89,6 +92,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 7,
     ready: true,
     group: 'operations',
+    module: 'module.kitchen',
   },
   {
     href: '/app/waiters',
@@ -98,6 +102,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 8,
     ready: true,
     group: 'operations',
+    module: 'module.waiter',
   },
   {
     href: '/app/menu',
@@ -134,6 +139,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 10,
     ready: true,
     group: 'catalog',
+    module: 'module.stock',
   },
   {
     href: '/app/recipes',
@@ -143,6 +149,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 10,
     ready: true,
     group: 'catalog',
+    module: 'module.stock',
   },
   {
     href: '/app/pos',
@@ -152,6 +159,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 9,
     ready: true,
     group: 'finance',
+    module: 'module.pos',
   },
   {
     href: '/app/payments',
@@ -161,6 +169,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 9,
     ready: true,
     group: 'finance',
+    module: 'module.pos',
   },
   {
     href: '/app/day-end',
@@ -170,6 +179,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 9,
     ready: true,
     group: 'finance',
+    module: 'module.pos',
   },
   {
     href: '/app/expenses',
@@ -179,6 +189,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 11,
     ready: true,
     group: 'finance',
+    module: 'module.reports',
   },
   {
     href: '/app/reports',
@@ -188,6 +199,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     phase: 11,
     ready: true,
     group: 'finance',
+    module: 'module.reports',
   },
   {
     href: '/app/staff',
@@ -231,7 +243,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: ReceiptText,
     anyOf: ['subscription.view'],
     phase: 12,
-    ready: false,
+    ready: true,
     group: 'business',
   },
   {
@@ -273,6 +285,24 @@ export const PLATFORM_NAV: NavItem[] = [
     group: 'operations',
   },
   {
+    href: '/admin/subscriptions',
+    label: 'Abonelikler',
+    icon: CreditCard,
+    anyOf: ['platform.subscriptions.manage'],
+    phase: 12,
+    ready: true,
+    group: 'operations',
+  },
+  {
+    href: '/admin/plans',
+    label: 'Paketler',
+    icon: Package,
+    anyOf: ['platform.plans.manage'],
+    phase: 12,
+    ready: true,
+    group: 'operations',
+  },
+  {
     href: '/admin/support-access',
     label: 'Destek erişimi',
     icon: LifeBuoy,
@@ -292,10 +322,20 @@ export const PLATFORM_NAV: NavItem[] = [
   },
 ];
 
-/** Items the principal may see: ready and permitted. */
-export function visibleNav(items: NavItem[], permissions: ReadonlySet<string>): NavItem[] {
+/**
+ * Items the principal may see: ready, permitted and (for a business) part of its plan.
+ * `modules` null = no plan filter (platform panel).
+ */
+export function visibleNav(
+  items: NavItem[],
+  permissions: ReadonlySet<string>,
+  modules: ReadonlySet<string> | null = null,
+): NavItem[] {
   return items.filter(
-    (i) => i.ready && (i.anyOf.length === 0 || i.anyOf.some((p) => permissions.has(p))),
+    (i) =>
+      i.ready &&
+      (i.anyOf.length === 0 || i.anyOf.some((p) => permissions.has(p))) &&
+      (!i.module || !modules || modules.has(i.module)),
   );
 }
 

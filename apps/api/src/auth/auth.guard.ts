@@ -10,7 +10,8 @@ import type { Request } from 'express';
 import { AccessTokenService } from './access-token.service.js';
 import { AuthContextService } from './auth-context.service.js';
 import type { AuthContext } from './auth-context.js';
-import { IS_PUBLIC, REQUIRED_PERMISSIONS } from './decorators.js';
+import { EntitlementsService, type ModuleKey } from '../tenancy/entitlements.service.js';
+import { IS_PUBLIC, REQUIRED_MODULE, REQUIRED_PERMISSIONS } from './decorators.js';
 
 /** Global guard: every route requires a valid access token unless marked @Public(). */
 @Injectable()
@@ -19,6 +20,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokens: AccessTokenService,
     private readonly contexts: AuthContextService,
+    private readonly entitlements: EntitlementsService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -39,6 +41,8 @@ export class AuthGuard implements CanActivate {
     if (required?.length && !required.every((p) => auth.permissions.has(p))) {
       throw new ForbiddenException('Bu işlem için yetkiniz yok.');
     }
+    const module = this.reflector.getAllAndOverride<ModuleKey>(REQUIRED_MODULE, targets);
+    if (module && auth.tenantId) await this.entitlements.assertModule(auth.tenantId, module);
     return true;
   }
 }

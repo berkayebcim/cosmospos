@@ -1,9 +1,20 @@
 'use client';
 
-import { ArrowRight, Building2, Clock, PauseCircle, Store, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  Building2,
+  Clock,
+  FileText,
+  Inbox,
+  PauseCircle,
+  Store,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import type {
   Paginated,
+  PlatformBillingSummary,
   PlatformMetrics,
   PlatformTenantSummary,
   SupportAccessView,
@@ -20,6 +31,7 @@ import {
   StatCard,
 } from '../../../components/ui/layout';
 import { formatDate, formatMonth, formatNumber } from '../../../lib/format';
+import { formatMoney } from '../../../lib/money';
 import { SUPPORT_STATE } from '../../../lib/support';
 import { useApi } from '../../../lib/use-api';
 
@@ -30,6 +42,9 @@ export default function PlatformOverviewPage() {
   );
   const recent = useApi<Paginated<PlatformTenantSummary>>(
     can('platform.tenants.manage') ? '/platform/tenants?pageSize=6' : null,
+  );
+  const billing = useApi<PlatformBillingSummary>(
+    can('platform.metrics.view') ? '/platform/billing/summary' : null,
   );
   const support = useApi<SupportAccessView[]>(
     can('platform.support_access') ? '/platform/support-access' : null,
@@ -78,6 +93,46 @@ export default function PlatformOverviewPage() {
               tone="info"
               loading={!m}
               value={m ? `${formatNumber(m.branches)} / ${formatNumber(m.users)}` : ''}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="Aylık tekrarlayan gelir (MRR)"
+              icon={TrendingUp}
+              tone="success"
+              loading={!billing.data}
+              value={billing.data ? formatMoney(billing.data.mrrMinor) : ''}
+              hint={
+                billing.data
+                  ? `Yıllık ${formatMoney(billing.data.arrMinor)} · demo hesaplar hariç`
+                  : undefined
+              }
+            />
+            <StatCard
+              label="Bekleyen paket talebi"
+              icon={Inbox}
+              tone="info"
+              loading={!billing.data}
+              value={billing.data ? formatNumber(billing.data.pendingRequests) : ''}
+            />
+            <StatCard
+              label="Ödenmemiş fatura"
+              icon={FileText}
+              tone="warning"
+              loading={!billing.data}
+              value={billing.data ? formatNumber(billing.data.openInvoices.count) : ''}
+              hint={billing.data ? formatMoney(billing.data.openInvoices.totalMinor) : undefined}
+            />
+            <StatCard
+              label="Son 30 günde tahsil edilen"
+              icon={TrendingUp}
+              loading={!billing.data}
+              value={billing.data ? formatMoney(billing.data.paidLast30DaysMinor) : ''}
+              hint={
+                billing.data
+                  ? billing.data.byPlan.map((p) => `${p.name} ${p.count}`).join(' · ') || undefined
+                  : undefined
+              }
             />
           </div>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">

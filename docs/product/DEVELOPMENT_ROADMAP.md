@@ -102,7 +102,11 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-11.md](progress/PHASE-11.md)'de. PDF/Excel dışa aktarma sonraki iterasyonda.
 
-### Faz 12–13
+### Faz 12 — Abonelik ve paket limitleri
+
+> Teslim edildi; ayrıntılar [PHASE-12.md](progress/PHASE-12.md)'de. Online abonelik ödemesi "entegrasyon bekliyor".
+
+### Faz 13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

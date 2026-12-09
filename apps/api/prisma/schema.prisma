@@ -57,6 +57,13 @@ enum BillingCycle {
   yearly
 }
 
+enum PlanChangeStatus {
+  pending
+  approved
+  rejected
+  cancelled
+}
+
 enum InvoiceStatus {
   draft
   open
@@ -386,8 +393,9 @@ model Plan {
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  features      PlanFeature[]
-  subscriptions Subscription[]
+  features       PlanFeature[]
+  subscriptions  Subscription[]
+  changeRequests PlanChangeRequest[]
 
   @@map("plans")
 }
@@ -447,6 +455,7 @@ model Tenant {
   integrations         Integration[]
   supportAccessGrants  SupportAccessGrant[]
   expenses             Expense[]
+  planChangeRequests   PlanChangeRequest[]
 
   @@index([status])
   @@map("tenants")
@@ -468,9 +477,10 @@ model Subscription {
   createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  tenant   Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  plan     Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
-  invoices SubscriptionInvoice[]
+  tenant         Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  plan           Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices       SubscriptionInvoice[]
+  changeRequests PlanChangeRequest[]
 
   @@index([tenantId, status])
   @@index([currentPeriodEnd])
@@ -495,6 +505,10 @@ model SubscriptionInvoice {
   providerReference String?       @map("provider_reference") @db.VarChar(120)
   dueAt             DateTime?     @map("due_at") @db.Timestamptz(3)
   paidAt            DateTime?     @map("paid_at") @db.Timestamptz(3)
+  /// How a paid invoice was settled (e.g. bank_transfer) when recorded manually.
+  paymentMethod     String?       @map("payment_method") @db.VarChar(40)
+  note              String?       @db.VarChar(280)
+  createdById       String?       @map("created_by_id") @db.Uuid
   createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1880,4 +1894,28 @@ model DemoRequest {
 
   @@index([status, createdAt])
   @@map("demo_requests")
+}
+
+/// A tenant owner's request to switch plan / billing cycle; applied by the platform.
+model PlanChangeRequest {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  subscriptionId String           @map("subscription_id") @db.Uuid
+  planId         String           @map("plan_id") @db.Uuid
+  billingCycle   BillingCycle     @map("billing_cycle")
+  note           String?          @db.VarChar(500)
+  status         PlanChangeStatus @default(pending)
+  requestedById  String           @map("requested_by_id") @db.Uuid
+  decidedById    String?          @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime?        @map("decided_at") @db.Timestamptz(3)
+  decisionNote   String?          @map("decision_note") @db.VarChar(500)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  plan         Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("plan_change_requests")
 }

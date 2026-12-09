@@ -43,7 +43,7 @@ const STATION_KEY = 'orbitora:kds-station';
 const LARGE_KEY = 'orbitora:kds-large';
 
 export default function KitchenPage() {
-  const { can } = useSession();
+  const { can, hasModule } = useSession();
   const toast = useToast();
   const { branches, selected, select } = useBranches();
   const branchId = selected !== 'all' ? selected : (branches[0]?.id ?? null);
@@ -240,7 +240,9 @@ export default function KitchenPage() {
         </div>
       ) : null}
 
-      {branchId && can('stock.view', branchId) ? <LowStockPanel branchId={branchId} /> : null}
+      {branchId && can('stock.view', branchId) && hasModule('module.stock') ? (
+        <LowStockPanel branchId={branchId} />
+      ) : null}
 
       {!branchId ? (
         <EmptyState icon={ChefHat} title="Şube yok" />

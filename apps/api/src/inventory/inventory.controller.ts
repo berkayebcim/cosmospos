@@ -24,7 +24,7 @@ import {
   supplierSchema,
 } from '@orbitora/validation';
 import type { AuthContext } from '../auth/auth-context.js';
-import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
+import { CurrentAuth, RequireModule, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { InventoryService } from './inventory.service.js';
@@ -33,6 +33,7 @@ const uuid = () => new ParseUUIDPipe();
 
 @ApiTags('inventory')
 @ApiBearerAuth()
+@RequireModule('module.stock')
 @Controller()
 export class InventoryController {
   constructor(private readonly inv: InventoryService) {}

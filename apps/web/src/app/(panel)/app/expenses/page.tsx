@@ -27,7 +27,7 @@ import { errorMessage, fieldErrors, qs, useApi } from '../../../../lib/use-api';
 const monthStart = (d: string) => `${d.slice(0, 7)}-01`;
 
 export default function ExpensesPage() {
-  const { can } = useSession();
+  const { can, hasModule } = useSession();
   const toast = useToast();
   const { branches } = useBranches();
   const [from, setFrom] = useState(() => monthStart(todayIn()));
@@ -53,7 +53,9 @@ export default function ExpensesPage() {
       ? `/expenses${qs({ from, to, includeVoided: showVoided === 'all' || undefined })}`
       : null,
   );
-  const suppliers = useApi<SupplierView[]>(adding && can('stock.view') ? '/suppliers' : null);
+  const suppliers = useApi<SupplierView[]>(
+    adding && can('stock.view') && hasModule('module.stock') ? '/suppliers' : null,
+  );
   const manage = can('expense.manage');
 
   if (!can('report.financial')) return <ForbiddenState />;

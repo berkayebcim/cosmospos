@@ -14,6 +14,7 @@ import type {
 import { BRAND } from '@orbitora/shared';
 import { AuditService } from '../audit/audit.service.js';
 import type { RequestMeta } from '../common/request-meta.js';
+import { EntitlementsService } from '../tenancy/entitlements.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { EncryptionService } from '../security/encryption.service.js';
 import { dummyVerify, hashSecret, needsRehash, verifySecret } from '../security/password.js';
@@ -58,6 +59,7 @@ export class AuthService {
     private readonly links: TokenLinkService,
     private readonly audit: AuditService,
     private readonly encryption: EncryptionService,
+    private readonly entitlements: EntitlementsService,
   ) {}
 
   // ---------------------------------------------------------------- login ---
@@ -679,6 +681,18 @@ export class AuthService {
         branchId: ur.branchId,
         branchName: ur.branch?.name ?? null,
       })),
+      plan: auth.tenantId
+        ? await this.entitlements.get(auth.tenantId).then((e) => ({
+            code: e.planCode,
+            name: e.planName,
+            status: e.status,
+            usable: e.usable,
+            trialEndsAt: e.trialEndsAt?.toISOString() ?? null,
+            periodEnd: e.currentPeriodEnd?.toISOString() ?? null,
+            cancelAtPeriodEnd: e.cancelAtPeriodEnd,
+            modules: [...e.modules],
+          }))
+        : null,
     };
   }
 }

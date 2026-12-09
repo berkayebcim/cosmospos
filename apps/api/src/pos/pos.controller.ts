@@ -12,13 +12,14 @@ import {
   refundCreateSchema,
 } from '@orbitora/validation';
 import type { AuthContext } from '../auth/auth-context.js';
-import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
+import { CurrentAuth, RequireModule, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { PosService } from './pos.service.js';
 
 @ApiTags('pos')
 @ApiBearerAuth()
+@RequireModule('module.pos')
 @Controller()
 export class PosController {
   constructor(private readonly pos: PosService) {}

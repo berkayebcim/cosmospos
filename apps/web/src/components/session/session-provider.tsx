@@ -20,6 +20,10 @@ interface SessionValue {
   permissions: ReadonlySet<string>;
   /** Permission check; with a branch id it also honours branch-scoped roles. */
   can: (permission: string, branchId?: string | null) => boolean;
+  /** Plan modules of the business (null for platform admins). */
+  modules: ReadonlySet<string> | null;
+  /** Whether the business's plan includes a module (always true for platform admins). */
+  hasModule: (key: string) => boolean;
   reload: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -88,9 +92,12 @@ export function SessionProvider({
   const value = useMemo<SessionValue | null>(() => {
     if (!me) return null;
     const permissions = new Set(me.permissions);
+    const modules = me.plan ? new Set(me.plan.modules) : null;
     return {
       me,
       permissions,
+      modules,
+      hasModule: (key) => !modules || modules.has(key),
       // UX hint only: the API enforces every permission per branch.
       can: (permission, branchId) => {
         if (!permissions.has(permission)) return false;

@@ -8,11 +8,26 @@ describe('navigation', () => {
   });
 
   it('hides screens that are not built yet, even with permission (OI-38)', () => {
-    const all = new Set(['stock.view', 'subscription.view', 'employee.view', 'branch.view']);
-    const hrefs = visibleNav(RESTAURANT_NAV, all).map((i) => i.href);
-    expect(hrefs).toContain('/app/staff');
-    expect(hrefs).toContain('/app/stock');
-    expect(hrefs).not.toContain('/app/subscription');
+    const staff = RESTAURANT_NAV.find((i) => i.href === '/app/staff')!;
+    const draft = { ...staff, href: '/app/draft', ready: false };
+    const hrefs = visibleNav([staff, draft], new Set(['employee.view'])).map((i) => i.href);
+    expect(hrefs).toEqual(['/app/staff']);
+  });
+
+  it('hides screens whose module is not in the business plan', () => {
+    const perms = new Set(['check.view', 'stock.view', 'report.financial', 'order.view']);
+    const starter = new Set([
+      'module.qr_menu',
+      'module.orders',
+      'module.kitchen',
+      'module.reports',
+    ]);
+    const hrefs = visibleNav(RESTAURANT_NAV, perms, starter).map((i) => i.href);
+    expect(hrefs).toContain('/app/reports');
+    expect(hrefs).not.toContain('/app/pos');
+    expect(hrefs).not.toContain('/app/stock');
+    // Platform panel: no plan filter.
+    expect(visibleNav(RESTAURANT_NAV, perms, null).map((i) => i.href)).toContain('/app/pos');
   });
 
   it('hides screens the user has no permission for', () => {

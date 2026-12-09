@@ -14,6 +14,7 @@ import { assertBranchAccess, assertCan, tenantOf, type AuthContext } from '../au
 import type { RequestMeta } from '../common/request-meta.js';
 import { API_ENV, type ApiEnv } from '../config/env.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { EntitlementsService } from '../tenancy/entitlements.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { qrPng, qrSheetPdf } from './qr-render.js';
 
@@ -71,6 +72,7 @@ export class TablesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly entitlements: EntitlementsService,
     @Inject(API_ENV) private readonly env: ApiEnv,
   ) {}
 
@@ -243,6 +245,12 @@ export class TablesService {
       .withTenant(tenantId, async (tx) => {
         await this.branch(tx, tenantId, branchId);
         if (input.areaId) await this.area(tx, branchId, input.areaId);
+        await this.entitlements.assertWithinLimit(
+          tx,
+          tenantId,
+          'limit.tables',
+          await tx.diningTable.count({ where: { tenantId } }),
+        );
         const table = await tx.diningTable.create({
           data: { tenantId, branchId, ...input },
           select: { id: true },

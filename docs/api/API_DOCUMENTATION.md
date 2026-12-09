@@ -146,6 +146,25 @@ Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../
 | GET         | `/branches/:branchId/qr-sheet.pdf?tableIds=a,b`  | `qr.manage`                   | A4, sayfa başına 6 kesilebilir masa kartı; `tableIds` boşsa tüm aktif masalar                                        |
 | GET         | `/public/qr/:token/menu`                         | herkese açık, IP başına 60/dk | Misafir menüsü: restoran, şube (açık mı), masa, kategoriler, şube fiyatlı ürünler. Geçersiz/iptal/pasif kod 404      |
 
+### Abonelik (Faz 12)
+
+| Yöntem      | Yol                                                | İzin                            | Açıklama                                                                                                                                                               |
+| ----------- | -------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET         | `/subscription`                                    | `subscription.view`             | Abonelik, modüller, kullanım (şube/kullanıcı/masa), satıştaki paketler, faturalar, talepler                                                                            |
+| POST        | `/subscription/change-requests`                    | `subscription.manage`           | `{planId, billingCycle, note?}`; bekleyen talep varken 409                                                                                                             |
+| POST        | `/subscription/change-requests/:id/cancel`         | `subscription.manage`           | Bekleyen talebi geri çeker                                                                                                                                             |
+| POST        | `/subscription/renewal`                            | `subscription.manage`           | `{cancelAtPeriodEnd}` dönem sonunda yenilemeyi durdurur/açar                                                                                                           |
+| GET         | `/platform/billing/summary`                        | `platform.metrics.view`         | MRR, ARR, durum ve paket dağılımı, bekleyen talep, açık fatura, son 30 gün tahsilat                                                                                    |
+| GET         | `/platform/subscriptions?status=&pending=&search=` | `platform.subscriptions.manage` | Restoranların abonelikleri                                                                                                                                             |
+| GET / PATCH | `/platform/tenants/:id/subscription`               | `platform.subscriptions.manage` | Ayrıntı / değişiklik: `{planId?, billingCycle?, status?, trialEndsAt?, currentPeriodEnd?, cancelAtPeriodEnd?, featureOverrides?, reason}` (`null` override'ı kaldırır) |
+| POST        | `/platform/change-requests/:id/decision`           | `platform.subscriptions.manage` | `{approve, note?}`; onay paketi hemen uygular                                                                                                                          |
+| GET / PATCH | `/platform/plans/full`, `/platform/plans/:id`      | `platform.plans.manage`         | Paket fiyatı, deneme süresi, limit ve modüller                                                                                                                         |
+| POST        | `/platform/tenants/:id/invoices`                   | `platform.subscriptions.manage` | `{periodStart, periodEnd, subtotalMinor, taxRatePercent, dueAt?, note?}` → `ORB-YYYY-000001`                                                                           |
+| POST        | `/platform/invoices/:id/paid`                      | `platform.subscriptions.manage` | `{paymentMethod, reference, paidAt?}` havale vb. elle ödeme kaydı; aboneliği aktif eder ve uzatır                                                                      |
+| POST        | `/platform/invoices/:id/void`                      | `platform.subscriptions.manage` | `{reason}`; fatura silinmez                                                                                                                                            |
+
+Paket modülüne bağlı uç noktalar (mutfak, garson, kasa, stok, raporlar) pakette modül yoksa `403 {details.code: "module_not_in_plan"}`, abonelik aktif değilse `403 {details.code: "subscription_required"}` döner. `GET /auth/me` yanıtında `plan` alanı (paket, durum, modüller, deneme/dönem sonu) bulunur.
+
 ### Raporlar ve giderler (Faz 11)
 
 | Yöntem | Yol                                                      | İzin                                                          | Açıklama                                                                                                                                                                                                                                                                                                                     |

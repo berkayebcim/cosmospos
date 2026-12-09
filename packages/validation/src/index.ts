@@ -11,3 +11,4 @@ export * from './service';
 export * from './pos';
 export * from './inventory';
 export * from './reports';
+export * from './subscription';

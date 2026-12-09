@@ -13,6 +13,7 @@ import { Avatar } from '../ui/layout';
 import { DropdownMenu, IconButton } from '../ui/overlay';
 import { useSession } from '../session/session-provider';
 import { NotificationBell } from './notification-bell';
+import { PlanBanner } from './plan-banner';
 import { ThemeToggle } from './theme-toggle';
 
 /**
@@ -34,10 +35,10 @@ export function AppShell({
   topbarStart?: ReactNode;
   children: ReactNode;
 }) {
-  const { me, permissions, signOut } = useSession();
+  const { me, permissions, modules, signOut } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const items = visibleNav(nav, permissions);
+  const items = visibleNav(nav, permissions, modules);
   const [mobileOpen, setMobileOpen] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
 
@@ -137,6 +138,7 @@ export function AppShell({
       </header>
 
       <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+        {area === 'restaurant' ? <PlanBanner /> : null}
         {children}
       </main>
     </div>

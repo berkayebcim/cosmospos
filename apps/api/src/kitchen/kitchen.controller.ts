@@ -17,13 +17,14 @@ import {
   ticketReadySchema,
 } from '@orbitora/validation';
 import type { AuthContext } from '../auth/auth-context.js';
-import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
+import { CurrentAuth, RequireModule, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { KitchenService } from './kitchen.service.js';
 
 @ApiTags('kitchen')
 @ApiBearerAuth()
+@RequireModule('module.kitchen')
 @Controller()
 export class KitchenController {
   constructor(private readonly kitchen: KitchenService) {}

@@ -8,6 +8,15 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 12 — Abonelik, paket limitleri ve modüller (2026-12-09)
+
+#### Eklendi
+
+- Paket modülleri API'de zorunlu (mutfak, garson, kasa, stok, raporlar); masa limiti; restorana özel limit/modül tanımı.
+- Abonelik sayfası: paket, kullanım, paket karşılaştırması, değişiklik talebi, yenilemeyi durdurma, faturalar.
+- Platform: Abonelikler (talep onayı, abonelik düzenleme, fatura ve havale ödemesi kaydı), Paketler (fiyat, limit, modül), MRR kartları.
+- Abonelik yaşam döngüsü (deneme bitişi, ödeme bekleniyor, ek süre, sona erme) ve bildirimler; uyarı bandı.
+
 ### Faz 11 — Gelir, gider ve kâr raporları (2026-12-09)
 
 #### Eklendi

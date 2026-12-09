@@ -53,22 +53,22 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 
 ### 3.2 Platform paneli (`admin`)
 
-| Ekran                                                                | Veri                                     | Faz |
-| -------------------------------------------------------------------- | ---------------------------------------- | --- |
-| Dashboard — kiracı, şube, kullanıcı metrikleri, yeni müşteri grafiği | `tenants`, `branches`, `users`           | 3   |
-| Dashboard — günlük/aylık sipariş, en aktif restoranlar               | `orders`                                 | 6   |
-| Dashboard — MRR, abonelik geliri, paket dağılımı                     | `subscriptions`, `subscription_invoices` | 12  |
-| Dashboard — sistem performansı                                       | metrics                                  | 14  |
-| Restoranlar listesi                                                  | `tenants`                                | 3   |
-| Restoran oluştur / düzenle (modal + form)                            | `tenants`, `branches`, `users`           | 3   |
-| Restoran detayı: şubeler, kullanıcılar, kullanım                     | `tenants` + ilişkiler                    | 3   |
-| Askıya alma / aktif-pasif (onay diyaloğu)                            | `tenants.status`, `audit_logs`           | 3   |
-| Destek erişimi talepleri                                             | OI-27                                    | 3   |
-| Paketler ve özellik limitleri (düzenlenebilir matris)                | `plans`, `plan_features`                 | 12  |
-| Abonelikler, deneme süreleri, yenilemeler                            | `subscriptions`                          | 12  |
-| Abonelik faturaları ve ödeme geçmişi                                 | `subscription_invoices`                  | 12  |
-| Demo talepleri                                                       | `demo_requests`                          | 13  |
-| Denetim kayıtları                                                    | `audit_logs`                             | 3   |
+| Ekran                                                                                        | Veri                                     | Faz |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------- | --- |
+| Dashboard — kiracı, şube, kullanıcı metrikleri, yeni müşteri grafiği                         | `tenants`, `branches`, `users`           | 3   |
+| Dashboard — günlük/aylık sipariş, en aktif restoranlar                                       | `orders`                                 | 6   |
+| ✅ Dashboard — MRR, abonelik geliri, paket dağılımı                                          | `subscriptions`, `subscription_invoices` | 12  |
+| Dashboard — sistem performansı                                                               | metrics                                  | 14  |
+| Restoranlar listesi                                                                          | `tenants`                                | 3   |
+| Restoran oluştur / düzenle (modal + form)                                                    | `tenants`, `branches`, `users`           | 3   |
+| Restoran detayı: şubeler, kullanıcılar, kullanım                                             | `tenants` + ilişkiler                    | 3   |
+| Askıya alma / aktif-pasif (onay diyaloğu)                                                    | `tenants.status`, `audit_logs`           | 3   |
+| Destek erişimi talepleri                                                                     | OI-27                                    | 3   |
+| Paketler ve özellik limitleri (düzenlenebilir matris)                                        | `plans`, `plan_features`                 | 12  |
+| ✅ Abonelikler, deneme süreleri, yenilemeler                                                 | `subscriptions`                          | 12  |
+| ✅ Abonelik faturaları ve ödeme geçmişi (havale kaydı; online tahsilat entegrasyon bekliyor) | `subscription_invoices`                  | 12  |
+| Demo talepleri                                                                               | `demo_requests`                          | 13  |
+| Denetim kayıtları                                                                            | `audit_logs`                             | 3   |
 
 ### 3.3 Restoran paneli (`app`) — sidebar sırasıyla
 
@@ -98,7 +98,7 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 | Müşteriler — kart, sipariş geçmişi, KVKK onayları                                                                                            | `customers`                                                    | 3 (kart), 6 (geçmiş)                         |
 | Bildirimler — merkez, okundu işaretleme, tercih                                                                                              | `notifications`                                                | 11                                           |
 | Şubeler — liste, şube formu (adres, vergi, saatler, saat dilimi, para birimi, düşüm anı, mutfak kabulü)                                      | `branches`                                                     | 2–3                                          |
-| Abonelik — mevcut paket, limit kullanımı, faturalar                                                                                          | `subscriptions`, `plan_features`                               | 12                                           |
+| ✅ Abonelik — mevcut paket, limit kullanımı, faturalar                                                                                       | `subscriptions`, `plan_features`                               | 12                                           |
 | Ayarlar — işletme bilgisi, marka (logo/renk, imza), roller ve yetkiler, entegrasyonlar, denetim kayıtları                                    | `tenants`, `roles`, `integrations`, `audit_logs`               | 3 (temel), 9 (entegrasyon), 12 (white-label) |
 
 ### 3.4 Mutfak — KDS (Faz 7)

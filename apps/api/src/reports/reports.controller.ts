@@ -8,13 +8,14 @@ import {
   reportQuerySchema,
 } from '@orbitora/validation';
 import type { AuthContext } from '../auth/auth-context.js';
-import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
+import { CurrentAuth, RequireModule, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { ReportsService } from './reports.service.js';
 
 @ApiTags('reports')
 @ApiBearerAuth()
+@RequireModule('module.reports')
 @Controller()
 export class ReportsController {
   constructor(private readonly reports: ReportsService) {}

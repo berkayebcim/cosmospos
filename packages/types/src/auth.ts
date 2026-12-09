@@ -55,6 +55,17 @@ export interface MeResponse {
   /** 'all' when at least one role applies tenant-wide. */
   branchScope: 'all' | string[];
   assignments: RoleAssignmentView[];
+  /** The business's plan: included modules and subscription state (null for platform admins). */
+  plan: {
+    code: string | null;
+    name: string | null;
+    status: string | null;
+    usable: boolean;
+    trialEndsAt: string | null;
+    periodEnd: string | null;
+    cancelAtPeriodEnd: boolean;
+    modules: string[];
+  } | null;
 }
 
 export interface SessionView {
