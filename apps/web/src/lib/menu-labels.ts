@@ -110,3 +110,15 @@ export const CHECK_STATUS_LABELS: Record<string, string> = {
   closed: 'Kapandı',
   void: 'İptal',
 };
+
+export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
+  rent: 'Kira',
+  utilities: 'Elektrik, su, doğalgaz, internet',
+  salary: 'Personel / maaş',
+  supplies: 'Sarf malzemesi',
+  marketing: 'Reklam ve pazarlama',
+  maintenance: 'Bakım ve onarım',
+  tax: 'Vergi ve harçlar',
+  fees: 'Komisyon ve hizmet bedelleri',
+  other: 'Diğer',
+};

@@ -8,6 +8,14 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 11 — Gelir, gider ve kâr raporları (2026-12-09)
+
+#### Eklendi
+
+- Raporlar: dönem ve şube seçimi, günlük/haftalık/aylık gelir-gider grafiği (tablo görünümüyle), net gelir, gider, kâr, sipariş ve ortalama hesap.
+- Gıda maliyeti, fire, işletme gideri kategorileri, ödeme yöntemi ve sipariş kaynağı kırılımları, en çok satanlar, saatlik yoğunluk.
+- Giderler: kira, fatura, maaş vb. kayıt; silinmez, gerekçeyle iptal edilir. Yeni `expense.manage` izni.
+
 ### Faz 10 — Stok, tedarik ve reçeteler (2026-12-09)
 
 #### Eklendi

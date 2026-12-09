@@ -67,6 +67,7 @@ export const PERMISSIONS = [
   p('report.view', 'reports', 'Operasyonel raporları görüntüleme'),
   p('report.financial', 'reports', 'Finansal raporları görüntüleme (ciro, kârlılık)'),
   p('report.export', 'reports', 'Raporları PDF/Excel dışa aktarma'),
+  p('expense.manage', 'reports', 'Gider kaydı ve iptali'),
 
   p('customer.view', 'customers', 'Müşterileri görüntüleme'),
   p('customer.manage', 'customers', 'Müşteri yönetimi'),

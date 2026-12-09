@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { isActive, PLATFORM_NAV, RESTAURANT_NAV, visibleNav } from './nav';
 
 describe('navigation', () => {
-  it('lists all 21 restaurant destinations in sidebar order', () => {
-    expect(RESTAURANT_NAV).toHaveLength(21);
-    expect(new Set(RESTAURANT_NAV.map((i) => i.href)).size).toBe(21);
+  it('lists all 22 restaurant destinations in sidebar order', () => {
+    expect(RESTAURANT_NAV).toHaveLength(22);
+    expect(new Set(RESTAURANT_NAV.map((i) => i.href)).size).toBe(22);
   });
 
   it('hides screens that are not built yet, even with permission (OI-38)', () => {
-    const all = new Set(['stock.view', 'report.view', 'employee.view', 'branch.view']);
+    const all = new Set(['stock.view', 'subscription.view', 'employee.view', 'branch.view']);
     const hrefs = visibleNav(RESTAURANT_NAV, all).map((i) => i.href);
     expect(hrefs).toContain('/app/staff');
     expect(hrefs).toContain('/app/stock');
-    expect(hrefs).not.toContain('/app/reports');
+    expect(hrefs).not.toContain('/app/subscription');
   });
 
   it('hides screens the user has no permission for', () => {

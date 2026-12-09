@@ -172,12 +172,21 @@ export const RESTAURANT_NAV: NavItem[] = [
     group: 'finance',
   },
   {
+    href: '/app/expenses',
+    label: 'Giderler',
+    icon: ReceiptText,
+    anyOf: ['report.financial'],
+    phase: 11,
+    ready: true,
+    group: 'finance',
+  },
+  {
     href: '/app/reports',
     label: 'Raporlar',
     icon: BarChart3,
-    anyOf: ['report.view'],
+    anyOf: ['report.financial'],
     phase: 11,
-    ready: false,
+    ready: true,
     group: 'finance',
   },
   {

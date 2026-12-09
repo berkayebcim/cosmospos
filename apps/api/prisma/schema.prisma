@@ -301,6 +301,19 @@ enum StockUnit {
   piece
 }
 
+/// Operating expenses outside stock purchases (stock purchases come from stock_movements).
+enum ExpenseCategory {
+  rent
+  utilities
+  salary
+  supplies
+  marketing
+  maintenance
+  tax
+  fees
+  other
+}
+
 enum StockMovementType {
   purchase_in
   sale_out
@@ -433,6 +446,7 @@ model Tenant {
   files                File[]
   integrations         Integration[]
   supportAccessGrants  SupportAccessGrant[]
+  expenses             Expense[]
 
   @@index([status])
   @@map("tenants")
@@ -539,6 +553,7 @@ model Branch {
   waiterCalls     WaiterCall[]
   dayClosures     DayClosure[]
   sequences       BranchSequence[]
+  expenses        Expense[]
 
   @@unique([tenantId, slug])
   @@unique([tenantId, id])
@@ -1572,6 +1587,7 @@ model Supplier {
 
   tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   inventoryItems InventoryItem[]
+  expenses       Expense[]
 
   @@unique([tenantId, name])
   @@map("suppliers")
@@ -1676,6 +1692,34 @@ model RecipeItem {
 
   @@unique([recipeId, inventoryItemId])
   @@map("recipe_items")
+}
+
+/// Operating expense. Never deleted: a wrong entry is voided with a reason.
+model Expense {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  tenantId    String          @map("tenant_id") @db.Uuid
+  /// NULL = business-wide (e.g. accountant fee); otherwise a branch cost.
+  branchId    String?         @map("branch_id") @db.Uuid
+  category    ExpenseCategory
+  description String          @db.VarChar(280)
+  amountMinor Int             @map("amount_minor")
+  /// Business date the expense belongs to.
+  incurredOn  DateTime        @map("incurred_on") @db.Date
+  supplierId  String?         @map("supplier_id") @db.Uuid
+  reference   String?         @db.VarChar(80)
+  createdById String?         @map("created_by_id") @db.Uuid
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  voidedAt    DateTime?       @map("voided_at") @db.Timestamptz(3)
+  voidedById  String?         @map("voided_by_id") @db.Uuid
+  voidReason  String?         @map("void_reason") @db.VarChar(280)
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  branch   Branch?   @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, incurredOn])
+  @@index([branchId, incurredOn])
+  @@map("expenses")
 }
 
 // ----------------------------------------------------------------------------

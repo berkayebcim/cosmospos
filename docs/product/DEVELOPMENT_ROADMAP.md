@@ -98,7 +98,11 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-10.md](progress/PHASE-10.md)'de.
 
-### Faz 11–13
+### Faz 11 — Raporlar ve giderler
+
+> Teslim edildi; ayrıntılar [PHASE-11.md](progress/PHASE-11.md)'de. PDF/Excel dışa aktarma sonraki iterasyonda.
+
+### Faz 12–13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

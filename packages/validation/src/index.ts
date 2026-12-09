@@ -10,3 +10,4 @@ export * from './kitchen';
 export * from './service';
 export * from './pos';
 export * from './inventory';
+export * from './reports';
