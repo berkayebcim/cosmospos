@@ -19,7 +19,11 @@ export function CartSheet({
   error,
   canOrder,
   onClose,
+  title = 'Sepetim',
+  hint = 'Ödemeyi daha sonra masada veya kasada yapabilirsiniz.',
 }: {
+  title?: string;
+  hint?: string | null;
   lines: CartLine[];
   currency: string;
   totalMinor: number;
@@ -53,16 +57,14 @@ export function CartSheet({
               <span>{submitting ? 'Gönderiliyor…' : 'Siparişi gönder'}</span>
               <span className="tabular-nums">{formatMoney(totalMinor, currency)}</span>
             </button>
-            <p className="text-center text-xs text-muted">
-              Ödemeyi daha sonra masada veya kasada yapabilirsiniz.
-            </p>
+            {hint ? <p className="text-center text-xs text-muted">{hint}</p> : null}
           </div>
         ) : undefined
       }
     >
       <div className="p-5">
         <h2 id="cart-title" className="pr-10 text-xl font-semibold">
-          Sepetim
+          {title}
         </h2>
         {lines.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-12 text-center text-muted">

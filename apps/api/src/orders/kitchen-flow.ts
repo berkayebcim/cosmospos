@@ -60,7 +60,14 @@ export async function routeToKitchen(tx: Tx, tenantId: string, branchId: string,
   }
 }
 
-const PROGRESS: OrderStatus[] = ['accepted', 'preparing', 'partially_ready', 'ready'];
+const PROGRESS: OrderStatus[] = [
+  'accepted',
+  'preparing',
+  'partially_ready',
+  'ready',
+  'picked_up',
+  'served',
+];
 
 /**
  * Moves the order forward to match its items (never backwards), writing one
@@ -82,13 +89,18 @@ export async function syncOrderStatus(
   });
   if (items.length === 0 || !PROGRESS.includes(order.status)) return order.status;
   const done = (s: string) => s === 'ready' || s === 'picked_up' || s === 'served';
-  const target: OrderStatus = items.every((i) => done(i.status))
-    ? 'ready'
-    : items.some((i) => done(i.status))
-      ? 'partially_ready'
-      : items.some((i) => i.status === 'preparing')
-        ? 'preparing'
-        : 'accepted';
+  const all = (...st: string[]) => items.every((i) => st.includes(i.status));
+  const target: OrderStatus = all('served')
+    ? 'served'
+    : all('picked_up', 'served')
+      ? 'picked_up'
+      : items.every((i) => done(i.status))
+        ? 'ready'
+        : items.some((i) => done(i.status))
+          ? 'partially_ready'
+          : items.some((i) => i.status === 'preparing')
+            ? 'preparing'
+            : 'accepted';
 
   let current = order.status;
   const goal = PROGRESS.indexOf(target);
@@ -112,7 +124,11 @@ export async function syncOrderStatus(
   if (current !== order.status) {
     await tx.order.update({
       where: { id: orderId },
-      data: { status: current, ...(current === 'ready' ? { readyAt: new Date() } : {}) },
+      data: {
+        status: current,
+        ...(current === 'ready' ? { readyAt: new Date() } : {}),
+        ...(current === 'served' ? { servedAt: new Date() } : {}),
+      },
     });
   }
   return current;

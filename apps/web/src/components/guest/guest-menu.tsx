@@ -9,6 +9,7 @@ import { formatMoney } from '../../lib/money';
 import { useToast } from '../ui/overlay';
 import { Spinner } from '../ui/spinner';
 import { guestKey, useCart } from './cart';
+import { CallButtons } from './call-buttons';
 import { CartSheet, OrdersSheet } from './cart-sheet';
 import { ProductSheet } from './product-sheet';
 
@@ -341,6 +342,7 @@ export function GuestMenu({ token }: { token: string }) {
             </button>
           ) : null}
         </div>
+        {canOrder ? <CallButtons token={token} /> : null}
         {!canOrder ? (
           <p className="mt-4 rounded-xl bg-white/10 px-3 py-2 text-sm text-white/85">
             Şube şu an kapalı olduğu için QR ile sipariş alınmıyor; menüyü inceleyebilirsiniz.

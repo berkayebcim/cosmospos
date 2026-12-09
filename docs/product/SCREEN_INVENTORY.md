@@ -107,18 +107,18 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 | ✅ İstasyon seçimi (cihaz kurulumu)                                                                                                                         | `kitchen_stations`                        |
 | ✅ Bilet panosu — sütunlar: Yeni / Kabul edildi / Hazırlanıyor / Hazır; kart: no, masa, saat, geçen süre, kalemler, ekstralar, not, alerjen vurgusu, garson | `kitchen_tickets`, `kitchen_ticket_items` |
 | ✅ Bilet detayı ve ret nedeni                                                                                                                               | aynı                                      |
-| ✅ Tamamlananlar (son 30 dk; geri alma Faz 8)                                                                                                               | aynı                                      |
+| ✅ Tamamlananlar (son 30 dk; geri alma yok — bkz. PHASE-08)                                                                                                 | aynı                                      |
 | ✅ Ayarlar: ses, süre aşımı eşiği, yazı boyutu                                                                                                              | `kitchen_stations`                        |
 
 ### 3.5 Garson (Faz 8, mobil öncelikli)
 
-| Ekran                                                      | Veri                       |
-| ---------------------------------------------------------- | -------------------------- |
-| Masalarım — durum renkleriyle masa ızgarası                | `tables`, `table_sessions` |
-| Hazır ürünler — "Teslim al" → "Masaya teslim et"           | `service_deliveries`       |
-| Çağrılar — garson/hesap çağrısı, onayla/çöz                | `waiter_calls`             |
-| Masa detayı — açık siparişler, müşteri notları, ek sipariş | `orders`                   |
-| Sipariş al — menü, varyant/ekstra seçimi, not              | `products`                 |
+| Ekran                                                         | Veri                       |
+| ------------------------------------------------------------- | -------------------------- |
+| ✅ Masalarım — durum renkleriyle masa ızgarası                | `tables`, `table_sessions` |
+| ✅ Hazır ürünler — "Teslim al" → "Masaya teslim et"           | `service_deliveries`       |
+| ✅ Çağrılar — garson/hesap çağrısı, onayla/çöz                | `waiter_calls`             |
+| ✅ Masa detayı — açık siparişler, müşteri notları, ek sipariş | `orders`                   |
+| ✅ Sipariş al — menü, varyant/ekstra seçimi, not              | `products`                 |
 
 ### 3.6 Kasa / POS (Faz 9, yüksek kontrast, dokunmatik)
 
@@ -143,7 +143,7 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 | ✅ Sepet                                                               | istemci + fiyatın sunucuda doğrulanması     | 5     |
 | ✅ Sipariş onayı ve gönderim                                           | `orders`                                    | 6     |
 | ✅ Sipariş takip (canlı)                                               | `orders`, WebSocket                         | 6, 11 |
-| Garson çağır / hesap iste                                              | `waiter_calls`                              | 8     |
+| ✅ Garson çağır / hesap iste                                           | `waiter_calls`                              | 8     |
 | Ödeme (sandbox / sağlayıcı sayfasına yönlendirme) ve sonuç             | `payments`                                  | 9     |
 | ✅ Sipariş geçmişi (oturum boyunca)                                    | OI-11                                       | 6     |
 | ✅ Geçersiz/eskimiş QR, kapalı şube                                    | —                                           | 5     |

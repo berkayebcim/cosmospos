@@ -86,7 +86,11 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-07.md](progress/PHASE-07.md)'de.
 
-### Faz 8–13
+### Faz 8 — Garson ekranı
+
+> Teslim edildi; ayrıntılar [PHASE-08.md](progress/PHASE-08.md)'de.
+
+### Faz 9–13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

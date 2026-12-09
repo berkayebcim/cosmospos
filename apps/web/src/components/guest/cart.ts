@@ -48,7 +48,7 @@ export const lineKey = (
   ].join('|');
 
 /** Cart kept per table in localStorage; lines for products no longer on the menu are dropped. */
-export function useCart(token: string, menu: PublicMenu | null) {
+export function useCart(token: string, menu: Pick<PublicMenu, 'products'> | null) {
   const storageKey = `orbitora:cart:${token}`;
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loaded, setLoaded] = useState(false);

@@ -10,6 +10,7 @@ import { MenuModule } from './menu/menu.module.js';
 import { TablesModule } from './tables/tables.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { KitchenModule } from './kitchen/kitchen.module.js';
+import { ServiceModule } from './service/service.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 
@@ -30,6 +31,7 @@ export class AppModule {
         TablesModule,
         OrdersModule,
         KitchenModule,
+        ServiceModule,
         AdminModule,
       ],
     };

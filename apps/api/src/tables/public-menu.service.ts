@@ -8,6 +8,8 @@ const STOCK_RANK: Record<StockStatus, number> = { in_stock: 0, low: 1, out_of_st
 const worst = (a: StockStatus, b: StockStatus) => (STOCK_RANK[a] >= STOCK_RANK[b] ? a : b);
 const num = (d: { toNumber(): number } | null) => (d === null ? null : d.toNumber());
 
+export type StaffMenu = Omit<PublicMenu, 'table'>;
+
 export interface ResolvedQr {
   tenantId: string;
   branchId: string;
@@ -66,17 +68,35 @@ export class PublicMenuService {
     return this.prisma.withTenant(r.tenantId, (tx) => this.load(tx, r));
   }
 
-  private async load(tx: Tx, r: ResolvedQr): Promise<PublicMenu> {
+  /** Same catalogue for staff taking orders (waiter / POS): branch prices, no table. */
+  async staffMenu(tenantId: string, branchId: string): Promise<StaffMenu> {
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const { table: _table, ...menu } = await this.load(tx, {
+        tenantId,
+        branchId,
+        tableId: null,
+        qrId: '',
+      });
+      return menu;
+    });
+  }
+
+  private async load(
+    tx: Tx,
+    r: Omit<ResolvedQr, 'tableId'> & { tableId: string | null },
+  ): Promise<PublicMenu> {
     const [tenant, branch, table, categories, products] = await Promise.all([
       tx.tenant.findUniqueOrThrow({ where: { id: r.tenantId }, select: { name: true } }),
       tx.branch.findUniqueOrThrow({
         where: { id: r.branchId },
         select: { id: true, name: true, currency: true, openingHours: true, timezone: true },
       }),
-      tx.diningTable.findUniqueOrThrow({
-        where: { id: r.tableId },
-        select: { id: true, number: true, name: true },
-      }),
+      r.tableId
+        ? tx.diningTable.findUniqueOrThrow({
+            where: { id: r.tableId },
+            select: { id: true, number: true, name: true },
+          })
+        : Promise.resolve({ id: '', number: 0, name: null }),
       tx.category.findMany({
         where: {
           tenantId: r.tenantId,

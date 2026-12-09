@@ -35,10 +35,10 @@
 | Süre, siparişin verildiği andan ölçülür       | Müşterinin beklediği süre budur; mutfak onayı gecikse bile kart doğru aciliyeti gösterir                |
 | Ses dosyası yerine Web Audio ile kısa uyarı   | Ek dosya ve lisans gerekmez; tarayıcılar ses için kullanıcı etkileşimi istediğinden ses düğmeyle açılır |
 | Mutfak kalem bazında hazır işaretleyebilir    | Aynı fişte erken çıkan ürün (ör. içecek) bekletilmeden servise gidebilir                                |
-| Durum geriye alınmaz ("hazır"ı geri alma yok) | Hazır kaydı garson teslim listesini açar; geri alma, garson ekranıyla birlikte (Faz 8) tasarlanmalı     |
+| Durum geriye alınmaz ("hazır"ı geri alma yok) | Durum makinesi geriye geçişe izin vermez; ayrıntı PHASE-08.md                                           |
 
 ## Bilinen sınırlamalar
 
-- "Hazır"ı geri alma Faz 8'de, garson teslim akışıyla birlikte ele alınacak.
+- "Hazır"ı geri alma bilinçli olarak eklenmedi; gerekçe PHASE-08.md'de.
 - Fiş yazıcısı (termal yazıcı) entegrasyonu: **entegrasyon bekliyor** (donanım ve sürücü seçimi işletmeye bağlı).
 - Anlık bildirim (WebSocket) Faz 11'de; şu an 5 saniyelik yenileme.

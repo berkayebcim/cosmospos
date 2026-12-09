@@ -146,6 +146,17 @@ Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../
 | GET         | `/branches/:branchId/qr-sheet.pdf?tableIds=a,b`  | `qr.manage`                   | A4, sayfa başına 6 kesilebilir masa kartı; `tableIds` boşsa tüm aktif masalar                                        |
 | GET         | `/public/qr/:token/menu`                         | herkese açık, IP başına 60/dk | Misafir menüsü: restoran, şube (açık mı), masa, kategoriler, şube fiyatlı ürünler. Geçersiz/iptal/pasif kod 404      |
 
+### Garson ve servis (Faz 8)
+
+| Yöntem | Yol                              | İzin                          | Açıklama                                                                                                                                              |
+| ------ | -------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/branches/:branchId/service`    | `service.view` (şube kapsamı) | Masalar (durum, açık oturum, sipariş sayısı, hesap tutarı, hazır ürün ve çağrı sayısı), servis bekleyen ürünler, açık çağrılar                        |
+| GET    | `/branches/:branchId/order-menu` | `order.create` (o şube)       | Garson/kasa için şube menüsü (şube fiyatı, varyant, ekstra, çıkarılabilir malzeme); QR menüyle aynı yapı, masa bilgisi yok                            |
+| POST   | `/service/deliveries/actions`    | `service.process`             | `{action: "pickup"\|"serve", ids}` (en fazla 50). Hepsi aynı adıma uygun olmalı, yoksa toplu işlem 409 ile reddedilir; sipariş ve masa durumu ilerler |
+| POST   | `/service/calls/:id/actions`     | `service.process`             | `{action: "acknowledge"\|"resolve"}`; tekrar 409                                                                                                      |
+| POST   | `/public/qr/:token/calls`        | herkese açık, IP başına 6/dk  | `{guestKey, reason: "waiter"\|"bill"\|"other", note?}`. Aynı masa ve nedenle açık çağrı varsa yenisi açılmaz, mevcut döner                            |
+| GET    | `/public/qr/:token/calls`        | herkese açık, IP başına 60/dk | Masanın açık çağrıları (personel adı içermez)                                                                                                         |
+
 ### Mutfak — KDS (Faz 7)
 
 | Yöntem | Yol                                      | İzin                          | Açıklama                                                                                                                                                    |

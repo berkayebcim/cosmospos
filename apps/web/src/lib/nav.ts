@@ -92,11 +92,11 @@ export const RESTAURANT_NAV: NavItem[] = [
   },
   {
     href: '/app/waiters',
-    label: 'Garsonlar',
+    label: 'Garson',
     icon: HandPlatter,
     anyOf: ['service.view'],
     phase: 8,
-    ready: false,
+    ready: true,
     group: 'operations',
   },
   {

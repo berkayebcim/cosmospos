@@ -8,6 +8,15 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 8 — Garson ekranı (2026-12-09)
+
+#### Eklendi
+
+- Garson ekranı: masa ızgarası (durum renkleri, hesap tutarı, hazır ürün ve çağrı rozetleri), masa detayı, hazır ürünler (teslim al / servis et / masaya tümünü servis et), çağrılar (ilgileniyorum / tamamlandı), sesli uyarı.
+- Garsonun masada sipariş alması: şube menüsü, arama, kategori, tek dokunuşla ekleme, seçenek/ekstra/malzeme çıkarma, sepet ve gönderim.
+- QR menüde "Garson çağır" ve "Hesap iste" (aynı neden için tek açık çağrı; durum "Garson geliyor" olarak güncellenir).
+- Sipariş durumu servis adımlarını da izler (teslim alındı → servis edildi); masa durumu "hesap açık"a geçer.
+
 ### Faz 7 — Mutfak ekranı (2026-12-09)
 
 #### Eklendi

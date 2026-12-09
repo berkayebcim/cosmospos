@@ -33,33 +33,13 @@ import {
 } from '../../../../components/ui/layout';
 import { ConfirmDialog, useToast } from '../../../../components/ui/overlay';
 import { api } from '../../../../lib/auth-client';
+import { chime } from '../../../../lib/chime';
 import { errorMessage, qs, useApi } from '../../../../lib/use-api';
 
 const POLL_MS = 5_000;
 const SOUND_KEY = 'orbitora:kds-sound';
 const STATION_KEY = 'orbitora:kds-station';
 const LARGE_KEY = 'orbitora:kds-large';
-
-/** Short two-tone chime with Web Audio (no audio file to load). */
-function chime() {
-  try {
-    const ctx = new AudioContext();
-    [880, 1320].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + i * 0.18 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.18 + 0.3);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.18);
-      osc.stop(ctx.currentTime + i * 0.18 + 0.32);
-    });
-    setTimeout(() => void ctx.close(), 1000);
-  } catch {
-    // Audio unavailable (no device / blocked): the visual highlight still shows.
-  }
-}
 
 export default function KitchenPage() {
   const { can } = useSession();
