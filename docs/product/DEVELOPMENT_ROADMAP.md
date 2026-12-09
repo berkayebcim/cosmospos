@@ -74,7 +74,11 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-04.md](progress/PHASE-04.md)'de. Plandan sapmalar: sürükle-bırak yerine erişilebilir yukarı/aşağı sıralama; Excel yerine CSV; üretim depolama sağlayıcısı kararı OI-40'ta.
 
-### Faz 5–13
+### Faz 5 — Masalar ve QR
+
+> Teslim edildi; ayrıntılar [PHASE-05.md](progress/PHASE-05.md)'de. Sepet ve sipariş gönderme Faz 6'da sipariş API'siyle birlikte gelir (sahte buton bırakılmadı).
+
+### Faz 6–13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

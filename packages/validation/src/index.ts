@@ -4,3 +4,4 @@ export * from './demo-request';
 export * from './auth';
 export * from './admin';
 export * from './menu';
+export * from './tables';

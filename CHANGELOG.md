@@ -8,6 +8,14 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 5 — Masalar, QR kodlar ve misafir menüsü (2026-12-09)
+
+#### Eklendi
+
+- API: bölümler, masalar (24×16 ızgara plan, şekil, boyut), toplu yerleşim kaydı, masa başına QR (oluşturma, yenileme, PNG, A4 PDF kartları), herkese açık QR menüsü.
+- Ekranlar: Masalar (plan ve liste görünümü, sürükle-bırak ve klavyeyle yerleşim, masa çekmecesi), QR Yönetimi (toplu yazdırma), mobil misafir menüsü `/q/[token]`.
+- Kütüphaneler: `qrcode`, `pdfkit`, `geist` (PDF yazı tipi, Türkçe karakterler).
+
 ### Faz 4 — Menü, kategori ve ürün yönetimi (2026-12-09)
 
 #### Eklendi

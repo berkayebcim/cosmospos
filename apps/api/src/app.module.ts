@@ -7,6 +7,7 @@ import type { ApiEnv } from './config/env.js';
 import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MenuModule } from './menu/menu.module.js';
+import { TablesModule } from './tables/tables.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 
@@ -24,6 +25,7 @@ export class AppModule {
         HealthModule,
         FilesModule,
         MenuModule,
+        TablesModule,
         AdminModule,
       ],
     };

@@ -78,6 +78,16 @@ body {
     opacity: 1;
   }
 }
+@keyframes orb-sheet-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
 dialog.orb-dialog[open] {
   animation: orb-fade-scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }

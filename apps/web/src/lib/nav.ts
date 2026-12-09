@@ -69,7 +69,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: LayoutGrid,
     anyOf: ['table.view'],
     phase: 5,
-    ready: false,
+    ready: true,
     group: 'operations',
   },
   {
@@ -78,7 +78,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: QrCode,
     anyOf: ['qr.manage'],
     phase: 5,
-    ready: false,
+    ready: true,
     group: 'operations',
   },
   {

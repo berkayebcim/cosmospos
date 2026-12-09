@@ -92,3 +92,12 @@ Güvenlik açıkları Orbit's Code'a özel kanaldan bildirilmelidir (iletişim a
 - Depolama anahtarı sunucuda rastgele üretilir (128 bit); istemci dosya yolunu belirleyemez; yol geçişi (path traversal) desen kontrolü ve kök dizin kontrolüyle engellenir.
 - `/media` yalnızca `is_public` işaretli dosyaları sunar; yanıtlar `nosniff`, `Content-Security-Policy: default-src 'none'`.
 - CSV dışa aktarmada `= + - @` ile başlayan hücreler önüne `'` eklenerek formül enjeksiyonu engellenir.
+
+## 9. QR kodlar ve misafir menüsü (Faz 5)
+
+- QR bağlantısındaki belirteç 18 bayt (144 bit) kriptografik rastgele değerdir; tahmin edilemez ve masa/kiracı kimliği içermez.
+- Belirteç tek başına yalnızca **bir** kiracının **bir** şubesinin **bir** masasına çözülür; menü verisi o kiracının RLS kapsamında okunur. Başka kiracının verisine erişim yolu yoktur.
+- Geçersiz, iptal edilmiş, pasif masaya ait veya askıdaki işletmeye ait kodlar aynı 404 yanıtını alır (geçerli kodlar için ipucu sızdırılmaz). Biçimsiz belirteç 400.
+- Misafir uç noktası IP başına dakikada 60 istekle sınırlıdır; sayfa `noindex` olarak işaretlenir.
+- Kod yenilendiğinde eski kod anında geçersizdir (kopyalanan/fotoğraflanan kartlara karşı). Masa başına aynı anda en fazla bir aktif kod veritabanı kısıtıyla garanti edilir.
+- PNG/PDF çıktıları yetki ister (`qr.manage`) ve önbelleğe alınmaz (`Cache-Control: no-store`).

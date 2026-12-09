@@ -53,3 +53,36 @@ export function OneTimeLink({
     </div>
   );
 }
+
+/** Read-only value with a copy button (links, tokens). */
+export function CopyField({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(value);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="flex gap-2">
+      <input
+        readOnly
+        value={value}
+        aria-label={label}
+        onFocus={(e) => e.currentTarget.select()}
+        className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-surface-muted px-3 font-mono text-xs text-foreground"
+      />
+      <button
+        type="button"
+        onClick={() => void copy()}
+        aria-label={copied ? 'Kopyalandı' : `${label} kopyala`}
+        className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface text-foreground transition hover:bg-surface-muted"
+      >
+        {copied ? (
+          <Check className="size-4 text-success" aria-hidden />
+        ) : (
+          <Copy className="size-4" aria-hidden />
+        )}
+      </button>
+    </div>
+  );
+}

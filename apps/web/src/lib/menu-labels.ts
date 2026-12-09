@@ -28,3 +28,22 @@ export function selectionRule(g: {
   const max = g.maxSelect === null ? 'sınırsız' : `en fazla ${g.maxSelect}`;
   return g.minSelect > 0 ? `En az ${g.minSelect}, ${max} seçim` : `İsteğe bağlı, ${max} seçim`;
 }
+
+export const TABLE_STATUS_LABELS: Record<string, string> = {
+  available: 'Boş',
+  awaiting_order: 'Sipariş bekliyor',
+  preparing: 'Hazırlanıyor',
+  awaiting_service: 'Servis bekliyor',
+  open_check: 'Hesap açık',
+  check_closed: 'Hesap kapandı',
+};
+
+/** Tailwind classes per table status (floor plan tiles and legends). */
+export const TABLE_STATUS_TONES: Record<string, string> = {
+  available: 'border-border bg-surface text-foreground',
+  awaiting_order: 'border-info/40 bg-info/10 text-info',
+  preparing: 'border-warning/40 bg-warning/10 text-warning',
+  awaiting_service: 'border-primary/50 bg-primary/12 text-primary',
+  open_check: 'border-danger/40 bg-danger/10 text-danger',
+  check_closed: 'border-border bg-surface-muted text-muted',
+};

@@ -131,6 +131,21 @@ Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../
 | PUT         | `/branches/:branchId/products/:productId`               | `product.edit` (o şube)         | `isAvailable`, `priceOverrideMinor` (null = genel fiyat; varyantlı üründe 400), `stockStatus`                           |
 | GET         | `/media/t/:owner/:name.webp`                            | herkese açık                    | Menü görselleri; `Cache-Control: immutable`, `nosniff`, `default-src 'none'`. `MediaRef.url` API taban adresine göredir |
 
+### Masalar ve QR (Faz 5)
+
+| Yöntem      | Yol                                              | İzin                          | Açıklama                                                                                                             |
+| ----------- | ------------------------------------------------ | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| GET         | `/branches/:branchId/floor-plan`                 | `table.view` (şube kapsamı)   | Bölümler (masa sayısıyla) + masalar (konum, boyut, şekil, durum, aktif QR bağlantısı); kapsam dışı şube 404          |
+| POST, PATCH | `/branches/:branchId/areas`, `/areas/:areaId`    | `table.manage` (o şube)       | Bölüm adı şube içinde benzersiz (409)                                                                                |
+| DELETE      | `/branches/:branchId/areas/:areaId`              | `table.manage`                | Bölümün masaları silinmez, bölümsüz kalır                                                                            |
+| POST, PUT   | `/branches/:branchId/tables`, `/tables/:tableId` | `table.manage`                | Numara şube içinde benzersiz (409, `details[0].path = number`); 24×16 plan ızgarası dışına taşma 400; yeni masaya QR |
+| PUT         | `/branches/:branchId/tables/layout`              | `table.manage`                | Toplu konum kaydı; aynı bölümde çakışan masalar 400                                                                  |
+| DELETE      | `/branches/:branchId/tables/:tableId`            | `table.manage`                | Geçmişi olan masa pasife alınır ve QR'ı iptal edilir (`{deactivated:true}`); açık oturum varsa 409                   |
+| POST        | `/branches/:branchId/tables/:tableId/qr/rotate`  | `qr.manage`                   | Eski kodu iptal eder, yenisini üretir (144 bit rastgele)                                                             |
+| GET         | `/branches/:branchId/tables/:tableId/qr.png`     | `qr.manage`                   | 768 px PNG, hata düzeltme M                                                                                          |
+| GET         | `/branches/:branchId/qr-sheet.pdf?tableIds=a,b`  | `qr.manage`                   | A4, sayfa başına 6 kesilebilir masa kartı; `tableIds` boşsa tüm aktif masalar                                        |
+| GET         | `/public/qr/:token/menu`                         | herkese açık, IP başına 60/dk | Misafir menüsü: restoran, şube (açık mı), masa, kategoriler, şube fiyatlı ürünler. Geçersiz/iptal/pasif kod 404      |
+
 ### Platform (`/platform`)
 
 | Yöntem     | Yol                                                          | İzin                                      | Açıklama                                                                                 |
