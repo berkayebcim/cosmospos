@@ -87,7 +87,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: ChefHat,
     anyOf: ['kitchen.view'],
     phase: 7,
-    ready: false,
+    ready: true,
     group: 'operations',
   },
   {

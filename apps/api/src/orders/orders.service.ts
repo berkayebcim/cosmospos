@@ -36,6 +36,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { ResolvedQr } from '../tables/public-menu.service.js';
 import { recalcCheck } from './checks.js';
+import { routeToKitchen } from './kitchen-flow.js';
 import { buildOrderItems, nextBranchNumber } from './order-builder.js';
 
 type Actor = { type: 'customer'; guestKey: string } | { type: 'user'; userId: string };
@@ -368,14 +369,16 @@ export class OrdersService {
     userId: string | null,
     reason: string | null,
   ) {
-    await tx.order.update({
+    const order = await tx.order.update({
       where: { id: orderId },
       data: { status: 'accepted', acceptedAt: new Date() },
+      select: { branchId: true },
     });
     await tx.orderItem.updateMany({
       where: { orderId, status: 'pending' },
       data: { status: 'accepted' },
     });
+    await routeToKitchen(tx, tenantId, order.branchId, orderId);
     await this.history(
       tx,
       tenantId,
@@ -404,6 +407,15 @@ export class OrdersService {
     await tx.orderItem.updateMany({
       where: { orderId: order.id, status: { notIn: ['served', 'cancelled', 'rejected'] } },
       data: { status: to === 'rejected' ? 'rejected' : 'cancelled' },
+    });
+    // Kitchen stops too: open tickets and their unfinished items are cancelled.
+    await tx.kitchenTicketItem.updateMany({
+      where: { ticket: { orderId: order.id }, status: { in: ['pending', 'preparing'] } },
+      data: { status: 'cancelled' },
+    });
+    await tx.kitchenTicket.updateMany({
+      where: { orderId: order.id, status: { notIn: ['ready', 'rejected', 'cancelled'] } },
+      data: { status: 'cancelled' },
     });
     if (order.checkId) {
       await tx.checkItem.updateMany({

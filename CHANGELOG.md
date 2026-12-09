@@ -8,6 +8,15 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 7 — Mutfak ekranı (2026-12-09)
+
+#### Eklendi
+
+- Onaylanan siparişin istasyonlara göre fişlere bölünmesi; şubeye varsayılan istasyonlar.
+- Mutfak ekranı: istasyon filtresi, geçen süre ve gecikme renkleri, ekstra / çıkarılan malzeme / not / alerjen, "Başla", ürün bazında veya toplu "Hazır", onay bekleyen QR siparişlerini mutfaktan onaylama/reddetme, sesli uyarı, tam ekran, büyük yazı, son 30 dakikada hazırlananlar.
+- İstasyon yönetimi (ad, tür, gecikme eşiği, ses, aktiflik).
+- Sipariş durumu mutfağa göre ilerler (hazırlanıyor → kısmen hazır → hazır), her adım geçmişe yazılır; hazır ürünler garson teslim listesine düşer.
+
 ### Faz 6 — Siparişler (2026-12-09)
 
 #### Eklendi

@@ -5,3 +5,4 @@ export * from './admin';
 export * from './menu';
 export * from './tables';
 export * from './orders';
+export * from './kitchen';

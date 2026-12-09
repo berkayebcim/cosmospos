@@ -84,7 +84,7 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 | ✅ Menü Yönetimi — kategori ağacı + sıralama (yukarı/aşağı), şube bazında satış durumu                                                       | `categories`, `branch_products`                   | 4                                            |
 | ✅ Ürünler — liste, ürün formu (genel, fiyat/vergi, varyantlar, ekstralar, içerik ve alerjen, besin, görsel, istasyon), CSV içe-dışa aktarma | `products` + ilişkiler                            | 4                                            |
 | ✅ Kategoriler                                                                                                                               | `categories`                                      | 4                                            |
-| Mutfak — istasyon ayarları ve KDS'ye geçiş                                                                                                   | `kitchen_stations`                                | 7                                            |
+| ✅ Mutfak — istasyon ayarları ve KDS'ye geçiş                                                                                                | `kitchen_stations`                                | 7                                            |
 | Garsonlar — masa ataması, aktif çağrılar, servis süreleri                                                                                    | `employees`, `waiter_calls`, `service_deliveries` | 8                                            |
 | Kasa — POS'a geçiş, açık adisyonlar                                                                                                          | `checks`                                          | 9                                            |
 | Ödemeler — tahsilat listesi, iade akışı (onaylı), sandbox etiketi                                                                            | `payments`, `refunds`                             | 9                                            |
@@ -102,13 +102,13 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 
 ### 3.4 Mutfak — KDS (Faz 7)
 
-| Ekran                                                                                                                                                    | Veri                                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| İstasyon seçimi (cihaz kurulumu)                                                                                                                         | `kitchen_stations`                        |
-| Bilet panosu — sütunlar: Yeni / Kabul edildi / Hazırlanıyor / Hazır; kart: no, masa, saat, geçen süre, kalemler, ekstralar, not, alerjen vurgusu, garson | `kitchen_tickets`, `kitchen_ticket_items` |
-| Bilet detayı ve ret nedeni                                                                                                                               | aynı                                      |
-| Tamamlananlar (son 30 dk, geri alma)                                                                                                                     | aynı                                      |
-| Ayarlar: ses, süre aşımı eşiği, yazı boyutu                                                                                                              | `kitchen_stations`                        |
+| Ekran                                                                                                                                                       | Veri                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| ✅ İstasyon seçimi (cihaz kurulumu)                                                                                                                         | `kitchen_stations`                        |
+| ✅ Bilet panosu — sütunlar: Yeni / Kabul edildi / Hazırlanıyor / Hazır; kart: no, masa, saat, geçen süre, kalemler, ekstralar, not, alerjen vurgusu, garson | `kitchen_tickets`, `kitchen_ticket_items` |
+| ✅ Bilet detayı ve ret nedeni                                                                                                                               | aynı                                      |
+| ✅ Tamamlananlar (son 30 dk; geri alma Faz 8)                                                                                                               | aynı                                      |
+| ✅ Ayarlar: ses, süre aşımı eşiği, yazı boyutu                                                                                                              | `kitchen_stations`                        |
 
 ### 3.5 Garson (Faz 8, mobil öncelikli)
 

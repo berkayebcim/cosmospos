@@ -82,7 +82,11 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-06.md](progress/PHASE-06.md)'de. Mutfak fişleri ve istasyon yönlendirmesi Faz 7 (KDS) ile birlikte; garsonun sipariş alma ekranı Faz 8'de.
 
-### Faz 7–13
+### Faz 7 — Mutfak ekranı (KDS)
+
+> Teslim edildi; ayrıntılar [PHASE-07.md](progress/PHASE-07.md)'de.
+
+### Faz 8–13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

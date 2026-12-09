@@ -146,6 +146,19 @@ Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../
 | GET         | `/branches/:branchId/qr-sheet.pdf?tableIds=a,b`  | `qr.manage`                   | A4, sayfa başına 6 kesilebilir masa kartı; `tableIds` boşsa tüm aktif masalar                                        |
 | GET         | `/public/qr/:token/menu`                         | herkese açık, IP başına 60/dk | Misafir menüsü: restoran, şube (açık mı), masa, kategoriler, şube fiyatlı ürünler. Geçersiz/iptal/pasif kod 404      |
 
+### Mutfak — KDS (Faz 7)
+
+| Yöntem | Yol                                      | İzin                          | Açıklama                                                                                                                                                    |
+| ------ | ---------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/branches/:branchId/kitchen?stationId=` | `kitchen.view` (şube kapsamı) | Pano: istasyonlar, açık fişler, son 30 dk hazırlananlar, (`kitchen.process` varsa) onay bekleyen QR siparişleri. Şubede istasyon yoksa varsayılanlar açılır |
+| POST   | `/kitchen/tickets/:id/start`             | `kitchen.process`             | Fişi hazırlamaya başlat; kalemler "hazırlanıyor", sipariş durumu ilerler. Başlamış fişte 409                                                                |
+| POST   | `/kitchen/tickets/:id/ready`             | `kitchen.process`             | `{itemIds?}`: seçilen ya da kalan tüm kalemler hazır. Her kalem için garson teslim kaydı açılır; sipariş kısmi hazır / hazır olur. Zaten hazırsa 409        |
+| GET    | `/branches/:branchId/stations`           | `kitchen.view`                | İstasyon listesi                                                                                                                                            |
+| POST   | `/branches/:branchId/stations`           | `branch.manage`               | `{name, type, warnAfterMinutes, soundEnabled, isActive}`; aynı ad 409                                                                                       |
+| PATCH  | `/branches/:branchId/stations/:id`       | `branch.manage`               | Güncelleme; son aktif istasyon pasifleştirilemez (409). Denetim kaydı yazılır                                                                               |
+
+Yönlendirme: sipariş onaylandığında kalemler istasyon türüne göre aynı türdeki ilk aktif istasyona, karşılığı olmayan tür ilk aktif istasyona gider; her istasyon için bir fiş açılır. İptal/ret edilen siparişin açık fişleri de iptal olur.
+
 ### Siparişler (Faz 6)
 
 | Yöntem | Yol                                        | İzin                                                                   | Açıklama                                                                                                                                                      |
