@@ -8,6 +8,19 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.
 
+### Faz 9 — Kasa ve ödemeler (2026-12-09)
+
+#### Eklendi
+
+- Kasa ekranı: açık/ödenen adisyonlar, adisyon detayı (KDV oranına göre matrah ve vergi), nakit (para üstü), kart (POS cihazı kaydı) ve diğer tahsilatlar, bahşiş, kısmi/çoklu ödeme, kalanı eşit bölme, bilgi fişi yazdırma.
+- Gerekçeli indirim (yüzde/tutar) ve karşı kayıtla geri alma; gerekçeli satır iptali; yetkili iade.
+- Ödemeler listesi ve Gün Sonu (yönteme göre özet, beklenen nakit, sayım farkı, değiştirilemez gün sonu kaydı).
+- Ödenen ve servisi biten masada siparişler tamamlanır, adisyon ve oturum kapanır, masa boşalır.
+
+#### Entegrasyon bekliyor
+
+- Online ödeme (ödeme kuruluşu seçimi), e-Arşiv / ÖKC mali belge.
+
 ### Faz 8 — Garson ekranı (2026-12-09)
 
 #### Eklendi

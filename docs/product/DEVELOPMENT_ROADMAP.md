@@ -90,7 +90,11 @@ flowchart LR
 
 > Teslim edildi; ayrıntılar [PHASE-08.md](progress/PHASE-08.md)'de.
 
-### Faz 9–13
+### Faz 9 — Kasa ve ödemeler
+
+> Teslim edildi; ayrıntılar [PHASE-09.md](progress/PHASE-09.md)'de. Online ödeme ve mali belge "entegrasyon bekliyor".
+
+### Faz 10–13
 
 Her fazın ekranları SCREEN_INVENTORY.md'deki "Faz" sütunuyla, gereksinimleri REQUIREMENTS_ANALYSIS.md'deki kimliklerle eşlenir. Her faz şu sırayla ilerler: şema/migration değişikliği (gerekirse) → servis + uç noktalar + yetki → entegrasyon testleri → arayüz (tüm durumlarıyla) → E2E → doküman.
 

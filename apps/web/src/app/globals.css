@@ -110,3 +110,16 @@ dialog[open]::backdrop {
 body:has(dialog[open]) {
   overflow: hidden;
 }
+
+/* Printing a single section (e.g. the check slip): everything else is hidden. */
+.orb-print {
+  display: none;
+}
+@media print {
+  body.orb-printing > *:not(.orb-print) {
+    display: none !important;
+  }
+  body.orb-printing .orb-print {
+    display: block !important;
+  }
+}

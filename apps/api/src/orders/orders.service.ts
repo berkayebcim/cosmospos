@@ -35,7 +35,7 @@ import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import type { ResolvedQr } from '../tables/public-menu.service.js';
-import { recalcCheck } from './checks.js';
+import { recalcCheck, settleSession } from './checks.js';
 import { routeToKitchen } from './kitchen-flow.js';
 import { buildOrderItems, nextBranchNumber } from './order-builder.js';
 
@@ -347,6 +347,10 @@ export class OrdersService {
         });
       }
       if (order.tableId) await refreshTableStatus(tx, order.tableId);
+      // Nothing left on the table (e.g. its only order rejected): free it.
+      if (order.tableSessionId && input.action !== 'accept') {
+        await settleSession(tx, tenantId, order.tableSessionId, auth.userId);
+      }
       const after = await tx.order.findUniqueOrThrow({
         where: { id: order.id },
         select: { id: true, status: true },
@@ -436,6 +440,7 @@ export class OrdersService {
         id: true,
         branchId: true,
         tableId: true,
+        tableSessionId: true,
         status: true,
         checkId: true,
         totalMinor: true,

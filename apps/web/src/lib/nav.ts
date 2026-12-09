@@ -150,7 +150,7 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: Wallet,
     anyOf: ['check.view'],
     phase: 9,
-    ready: false,
+    ready: true,
     group: 'finance',
   },
   {
@@ -159,16 +159,16 @@ export const RESTAURANT_NAV: NavItem[] = [
     icon: CreditCard,
     anyOf: ['payment.view'],
     phase: 9,
-    ready: false,
+    ready: true,
     group: 'finance',
   },
   {
     href: '/app/day-end',
     label: 'Gün Sonu',
     icon: Banknote,
-    anyOf: ['day_end.close'],
+    anyOf: ['payment.view', 'day_end.close'],
     phase: 9,
-    ready: false,
+    ready: true,
     group: 'finance',
   },
   {

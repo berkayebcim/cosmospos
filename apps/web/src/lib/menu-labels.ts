@@ -86,3 +86,27 @@ export const ORDER_SOURCE_LABELS: Record<string, string> = {
   waiter: 'Garson',
   pos: 'Kasa',
 };
+
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  cash: 'Nakit',
+  card_manual: 'Kart (POS cihazı)',
+  online: 'Online',
+  other: 'Diğer',
+};
+
+export const PAYMENT_STATUS_LABELS: Record<string, string> = {
+  pending: 'Bekliyor',
+  succeeded: 'Alındı',
+  failed: 'Başarısız',
+  cancelled: 'İptal',
+  partially_refunded: 'Kısmi iade',
+  refunded: 'İade edildi',
+};
+
+export const CHECK_STATUS_LABELS: Record<string, string> = {
+  open: 'Açık',
+  partially_paid: 'Kısmen ödendi',
+  paid: 'Ödendi',
+  closed: 'Kapandı',
+  void: 'İptal',
+};

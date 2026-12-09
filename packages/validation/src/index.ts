@@ -8,3 +8,4 @@ export * from './tables';
 export * from './orders';
 export * from './kitchen';
 export * from './service';
+export * from './pos';

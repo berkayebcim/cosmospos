@@ -14,6 +14,7 @@ import {
   tenantOf,
   type AuthContext,
 } from '../auth/auth-context.js';
+import { settleSession } from '../orders/checks.js';
 import { syncOrderStatus } from '../orders/kitchen-flow.js';
 import { refreshTableStatus } from '../orders/orders.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
@@ -219,7 +220,11 @@ export class ServiceService {
           status: true,
           orderItemId: true,
           orderItem: {
-            select: { status: true, orderId: true, order: { select: { tableId: true } } },
+            select: {
+              status: true,
+              orderId: true,
+              order: { select: { tableId: true, tableSessionId: true } },
+            },
           },
         },
       });
@@ -272,6 +277,12 @@ export class ServiceService {
       }
       for (const tableId of new Set(rows.map((r) => r.orderItem.order.tableId).filter(Boolean))) {
         await refreshTableStatus(tx, tableId!);
+      }
+      // Paid already (pay-first service): serving the last item closes the table.
+      for (const sessionId of new Set(
+        rows.map((r) => r.orderItem.order.tableSessionId).filter((x): x is string => Boolean(x)),
+      )) {
+        await settleSession(tx, tenantId, sessionId, auth.userId);
       }
       return { updated: rows.length };
     });

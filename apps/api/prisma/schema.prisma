@@ -244,6 +244,8 @@ enum CheckStatus {
 enum CheckAdjustmentType {
   discount
   service_charge
+  /// Cancels an earlier discount (adjustments are an immutable ledger).
+  discount_reversal
 }
 
 enum PaymentMethod {
@@ -1418,9 +1420,13 @@ model CheckAdjustment {
   reason       String              @db.VarChar(280)
   createdById  String              @map("created_by_id") @db.Uuid
   approvedById String?             @map("approved_by_id") @db.Uuid
+  /// For a discount_reversal: the discount it cancels (one reversal per discount).
+  reversesId   String?             @unique @map("reverses_id") @db.Uuid
   createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  check Check @relation(fields: [checkId], references: [id], onDelete: Restrict)
+  check      Check            @relation(fields: [checkId], references: [id], onDelete: Restrict)
+  reverses   CheckAdjustment? @relation("AdjustmentReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy CheckAdjustment? @relation("AdjustmentReversal")
 
   @@index([checkId])
   @@map("check_adjustments")

@@ -1,6 +1,6 @@
 # ORBITORA — Ödeme Entegrasyonu
 
-> Durum: Faz 1'de veri modeli hazır; adaptörler Faz 9'da. **Ödeme kuruluşu seçilmedi** — gerçek sağlayıcı anahtarı olmadan yalnızca sandbox çalışır ve arayüzde "Sandbox" olarak etiketlenir.
+> Durum: Kasa tahsilatları (nakit, POS cihazı kart kaydı, diğer), iade ve gün sonu Faz 9'da teslim edildi. **Online ödeme: entegrasyon bekliyor** — ödeme kuruluşu seçilmedi. Sahte ödeme üretmemek için sandbox adaptörü de eklenmedi; aşağıdaki adaptör arayüzü, kuruluş seçildiğinde uygulanacak tasarımdır.
 
 ## İki ayrı finansal akış
 
@@ -9,7 +9,7 @@
 | Misafir yemek ödemeleri | `payments`, `payment_transactions`, `refunds`, `webhook_events` | Misafir → restoran (restoranın kendi ödeme kuruluşu hesabı) |
 | SaaS abonelik           | `subscriptions`, `subscription_invoices`                        | Restoran → Orbit's Code                                     |
 
-## Adaptör arayüzü (Faz 9)
+## Adaptör arayüzü (entegrasyon bekliyor)
 
 ```ts
 interface PaymentProvider {

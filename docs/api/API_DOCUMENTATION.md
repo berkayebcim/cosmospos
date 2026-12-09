@@ -146,6 +146,23 @@ Atama kuralları (yetki yükseltme yasağı vb.) için bkz. [PERMISSIONS.md](../
 | GET         | `/branches/:branchId/qr-sheet.pdf?tableIds=a,b`  | `qr.manage`                   | A4, sayfa başına 6 kesilebilir masa kartı; `tableIds` boşsa tüm aktif masalar                                        |
 | GET         | `/public/qr/:token/menu`                         | herkese açık, IP başına 60/dk | Misafir menüsü: restoran, şube (açık mı), masa, kategoriler, şube fiyatlı ürünler. Geçersiz/iptal/pasif kod 404      |
 
+### Kasa ve ödemeler (Faz 9)
+
+| Yöntem | Yol                                              | İzin                        | Açıklama                                                                                                                                                |
+| ------ | ------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/branches/:branchId/checks?status=open\|closed` | `check.view` (şube kapsamı) | `open`: açık / kısmen ödenmiş (tutarı > 0); `closed`: ödenmiş ve kapanmış. Kalan tutar ve serviste sipariş sayısı                                       |
+| GET    | `/checks/:id`                                    | `check.view`                | Satırlar, indirim defteri, KDV oranına göre matrah/vergi, ödemeler ve iadeler                                                                           |
+| POST   | `/checks/:id/discounts`                          | `check.discount`            | `{kind: "percent"\|"amount", value, reason}`; kalan tutarı aşarsa 409                                                                                   |
+| POST   | `/checks/:id/discounts/:adjustmentId/reverse`    | `check.discount`            | Karşı kayıt (`discount_reversal`); bir indirim bir kez geri alınır (409)                                                                                |
+| POST   | `/checks/:id/items/:itemId/void`                 | `check.manage`              | `{reason}`; satır iptal olarak kalır; ödenen yeni toplamı aşarsa 409                                                                                    |
+| POST   | `/checks/:id/payments`                           | `payment.collect`           | `{idempotencyKey, method: "cash"\|"card_manual"\|"other", amountMinor, tipMinor?, tenderedMinor?, reference?}`. Kalanı aşarsa 409; nakit yetersizse 400 |
+| POST   | `/payments/:id/refunds`                          | `payment.refund`            | `{idempotencyKey, amountMinor, reason}`; iade toplamı ödeme + bahşişi aşamaz (409)                                                                      |
+| GET    | `/branches/:branchId/payments?date=YYYY-MM-DD`   | `payment.view`              | Günün ödemeleri (şube saat dilimi), adisyon ve masa bilgisiyle                                                                                          |
+| GET    | `/branches/:branchId/day?date=YYYY-MM-DD`        | `payment.view`              | Gün özeti: yönteme göre tahsilat/iade, bahşiş, indirim, iptal satırı, siparişler, beklenen nakit, açık adisyon, gün sonu kaydı                          |
+| POST   | `/branches/:branchId/day/close`                  | `day_end.close`             | `{date, countedCashMinor, note?}`; değiştirilemez kayıt; aynı gün 409, gelecek tarih 400                                                                |
+
+Tüm yazma işlemleri denetim kaydına yazılır. Adisyon ödenip masadaki tüm siparişler servis edildiğinde (veya iptal edildiğinde) siparişler tamamlanır, adisyon ve masa oturumu kapanır, masa boşalır.
+
 ### Garson ve servis (Faz 8)
 
 | Yöntem | Yol                              | İzin                          | Açıklama                                                                                                                                              |

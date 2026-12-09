@@ -122,16 +122,18 @@ Sütunlar: **Veri** = kullandığı tablolar/uç noktalar · **Faz** = gerçek v
 
 ### 3.6 Kasa / POS (Faz 9, yüksek kontrast, dokunmatik)
 
-| Ekran                                                                   | Veri                                         |
-| ----------------------------------------------------------------------- | -------------------------------------------- |
-| Masa planı + açık hesaplar                                              | `tables`, `checks`                           |
-| Adisyon — kalemler, indirim, servis ücreti, vergi, bahşiş               | `checks`, `check_items`, `check_adjustments` |
-| Hesap böl — eşit, ürün bazlı, kişi bazlı; birleştir                     | `checks.parent_check_id`                     |
-| Ödeme al — nakit (para üstü), kart kaydı, online (sandbox), çoklu/kısmi | `payments`                                   |
-| İade / iptal (yetkili, onaylı)                                          | `refunds`                                    |
-| Masasız sipariş (gel-al)                                                | `orders` (OI-30)                             |
-| Bilgi fişi yazdırma önizleme                                            | OI-06, OI-29                                 |
-| Gün sonu                                                                | `day_closures`                               |
+| Ekran                                                                         | Veri                                         |
+| ----------------------------------------------------------------------------- | -------------------------------------------- |
+| ✅ Açık / ödenen adisyonlar                                                   | `checks`                                     |
+| ✅ Adisyon — kalemler, indirim (geri alma), satır iptali, KDV matrahı, bahşiş | `checks`, `check_items`, `check_adjustments` |
+| ✅ Ödeme al — nakit (para üstü), kart kaydı, diğer, çoklu/kısmi, eşit bölme   | `payments`, `payment_transactions`           |
+| ✅ İade (yetkili, gerekçeli)                                                  | `refunds`                                    |
+| ✅ Bilgi fişi yazdırma                                                        | OI-06, OI-29                                 |
+| ✅ Ödemeler listesi                                                           | `payments`                                   |
+| ✅ Gün sonu                                                                   | `day_closures`                               |
+| Online ödeme — entegrasyon bekliyor (ödeme kuruluşu)                          | `payments`, `webhook_events`                 |
+| Ürün bazlı hesap bölme, masa taşıma/birleştirme                               | `checks.parent_check_id`                     |
+| Masasız sipariş (gel-al)                                                      | `orders` (OI-30)                             |
 
 ### 3.7 QR menü (Faz 5–6, 9; mobil öncelikli)
 
