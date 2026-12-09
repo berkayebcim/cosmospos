@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { InvitationInfo } from '@orbitora/types';
+import type { InvitationInfo } from '@cosmospos/types';
 import { AuthHeading } from '../../components/auth/auth-shell';
 import { NewPasswordForm } from '../../components/auth/password-form';
 import { useHashToken } from '../../components/auth/use-hash-token';
@@ -85,7 +85,7 @@ export function AcceptInvite() {
     <>
       <AuthHeading
         title={
-          info.tenantName ? `${info.tenantName} ekibine katılın` : 'ORBITORA davetinizi kabul edin'
+          info.tenantName ? `${info.tenantName} ekibine katılın` : 'CosmosPos davetinizi kabul edin'
         }
         subtitle={`${info.fullName}, hesabınız için bir şifre belirleyin.`}
       />

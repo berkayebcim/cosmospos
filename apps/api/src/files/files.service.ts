@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
-import type { MediaRef } from '@orbitora/types';
+import type { MediaRef } from '@cosmospos/types';
 import type { Tx } from '../prisma/prisma.service.js';
 import { processImage } from './image.js';
 import { StorageService } from './storage.service.js';

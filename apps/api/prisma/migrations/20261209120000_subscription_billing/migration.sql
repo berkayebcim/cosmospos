@@ -50,9 +50,9 @@ ALTER TABLE "subscription_invoices"
   ADD CONSTRAINT "subscription_invoices_paid_at" CHECK ((status = 'paid') = (paid_at IS NOT NULL));
 
 CREATE TRIGGER plan_change_requests_no_delete BEFORE DELETE ON plan_change_requests
-  FOR EACH ROW EXECUTE FUNCTION orbitora_forbid_delete();
+  FOR EACH ROW EXECUTE FUNCTION cosmospos_forbid_delete();
 
 ALTER TABLE "plan_change_requests" ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON "plan_change_requests"
-  USING (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant())
-  WITH CHECK (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant());
+  USING (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant())
+  WITH CHECK (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant());

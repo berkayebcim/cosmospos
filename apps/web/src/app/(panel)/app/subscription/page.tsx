@@ -2,7 +2,7 @@
 
 import { Check, CreditCard, Minus, Send } from 'lucide-react';
 import { useState } from 'react';
-import type { PlanView, TenantSubscriptionOverview } from '@orbitora/types';
+import type { PlanView, TenantSubscriptionOverview } from '@cosmospos/types';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';
 import { Badge } from '../../../../components/ui/badge';
@@ -107,7 +107,7 @@ export default function SubscriptionPage() {
     <>
       <PageHeader
         title="Abonelik"
-        description="Paketiniz, kullanım limitleriniz ve faturalarınız. Paket değişikliği talebiniz ORBITORA ekibi tarafından onaylanır."
+        description="Paketiniz, kullanım limitleriniz ve faturalarınız. Paket değişikliği talebiniz CosmosPos ekibi tarafından onaylanır."
       />
       {data.error ? (
         <ErrorState message={data.error.message} onRetry={data.reload} />
@@ -361,7 +361,7 @@ export default function SubscriptionPage() {
             )}
             <p className="border-t border-border px-5 py-3 text-xs text-muted">
               Online abonelik ödemesi henüz açık değil (entegrasyon bekliyor). Faturalar havale/EFT
-              ile ödenir ve ödeme ORBITORA ekibince kaydedilir.
+              ile ödenir ve ödeme CosmosPos ekibince kaydedilir.
             </p>
           </section>
 

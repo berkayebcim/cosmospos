@@ -2,8 +2,8 @@
 
 import { Users } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import type { TableView } from '@orbitora/types';
-import { FLOOR_COLUMNS, FLOOR_ROWS } from '@orbitora/validation';
+import type { TableView } from '@cosmospos/types';
+import { FLOOR_COLUMNS, FLOOR_ROWS } from '@cosmospos/validation';
 import { TABLE_STATUS_LABELS, TABLE_STATUS_TONES } from '../../lib/menu-labels';
 
 export type Placement = Pick<TableView, 'posX' | 'posY' | 'width' | 'height'>;

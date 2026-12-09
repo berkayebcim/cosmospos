@@ -12,12 +12,12 @@ import type {
   ExpenseView,
   FinancialReport,
   ReportBucket,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import type {
   expenseCreateSchema,
   expenseListQuerySchema,
   reportQuerySchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,

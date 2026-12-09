@@ -6,7 +6,7 @@ import type {
   StaffMenu,
   WaiterCallReason,
   WaiterCallView,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import {
   assertBranchAccess,
   assertCan,

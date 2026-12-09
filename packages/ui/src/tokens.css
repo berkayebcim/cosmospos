@@ -1,64 +1,99 @@
 /*
- * ORBITORA design tokens — light and dark themes.
- * Dark theme applies with prefers-color-scheme unless the user pinned
- * a theme via <html data-theme="light|dark">.
+ * CosmosPos design tokens: a white theme and a near-black dark theme.
+ * Dark applies with prefers-color-scheme until the user picks a theme
+ * (<html data-theme="light|dark">).
+ * `*-text` tokens are the same hues darkened or lightened until they are readable
+ * as text; the plain ones are for fills.
  */
 :root {
-  --orb-deep-navy: #172b3a;
-  --orb-emerald: #0f9d83;
+  --orb-ink: #07070a;
+  --orb-brand: #ff7800;
+  --orb-brand-blue: #0700ff;
+  --orb-brand-violet: #8f5bff;
 
-  --orb-background: #f5f7f8;
+  --orb-background: #fafafa;
   --orb-surface: #ffffff;
-  --orb-surface-muted: #eef2f4;
-  --orb-border: #dce3e7;
-  --orb-text-primary: #172b3a;
-  --orb-text-secondary: #64748b;
-  --orb-primary: #0f9d83;
-  --orb-primary-foreground: #ffffff;
-  --orb-sidebar: #172b3a;
-  --orb-sidebar-foreground: #e6edf1;
+  --orb-surface-muted: #f1f1f3;
+  --orb-border: #e4e4e7;
+  --orb-text-primary: #0a0a0a;
+  --orb-text-secondary: #62626c;
+  --orb-primary: #ff7800;
+  --orb-primary-foreground: #0a0a0a;
+  --orb-primary-text: #a84600;
+  --orb-sidebar: #ffffff;
+  --orb-sidebar-foreground: #0a0a0a;
 
-  --orb-success: #16a37a;
-  --orb-warning: #f4a340;
-  --orb-danger: #d9534f;
-  --orb-info: #3985c6;
+  --orb-success: #009966;
+  --orb-success-text: #00714b;
+  --orb-warning: #f0a800;
+  --orb-warning-text: #855600;
+  --orb-danger: #d93036;
+  --orb-danger-text: #bd2329;
+  --orb-info: #4a43ff;
+  --orb-info-text: #2a22e0;
+
+  /* Chart series, validated for colour-blind separation on each surface. */
+  --orb-series-1: #4a43ff;
+  --orb-series-2: #e86d00;
 
   --orb-radius-sm: 8px;
   --orb-radius-md: 12px;
   --orb-radius-lg: 16px;
-  --orb-shadow-sm: 0 1px 2px rgb(23 43 58 / 0.06), 0 1px 3px rgb(23 43 58 / 0.04);
-  --orb-shadow-md: 0 4px 12px rgb(23 43 58 / 0.08);
+  --orb-shadow-sm: 0 1px 2px rgb(10 10 10 / 0.05), 0 1px 3px rgb(10 10 10 / 0.04);
+  --orb-shadow-md: 0 4px 14px rgb(10 10 10 / 0.09);
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --orb-background: #0d1a24;
-    --orb-surface: #142533;
-    --orb-surface-muted: #1b3040;
-    --orb-border: #243b4c;
-    --orb-text-primary: #e6edf1;
-    --orb-text-secondary: #94a3b8;
-    --orb-primary: #19b597;
-    --orb-sidebar: #0a141c;
-    --orb-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --orb-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+    --orb-background: #070709;
+    --orb-surface: #0e0e12;
+    --orb-surface-muted: #1a1a21;
+    --orb-border: #24242b;
+    --orb-text-primary: #f4f4f6;
+    --orb-text-secondary: #9a9aa6;
+    --orb-primary-text: #ff8a1f;
+    --orb-sidebar: #0b0b0f;
+    --orb-sidebar-foreground: #f4f4f6;
+    --orb-success: #34d399;
+    --orb-success-text: #34d399;
+    --orb-warning: #febc2e;
+    --orb-warning-text: #febc2e;
+    --orb-danger: #d93d42;
+    --orb-danger-text: #ff6b6b;
+    --orb-info: #6f68ff;
+    --orb-info-text: #9c97ff;
+    --orb-series-1: #6f68ff;
+    --orb-series-2: #e86d00;
+    --orb-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --orb-shadow-md: 0 6px 20px rgb(0 0 0 / 0.55);
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --orb-background: #0d1a24;
-  --orb-surface: #142533;
-  --orb-surface-muted: #1b3040;
-  --orb-border: #243b4c;
-  --orb-text-primary: #e6edf1;
-  --orb-text-secondary: #94a3b8;
-  --orb-primary: #19b597;
-  --orb-sidebar: #0a141c;
-  --orb-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --orb-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --orb-background: #070709;
+  --orb-surface: #0e0e12;
+  --orb-surface-muted: #1a1a21;
+  --orb-border: #24242b;
+  --orb-text-primary: #f4f4f6;
+  --orb-text-secondary: #9a9aa6;
+  --orb-primary-text: #ff8a1f;
+  --orb-sidebar: #0b0b0f;
+  --orb-sidebar-foreground: #f4f4f6;
+  --orb-success: #34d399;
+  --orb-success-text: #34d399;
+  --orb-warning: #febc2e;
+  --orb-warning-text: #febc2e;
+  --orb-danger: #d93d42;
+  --orb-danger-text: #ff6b6b;
+  --orb-info: #6f68ff;
+  --orb-info-text: #9c97ff;
+  --orb-series-1: #6f68ff;
+  --orb-series-2: #e86d00;
+  --orb-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --orb-shadow-md: 0 6px 20px rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 

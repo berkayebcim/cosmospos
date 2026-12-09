@@ -17,7 +17,7 @@ import type {
   ServiceDeliveryView,
   ServiceTable,
   WaiterCallView,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { TakeOrder } from '../../../../components/service/take-order';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
@@ -40,7 +40,7 @@ import { errorMessage, useApi } from '../../../../lib/use-api';
 
 type Tab = 'tables' | 'ready' | 'calls';
 const POLL_MS = 5_000;
-const SOUND_KEY = 'orbitora:waiter-sound';
+const SOUND_KEY = 'cosmospos:waiter-sound';
 
 const CALL_LABELS: Record<WaiterCallView['reason'], string> = {
   waiter: 'Garson çağırıyor',

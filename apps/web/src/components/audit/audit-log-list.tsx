@@ -2,7 +2,7 @@
 
 import { FileClock } from 'lucide-react';
 import { useState } from 'react';
-import type { AuditLogView, Paginated } from '@orbitora/types';
+import type { AuditLogView, Paginated } from '@cosmospos/types';
 import { auditActionLabel, auditActionTone, auditSummary } from '../../lib/audit';
 import { formatDateTimeShort } from '../../lib/format';
 import { useApi } from '../../lib/use-api';

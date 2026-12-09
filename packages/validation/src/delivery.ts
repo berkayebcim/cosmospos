@@ -66,7 +66,7 @@ const deliveryInfo = z
   .transform((v) => v ?? null);
 
 /**
- * ORBITORA's signed generic delivery-order format. Official platform adapters
+ * CosmosPos's signed generic delivery-order format. Official platform adapters
  * translate their payloads into this shape; integrators may post it directly.
  */
 export const deliveryWebhookOrderSchema = z.object({

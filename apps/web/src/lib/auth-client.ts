@@ -1,6 +1,6 @@
 'use client';
 
-import type { ApiErrorBody, AuthenticatedResponse } from '@orbitora/types';
+import type { ApiErrorBody, AuthenticatedResponse } from '@cosmospos/types';
 import { apiBaseUrl } from './api';
 
 /**
@@ -69,7 +69,7 @@ async function doRefresh(): Promise<boolean> {
     const res = await fetch(`${baseUrl()}/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
-      headers: { 'X-Requested-With': 'orbitora' },
+      headers: { 'X-Requested-With': 'cosmospos' },
     });
     if (!res.ok) {
       clearSession();
@@ -87,7 +87,7 @@ export function refreshSession(): Promise<boolean> {
   inFlight ??= (async () => {
     try {
       if (typeof navigator !== 'undefined' && navigator.locks) {
-        return await navigator.locks.request('orbitora-refresh', doRefresh);
+        return await navigator.locks.request('cosmospos-refresh', doRefresh);
       }
       return await doRefresh();
     } finally {
@@ -124,7 +124,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
       headers: {
         accept: blob ? '*/*' : 'application/json',
         ...(body !== undefined && !isForm ? { 'content-type': 'application/json' } : {}),
-        ...(withCookie ? { 'X-Requested-With': 'orbitora' } : {}),
+        ...(withCookie ? { 'X-Requested-With': 'cosmospos' } : {}),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
       body: isForm ? (body as FormData) : body !== undefined ? JSON.stringify(body) : undefined,

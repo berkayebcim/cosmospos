@@ -43,5 +43,5 @@ CREATE UNIQUE INDEX "support_access_grants_one_open_request"
 -- Row level security (same policy as every tenant table, see *_row_level_security).
 ALTER TABLE "support_access_grants" ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON "support_access_grants"
-  USING (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant())
-  WITH CHECK (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant());
+  USING (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant())
+  WITH CHECK (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant());

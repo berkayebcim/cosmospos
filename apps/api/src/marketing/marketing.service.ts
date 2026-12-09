@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { z } from 'zod';
-import type { DemoRequestView, Paginated, PlanView } from '@orbitora/types';
+import type { DemoRequestView, Paginated, PlanView } from '@cosmospos/types';
 import type {
   demoRequestQuerySchema,
   demoRequestSchema,
   demoRequestUpdateSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

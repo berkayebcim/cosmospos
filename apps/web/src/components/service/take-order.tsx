@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Plus, Search, ShoppingBag } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import type { PublicProduct, StaffMenu } from '@orbitora/types';
+import type { PublicProduct, StaffMenu } from '@cosmospos/types';
 import { useCart } from '../guest/cart';
 import { CartSheet } from '../guest/cart-sheet';
 import { ProductSheet } from '../guest/product-sheet';

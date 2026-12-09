@@ -1,8 +1,8 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
-import type { Paginated } from '@orbitora/types';
-import { auditLogQuerySchema } from '@orbitora/validation';
+import type { Paginated } from '@cosmospos/types';
+import { auditLogQuerySchema } from '@cosmospos/validation';
 import { assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
 import { ApiZodQuery, ZodPipe } from '../common/zod.js';

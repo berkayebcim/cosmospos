@@ -8,8 +8,8 @@ const fontDir = path.join(path.dirname(require.resolve('geist/font/sans')), 'fon
 const FONT_REGULAR = path.join(fontDir, 'Geist-Regular.ttf');
 const FONT_BOLD = path.join(fontDir, 'Geist-Bold.ttf');
 
-const NAVY = '#172B3A';
-const EMERALD = '#0F9D83';
+const INK = '#0A0A0A';
+const ACCENT = '#A84600';
 
 export function qrPng(url: string, size = 768): Promise<Buffer> {
   // Error correction "M": robust against smudges on printed table cards.
@@ -18,7 +18,7 @@ export function qrPng(url: string, size = 768): Promise<Buffer> {
     errorCorrectionLevel: 'M',
     margin: 2,
     width: size,
-    color: { dark: NAVY, light: '#FFFFFF' },
+    color: { dark: INK, light: '#FFFFFF' },
   });
 }
 
@@ -40,7 +40,7 @@ export async function qrSheetPdf(
   const doc = new PDFDocument({
     size: 'A4',
     margin: 0,
-    info: { Title: `${restaurant} — ${branch} masa QR kodları`, Producer: 'ORBITORA' },
+    info: { Title: `${restaurant} — ${branch} masa QR kodları`, Producer: 'CosmosPos' },
   });
   doc.registerFont('regular', FONT_REGULAR);
   doc.registerFont('bold', FONT_BOLD);
@@ -71,7 +71,7 @@ export async function qrSheetPdf(
     doc.undash();
     doc.restore();
 
-    doc.font('bold').fontSize(13).fillColor(NAVY);
+    doc.font('bold').fontSize(13).fillColor(INK);
     doc.text(restaurant, x + 16, y + 16, {
       width: cardW - 32,
       align: 'center',
@@ -90,7 +90,7 @@ export async function qrSheetPdf(
     const png = await qrPng(card.url, 600);
     doc.image(png, x + (cardW - qrSize) / 2, y + 52, { width: qrSize, height: qrSize });
 
-    doc.font('bold').fontSize(18).fillColor(EMERALD);
+    doc.font('bold').fontSize(18).fillColor(ACCENT);
     doc.text(card.tableLabel, x + 16, y + 56 + qrSize, {
       width: cardW - 32,
       align: 'center',

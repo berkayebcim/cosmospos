@@ -24,7 +24,7 @@ import {
   productQuerySchema,
   productSchema,
   reorderSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
@@ -64,7 +64,7 @@ export class ProductsController {
   @Get('products/export')
   @RequirePermissions('menu.view')
   @Header('Content-Type', 'text/csv; charset=utf-8')
-  @Header('Content-Disposition', 'attachment; filename="orbitora-menu.csv"')
+  @Header('Content-Disposition', 'attachment; filename="cosmospos-menu.csv"')
   @Header('Cache-Control', 'no-store')
   export(@CurrentAuth() auth: AuthContext) {
     return this.csv.export(auth);

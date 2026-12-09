@@ -1,7 +1,7 @@
 import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import type { HealthCheckResult } from '@orbitora/types';
+import type { HealthCheckResult } from '@cosmospos/types';
 import { Public } from '../auth/decorators.js';
 import { HealthService } from './health.service.js';
 

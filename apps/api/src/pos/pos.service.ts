@@ -13,14 +13,14 @@ import type {
   PaymentListItem,
   PaymentView,
   PosPaymentMethod,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import type {
   checkDiscountSchema,
   checkListQuerySchema,
   dayCloseSchema,
   paymentCreateSchema,
   refundCreateSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { customerStats } from '../customers/customer-stats.js';
 import { AuditService } from '../audit/audit.service.js';
 import {

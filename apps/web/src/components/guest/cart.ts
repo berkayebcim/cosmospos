@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { PublicMenu } from '@orbitora/types';
+import type { PublicMenu } from '@cosmospos/types';
 
 export interface CartLine {
   key: string;
@@ -19,7 +19,7 @@ export interface CartLine {
   unitMinor: number;
 }
 
-const GUEST_KEY = 'orbitora:guest';
+const GUEST_KEY = 'cosmospos:guest';
 
 /** Random per-device id so a guest can follow their own orders. No personal data. */
 export function guestKey(): string {
@@ -66,7 +66,7 @@ export function menuUnitMinor(
 /** Cart kept per table in localStorage; lines for products no longer on the
  * menu are dropped and prices follow the menu (a campaign may start or end meanwhile). */
 export function useCart(token: string, menu: Pick<PublicMenu, 'products'> | null) {
-  const storageKey = `orbitora:cart:${token}`;
+  const storageKey = `cosmospos:cart:${token}`;
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loaded, setLoaded] = useState(false);
 

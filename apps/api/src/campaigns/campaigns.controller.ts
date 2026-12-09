@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
-import { campaignSchema, displayScreenSchema, displayTokenSchema } from '@orbitora/validation';
+import { campaignSchema, displayScreenSchema, displayTokenSchema } from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, Public, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';

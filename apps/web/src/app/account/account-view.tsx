@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import type { MeResponse, MfaEnrollmentStart, SessionView } from '@orbitora/types';
-import { BRAND } from '@orbitora/shared';
+import type { MeResponse, MfaEnrollmentStart, SessionView } from '@cosmospos/types';
+import { BRAND } from '@cosmospos/shared';
 import { Logo } from '../../components/brand/logo';
 import { RecoveryCodes } from '../../components/auth/recovery-codes';
 import { TotpSetup } from '../../components/auth/totp-setup';
@@ -122,7 +122,7 @@ export function AccountView() {
 function ProfileHeader({ me }: { me: MeResponse }) {
   return (
     <section className="flex flex-col gap-5 rounded-card-lg border border-border bg-surface p-6 shadow-card sm:flex-row sm:items-center">
-      <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[var(--orb-deep-navy)] text-xl font-semibold text-white">
+      <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-ink text-xl font-semibold text-white">
         {initials(me.user.fullName)}
       </div>
       <div className="min-w-0 flex-1 space-y-1">

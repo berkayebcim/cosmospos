@@ -49,8 +49,8 @@ describe('parseApiEnv', () => {
 
 describe('common schemas', () => {
   it('validates slugs', () => {
-    expect(slugSchema.safeParse('orbitora-demo').success).toBe(true);
-    expect(slugSchema.safeParse('Orbitora Demo').success).toBe(false);
+    expect(slugSchema.safeParse('cosmospos-demo').success).toBe(true);
+    expect(slugSchema.safeParse('CosmosPos Demo').success).toBe(false);
     expect(slugSchema.safeParse('-bad-').success).toBe(false);
   });
 

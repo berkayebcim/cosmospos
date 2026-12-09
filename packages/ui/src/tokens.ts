@@ -1,20 +1,22 @@
 /**
- * ORBITORA design tokens. CSS custom properties in tokens.css are the
+ * CosmosPos design tokens. CSS custom properties in tokens.css are the
  * runtime source; this object mirrors them for non-CSS consumers
  * (charts, PDF exports, emails).
  */
 export const colors = {
-  deepNavy: '#172B3A',
-  emerald: '#0F9D83',
-  background: '#F5F7F8',
+  ink: '#07070A',
+  brand: '#FF7800',
+  brandBlue: '#0700FF',
+  brandViolet: '#8F5BFF',
+  background: '#FAFAFA',
   surface: '#FFFFFF',
-  border: '#DCE3E7',
-  textPrimary: '#172B3A',
-  textSecondary: '#64748B',
-  success: '#16A37A',
-  warning: '#F4A340',
-  danger: '#D9534F',
-  info: '#3985C6',
+  border: '#E4E4E7',
+  textPrimary: '#0A0A0A',
+  textSecondary: '#62626C',
+  success: '#009966',
+  warning: '#F0A800',
+  danger: '#D93036',
+  info: '#4A43FF',
 } as const;
 
 /** 8px spacing scale. */

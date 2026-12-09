@@ -38,7 +38,7 @@ async function fingerprint(url) {
         WHERE n.nspname = 'public')::text AS constraints,
       (SELECT count(*) FROM pg_indexes WHERE schemaname = 'public')::text AS indexes,
       (SELECT count(*) FROM information_schema.role_table_grants
-        WHERE table_schema = 'public' AND grantee = 'orbitora_app')::text AS grants`);
+        WHERE table_schema = 'public' AND grantee = 'cosmospos_app')::text AS grants`);
     for (const [k, v] of Object.entries(rules.rows[0])) out[`kural: ${k}`] = v;
     return out;
   } finally {

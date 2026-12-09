@@ -44,10 +44,10 @@ ALTER TABLE expenses ADD CONSTRAINT expenses_void_complete
 
 -- Financial record: rows may be voided but never deleted.
 CREATE TRIGGER expenses_no_delete BEFORE DELETE ON expenses
-  FOR EACH ROW EXECUTE FUNCTION orbitora_forbid_delete();
+  FOR EACH ROW EXECUTE FUNCTION cosmospos_forbid_delete();
 
 -- Tenant isolation (same policy as every tenant table).
 ALTER TABLE expenses ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON expenses
-  USING (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant())
-  WITH CHECK (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant());
+  USING (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant())
+  WITH CHECK (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant());

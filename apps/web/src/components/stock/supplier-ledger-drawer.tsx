@@ -2,7 +2,7 @@
 
 import { Ban } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { SupplierLedger, SupplierTransactionType } from '@orbitora/types';
+import type { SupplierLedger, SupplierTransactionType } from '@cosmospos/types';
 import { api } from '../../lib/auth-client';
 import { todayIn } from '../../lib/business-date';
 import { PAYMENT_METHOD_LABELS } from '../../lib/menu-labels';

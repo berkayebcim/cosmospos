@@ -1,4 +1,4 @@
-import { ORDER_STATUSES } from '@orbitora/types';
+import { ORDER_STATUSES } from '@cosmospos/types';
 import { describe, expect, it } from 'vitest';
 import {
   canTransitionOrder,

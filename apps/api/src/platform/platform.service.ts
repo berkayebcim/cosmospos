@@ -5,13 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import type { Paginated } from '@orbitora/types';
+import type { Paginated } from '@cosmospos/types';
 import type {
   platformAuditQuerySchema,
   platformTenantCreateSchema,
   platformTenantQuerySchema,
   platformTenantUpdateSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import { SessionService } from '../auth/session.service.js';
@@ -59,7 +59,7 @@ function summary(t: TenantSummaryRow) {
   };
 }
 
-/** Platform (Orbit's Code) administration. Runs in system context, always audited. */
+/** Platform (Galaxy's Code) administration. Runs in system context, always audited. */
 @Injectable()
 export class PlatformService {
   constructor(

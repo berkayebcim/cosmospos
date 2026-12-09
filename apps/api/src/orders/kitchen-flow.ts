@@ -1,5 +1,5 @@
-import { canTransitionOrder, canTransitionTicket } from '@orbitora/shared';
-import type { KitchenTicketStatus, OrderStatus } from '@orbitora/types';
+import { canTransitionOrder, canTransitionTicket } from '@cosmospos/shared';
+import type { KitchenTicketStatus, OrderStatus } from '@cosmospos/types';
 import type { Tx } from '../prisma/prisma.service.js';
 
 /** Standard stations created for a branch that has none (same set as the demo seed). */

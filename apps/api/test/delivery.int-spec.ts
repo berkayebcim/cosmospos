@@ -24,8 +24,8 @@ describe('Delivery platform channels (integration)', () => {
 
   const sign = (body: string, ts = Math.floor(Date.now() / 1000), key = secret) => ({
     'content-type': 'application/json',
-    'x-orbitora-timestamp': String(ts),
-    'x-orbitora-signature': `sha256=${createHmac('sha256', key).update(`${ts}.${body}`).digest('hex')}`,
+    'x-cosmospos-timestamp': String(ts),
+    'x-cosmospos-signature': `sha256=${createHmac('sha256', key).update(`${ts}.${body}`).digest('hex')}`,
   });
   const hook = (body: object, headers?: Record<string, string>) => {
     const raw = JSON.stringify(body);

@@ -2,7 +2,7 @@
 
 import { Banknote, CalendarCheck, CircleAlert, Receipt, RotateCcw, Wallet } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { DaySummary } from '@orbitora/types';
+import type { DaySummary } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';

@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { MeResponse } from '@orbitora/types';
+import type { MeResponse } from '@cosmospos/types';
 import { api, ApiError, logout, onSessionChange, refreshSession } from '../../lib/auth-client';
 import { Alert } from '../ui/alert';
 import { Spinner } from '../ui/spinner';

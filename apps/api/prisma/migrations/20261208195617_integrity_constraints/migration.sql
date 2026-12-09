@@ -1,5 +1,5 @@
 -- ============================================================================
--- ORBITORA integrity constraints that Prisma schema language cannot express.
+-- CosmosPos integrity constraints that Prisma schema language cannot express.
 -- Keep in sync with docs/database/DATABASE.md §"Veritabanı seviyesinde kurallar".
 -- ============================================================================
 
@@ -11,18 +11,18 @@
 -- TRUNCATE is not covered by row triggers; the production application role
 -- must not hold TRUNCATE privilege (see docs/security/SECURITY.md).
 
-CREATE OR REPLACE FUNCTION orbitora_forbid_delete() RETURNS trigger
+CREATE OR REPLACE FUNCTION cosmospos_forbid_delete() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-  RAISE EXCEPTION 'ORBITORA: rows in % are permanent financial/audit records and cannot be deleted', TG_TABLE_NAME
+  RAISE EXCEPTION 'CosmosPos: rows in % are permanent financial/audit records and cannot be deleted', TG_TABLE_NAME
     USING ERRCODE = 'restrict_violation';
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION orbitora_forbid_update() RETURNS trigger
+CREATE OR REPLACE FUNCTION cosmospos_forbid_update() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-  RAISE EXCEPTION 'ORBITORA: rows in % are immutable ledger entries; write a compensating entry instead', TG_TABLE_NAME
+  RAISE EXCEPTION 'CosmosPos: rows in % are immutable ledger entries; write a compensating entry instead', TG_TABLE_NAME
     USING ERRCODE = 'restrict_violation';
 END;
 $$;
@@ -36,8 +36,8 @@ BEGIN
     'payment_transactions', 'order_status_history', 'stock_movements',
     'audit_logs', 'check_adjustments', 'day_closures'
   ] LOOP
-    EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION orbitora_forbid_update()', t || '_no_update', t);
-    EXECUTE format('CREATE TRIGGER %I BEFORE DELETE ON %I FOR EACH ROW EXECUTE FUNCTION orbitora_forbid_delete()', t || '_no_delete', t);
+    EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION cosmospos_forbid_update()', t || '_no_update', t);
+    EXECUTE format('CREATE TRIGGER %I BEFORE DELETE ON %I FOR EACH ROW EXECUTE FUNCTION cosmospos_forbid_delete()', t || '_no_delete', t);
   END LOOP;
 
   -- Permanent records (status may change, rows may not disappear)
@@ -45,7 +45,7 @@ BEGIN
     'payments', 'refunds', 'subscription_invoices', 'orders', 'order_items',
     'order_item_modifiers', 'checks', 'check_items', 'webhook_events'
   ] LOOP
-    EXECUTE format('CREATE TRIGGER %I BEFORE DELETE ON %I FOR EACH ROW EXECUTE FUNCTION orbitora_forbid_delete()', t || '_no_delete', t);
+    EXECUTE format('CREATE TRIGGER %I BEFORE DELETE ON %I FOR EACH ROW EXECUTE FUNCTION cosmospos_forbid_delete()', t || '_no_delete', t);
   END LOOP;
 END;
 $$;

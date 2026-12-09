@@ -10,7 +10,7 @@ describe('isGuessablePassword', () => {
     'Galatasaray1905',
     'aaaaaaaaaaaa',
     'abcabcabcabc',
-    'orbitora2026!',
+    'cosmospos2026!',
     'restoran1234',
     'Password2026!!',
   ])('rejects %s', (p) => expect(isGuessablePassword(p)).toBe(true));

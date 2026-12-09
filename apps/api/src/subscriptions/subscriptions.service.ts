@@ -19,7 +19,7 @@ import type {
   SubscriptionStatus,
   SubscriptionView,
   TenantSubscriptionOverview,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import type {
   invoiceCreateSchema,
   invoicePaidSchema,
@@ -27,7 +27,7 @@ import type {
   planUpdateSchema,
   platformSubscriptionQuerySchema,
   platformSubscriptionUpdateSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
@@ -736,7 +736,7 @@ export class SubscriptionsService implements OnModuleInit, OnModuleDestroy {
       const sub = await this.latest(tx, tenantId);
       if (!sub) throw new NotFoundException('Abonelik bulunamadı.');
       const year = new Date().getUTCFullYear();
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('orbitora.invoice_number'))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('cosmospos.invoice_number'))`;
       const seq =
         (await tx.subscriptionInvoice.count({
           where: { number: { startsWith: `ORB-${year}-` } },

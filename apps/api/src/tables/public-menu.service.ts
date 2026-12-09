@@ -1,6 +1,6 @@
 import { campaignPrice, runningCampaigns } from '../campaigns/campaign-pricing.js';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { PublicMenu, PublicProduct, StockStatus } from '@orbitora/types';
+import type { PublicMenu, PublicProduct, StockStatus } from '@cosmospos/types';
 import { MEDIA_SELECT, mediaRef } from '../files/files.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { isOpenNow } from './opening-hours.js';

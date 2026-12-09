@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@orbitora/types';
+import type { OrderStatus } from '@cosmospos/types';
 import type { Tx } from '../prisma/prisma.service.js';
 
 /**

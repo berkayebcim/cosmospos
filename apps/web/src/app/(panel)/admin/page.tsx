@@ -18,7 +18,7 @@ import type {
   PlatformMetrics,
   PlatformTenantSummary,
   SupportAccessView,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { useSession } from '../../../components/session/session-provider';
 import { Badge, StatusPill } from '../../../components/ui/badge';
 import { BarChart } from '../../../components/ui/chart';

@@ -2,7 +2,7 @@
 
 import { ConciergeBell, Receipt } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import type { GuestCallView, WaiterCallReason } from '@orbitora/types';
+import type { GuestCallView, WaiterCallReason } from '@cosmospos/types';
 import { apiBaseUrl } from '../../lib/api';
 import { useToast } from '../ui/overlay';
 import { guestKey } from './cart';

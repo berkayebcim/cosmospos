@@ -2,7 +2,7 @@
 
 import { Clock, MapPin, Pencil, Phone, Plus, Receipt, Store } from 'lucide-react';
 import { useState } from 'react';
-import type { BranchView, TenantProfile } from '@orbitora/types';
+import type { BranchView, TenantProfile } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { StatusPill } from '../../../../components/ui/badge';

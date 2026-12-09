@@ -3,8 +3,8 @@
 import { Building2, CreditCard } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import type { TenantProfile } from '@orbitora/types';
-import { tenantSettingsUpdateSchema } from '@orbitora/validation';
+import type { TenantProfile } from '@cosmospos/types';
+import { tenantSettingsUpdateSchema } from '@cosmospos/validation';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';
 import { Badge, StatusPill } from '../../../../components/ui/badge';

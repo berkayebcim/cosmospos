@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import type { ProductDetail } from '@orbitora/types';
+import type { ProductDetail } from '@cosmospos/types';
 import { ProductEditor } from '../../../../../components/menu/product-editor';
 import { useSession } from '../../../../../components/session/session-provider';
 import {

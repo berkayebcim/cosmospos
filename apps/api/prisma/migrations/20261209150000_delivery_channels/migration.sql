@@ -123,7 +123,7 @@ ALTER TABLE "delivery_channels" ADD CONSTRAINT "delivery_channels_commission_ran
 
 -- Status updates owed to platforms are an audit trail: never deleted.
 CREATE TRIGGER delivery_outbox_no_delete BEFORE DELETE ON delivery_outbox
-  FOR EACH ROW EXECUTE FUNCTION orbitora_forbid_delete();
+  FOR EACH ROW EXECUTE FUNCTION cosmospos_forbid_delete();
 
 DO $$
 DECLARE
@@ -132,7 +132,7 @@ BEGIN
   FOREACH t IN ARRAY ARRAY['delivery_channels', 'delivery_product_maps', 'delivery_outbox'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format(
-      'CREATE POLICY tenant_isolation ON %I USING (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant()) WITH CHECK (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant())',
+      'CREATE POLICY tenant_isolation ON %I USING (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant()) WITH CHECK (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant())',
       t
     );
   END LOOP;

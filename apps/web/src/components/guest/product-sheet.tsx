@@ -2,7 +2,7 @@
 
 import { AlertTriangle, Check, Clock } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { PublicModifierGroup, PublicProduct } from '@orbitora/types';
+import type { PublicModifierGroup, PublicProduct } from '@cosmospos/types';
 import { mediaSrc } from '../../lib/media';
 import { formatMoney } from '../../lib/money';
 import type { CartLine } from './cart';

@@ -2,7 +2,7 @@ import { applyDecorators, BadRequestException, type PipeTransform } from '@nestj
 import { ApiBody, ApiQuery } from '@nestjs/swagger';
 import { z } from 'zod';
 
-/** Validates and transforms input with a shared Zod schema from @orbitora/validation. */
+/** Validates and transforms input with a shared Zod schema from @cosmospos/validation. */
 export class ZodPipe<T extends z.ZodType> implements PipeTransform<unknown, z.infer<T>> {
   constructor(private readonly schema: T) {}
 

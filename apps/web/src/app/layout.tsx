@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import { Inter } from 'next/font/google';
-import { BRAND } from '@orbitora/shared';
+import { BRAND } from '@cosmospos/shared';
 import { THEME_INIT_SCRIPT } from '../lib/theme';
 import { ToastProvider } from '../components/ui/overlay';
 import './globals.css';
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F5F7F8' },
-    { media: '(prefers-color-scheme: dark)', color: '#0D1A24' },
+    { media: '(prefers-color-scheme: light)', color: '#FAFAFA' },
+    { media: '(prefers-color-scheme: dark)', color: '#070709' },
   ],
 };
 

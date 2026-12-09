@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PERMISSIONS } from '@orbitora/shared';
+import { PERMISSIONS } from '@cosmospos/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ALL_BRANCHES, type AuthContext } from './auth-context.js';
 import type { AccessTokenClaims } from './access-token.service.js';

@@ -3,7 +3,7 @@
 import { LifeBuoy } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import type { SupportAccessView } from '@orbitora/types';
+import type { SupportAccessView } from '@cosmospos/types';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';
 import { Button } from '../../../../components/ui/button';

@@ -1,7 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { AllergenPresence, InventoryItemView, StockUnit, SupplierView } from '@orbitora/types';
+import type {
+  AllergenPresence,
+  InventoryItemView,
+  StockUnit,
+  SupplierView,
+} from '@cosmospos/types';
 import { Button } from '../ui/button';
 import { Segmented } from '../ui/data';
 import { FormField, Input, Select, Switch, Textarea } from '../ui/form';

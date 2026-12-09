@@ -1,8 +1,8 @@
 {
-  "name": "@orbitora/types",
+  "name": "@cosmospos/types",
   "version": "0.1.0",
   "private": true,
-  "description": "Shared domain types and enums for ORBITORA (database-independent).",
+  "description": "Shared domain types and enums for CosmosPos (database-independent).",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -19,6 +19,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@orbitora/config": "0.1.0"
+    "@cosmospos/config": "0.1.0"
   }
 }

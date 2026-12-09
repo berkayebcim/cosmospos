@@ -40,7 +40,7 @@ Hepsi bu makinede, gerçek PostgreSQL 18.7'ye karşı çalıştırıldı.
 | Vitest + Oxc decorator metadata             | SWC native modülü bu Windows ortamında yüklenemedi; Oxc yerleşik ve native bağımlılık gerektirmiyor                  |
 | Test kurulumu yıkıcı değil                  | Prisma, AI ajanlarının `migrate reset` çalıştırmasını onaysız engelliyor; testler tekrar çalıştırılabilir tasarlandı |
 | Seed kullanıcıları parolasız                | Varsayılan parola güvenlik açığıdır; davet akışı Faz 2'de                                                            |
-| Paket fiyatları 0 (demo)                    | Ticari fiyat Orbit's Code kararıdır; panelden girilir                                                                |
+| Paket fiyatları 0 (demo)                    | Ticari fiyat Galaxy's Code kararıdır; panelden girilir                                                               |
 
 ## Eksik işler / bilinen sınırlamalar
 
@@ -51,7 +51,7 @@ Hepsi bu makinede, gerçek PostgreSQL 18.7'ye karşı çalıştırıldı.
 - `npm audit --omit=dev`: Prisma CLI → `effect` zincirinde 3 "high" bulgu (yalnızca CLI/geliştirme aracı; çalışma zamanı imajında yok). Ayrıntı: `SECURITY.md` §5.
 - Kimlik doğrulama, RBAC guard'ları, RLS, rate limiting → Faz 2.
 
-## Dış karar bekleyenler (Orbit's Code)
+## Dış karar bekleyenler (Galaxy's Code)
 
 Ödeme kuruluşu, domainler, barındırma sağlayıcısı/bölgesi, KVKK metinleri, mali belge (e-Arşiv/ÖKC) yaklaşımı, paket fiyatları. Bunlar olmadan ilgili fazlarda sandbox/yapılandırılabilir altyapı kullanılır.
 

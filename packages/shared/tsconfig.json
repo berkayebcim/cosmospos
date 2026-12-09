@@ -1,5 +1,5 @@
 {
-  "extends": "@orbitora/config/tsconfig/library.json",
+  "extends": "@cosmospos/config/tsconfig/library.json",
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",

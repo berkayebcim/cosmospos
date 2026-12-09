@@ -2,7 +2,7 @@
 
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { InventoryItemView, RecipeDetail } from '@orbitora/types';
+import type { InventoryItemView, RecipeDetail } from '@cosmospos/types';
 import { Button } from '../ui/button';
 import { FormField, Input, Select } from '../ui/form';
 import { Drawer, useToast } from '../ui/overlay';

@@ -18,7 +18,7 @@ import type {
   ShiftView,
   TenantProfile,
   TenantUserView,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { useBranches } from '../../../components/shell/branch-context';
 import { useSession } from '../../../components/session/session-provider';
 import { UsageMeter } from '../../../components/ui/chart';
@@ -339,7 +339,7 @@ export function Overview() {
               <div className="space-y-1">
                 <p className="text-sm font-semibold">Verileriniz yalnızca işletmenize ait</p>
                 <p className="text-xs leading-relaxed text-muted">
-                  Orbit&apos;s Code destek ekibi verilerinizi ancak sizin onayladığınız, süreli bir
+                  Galaxy&apos;s Code destek ekibi verilerinizi ancak sizin onayladığınız, süreli bir
                   destek erişimiyle görebilir. Her erişim denetim kayıtlarına yazılır.
                 </p>
                 {can('tenant.settings.manage') ? (

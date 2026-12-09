@@ -1,4 +1,4 @@
-# ORBITORA — Online Sipariş Platformları
+# CosmosPos — Online Sipariş Platformları
 
 > Durum: Kanal yönetimi, ürün eşleştirme, imzalı sipariş girişi (webhook), elle sipariş girişi, kabul/ret, mutfak ve stok akışı, kurye teslimi ve platform ön ödemesinin gelir kaydı **çalışıyor**. **Resmî platform API bağlantıları: entegrasyon bekliyor.** Platformlar sipariş API'lerini yalnızca onaylı entegrasyon ortaklarına açıyor. Bu yüzden tahmine dayalı ya da resmî olmayan bir API çağrısı yazılmadı ve sahte sipariş üretilmiyor.
 
@@ -30,8 +30,8 @@ Platform siparişi
 
 Başlıklar:
 
-- `X-Orbitora-Timestamp: <unix saniye>`
-- `X-Orbitora-Signature: sha256=<hex HMAC-SHA256(kanal anahtarı, "<timestamp>.<ham gövde>")>`
+- `X-CosmosPos-Timestamp: <unix saniye>`
+- `X-CosmosPos-Signature: sha256=<hex HMAC-SHA256(kanal anahtarı, "<timestamp>.<ham gövde>")>`
 
 5 dakikadan eski istekler, bilinmeyen kanallar ve yanlış imzalar aynı 401 yanıtını alır (kanal tahmin edilemez). Kapalı kanal 503 döner.
 
@@ -70,8 +70,8 @@ Anahtar kanal oluşturulurken **bir kez** gösterilir. Şifreli (AES-256-GCM, ka
 
 İki katman vardır:
 
-- **ORBIT'S CODE:** POS/entegrasyon ortağı olarak başvurur. Bu bir kez yapılır ve tüm restoranlar için geçerlidir.
-- **Her restoran:** kendi mağaza kodunu ve (platform istiyorsa) API bilgilerini kendi satıcı panelinden alıp ORBITORA'ya girer.
+- **Galaxy's Code:** POS/entegrasyon ortağı olarak başvurur. Bu bir kez yapılır ve tüm restoranlar için geçerlidir.
+- **Her restoran:** kendi mağaza kodunu ve (platform istiyorsa) API bilgilerini kendi satıcı panelinden alıp CosmosPos'a girer.
 
 | Platform                    | Ortaklık yolu                                                                                                                                                                                                                                                                         | Restorandan istenen                                                                        | Kaynak                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |

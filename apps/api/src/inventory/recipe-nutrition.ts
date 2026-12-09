@@ -1,4 +1,4 @@
-import type { NutrientValues } from '@orbitora/types';
+import type { NutrientValues } from '@cosmospos/types';
 
 export const NUTRIENT_KEYS = [
   'energyKcal',

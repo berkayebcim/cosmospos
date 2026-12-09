@@ -1,5 +1,5 @@
 // ============================================================================
-// ORBITORA — Restaurant Management Platform · A product by Orbit's Code
+// CosmosPos — Restaurant Management Platform · A product by Galaxy's Code
 // PostgreSQL schema (Prisma 7)
 //
 // Conventions
@@ -443,7 +443,7 @@ model Tenant {
   legalName     String?      @map("legal_name") @db.VarChar(200)
   status        TenantStatus @default(trial)
   isDemo        Boolean      @default(false) @map("is_demo")
-  /// Branding shown on the guest menu: logo file, primary color, hide ORBITORA signature (white-label).
+  /// Branding shown on the guest menu: logo file, primary color, hide CosmosPos signature (white-label).
   branding      Json         @default("{}")
   settings      Json         @default("{}")
   suspendedAt   DateTime?    @map("suspended_at") @db.Timestamptz(3)
@@ -506,7 +506,7 @@ model Subscription {
   @@map("subscriptions")
 }
 
-/// SaaS billing (Orbit's Code <- restaurant). Kept strictly separate from
+/// SaaS billing (Galaxy's Code <- restaurant). Kept strictly separate from
 /// guest food payments (`payments`). Append-only financial record.
 model SubscriptionInvoice {
   id                String        @id @default(uuid(7)) @db.Uuid
@@ -1501,7 +1501,7 @@ model CheckAdjustment {
 /// Guest food payments. Each tender is its own row
 /// (300 cash + 400 card + 300 online = 3 rows). Never deleted.
 /// card_manual = card collected on a standalone terminal and RECORDED here;
-/// ORBITORA does not claim automatic capture without device integration.
+/// CosmosPos does not claim automatic capture without device integration.
 model Payment {
   id                String        @id @default(uuid(7)) @db.Uuid
   tenantId          String        @map("tenant_id") @db.Uuid
@@ -1952,7 +1952,7 @@ model Integration {
   @@map("integrations")
 }
 
-/// Landing page demo requests (leads for Orbit's Code).
+/// Landing page demo requests (leads for Galaxy's Code).
 model DemoRequest {
   id            String            @id @default(uuid(7)) @db.Uuid
   fullName      String            @map("full_name") @db.VarChar(120)

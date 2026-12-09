@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import type { ProductImportResult, ProductImportRowResult } from '@orbitora/types';
-import { productSchema } from '@orbitora/validation';
+import type { ProductImportResult, ProductImportRowResult } from '@cosmospos/types';
+import { productSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { BranchStockRow } from '@orbitora/types';
+import type { BranchStockRow } from '@cosmospos/types';
 import { useBranches } from '../shell/branch-context';
 import { Button } from '../ui/button';
 import { FormField, Input, Select, Textarea } from '../ui/form';

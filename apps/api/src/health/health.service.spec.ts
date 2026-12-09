@@ -9,7 +9,7 @@ describe('HealthService', () => {
   it('reports ok when the database answers', async () => {
     const result = await new HealthService(fakePrisma(async () => [{ '?column?': 1 }])).check();
     expect(result.status).toBe('ok');
-    expect(result.service).toBe('orbitora-api');
+    expect(result.service).toBe('cosmospos-api');
     expect(result.checks.database.status).toBe('up');
     expect(result.checks.database.latencyMs).toBeGreaterThanOrEqual(0);
   });

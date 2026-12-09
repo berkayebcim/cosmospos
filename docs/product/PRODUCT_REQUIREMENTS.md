@@ -1,32 +1,32 @@
-# ORBITORA — Ürün Gereksinimleri (PRD)
+# CosmosPos — Ürün Gereksinimleri (PRD)
 
-> **ORBITORA** — Restaurant Management Platform · _Your restaurant. In orbit._
-> A product by **Orbit's Code**
+> **CosmosPos** — Restaurant Management Platform · _Your restaurant. In orbit._
+> A product by **Galaxy's Code**
 
 | Alan           | Değer                                              |
 | -------------- | -------------------------------------------------- |
 | Doküman sürümü | 1.0 (Faz 1)                                        |
 | Durum          | Onaylanmış taslak — fazlar ilerledikçe güncellenir |
-| Sahip          | Orbit's Code ürün ekibi                            |
+| Sahip          | Galaxy's Code ürün ekibi                           |
 
 ## 1. Ürün özeti
 
-ORBITORA; restoran, kafe, lokanta, otel F&B ve benzeri işletmelerin QR menüden siparişe, mutfaktan garsona, kasadan stok ve raporlamaya kadar bütün operasyonunu tek platformda birleştiren, çok kiracılı (multi-tenant) bir SaaS ürünüdür.
+CosmosPos; restoran, kafe, lokanta, otel F&B ve benzeri işletmelerin QR menüden siparişe, mutfaktan garsona, kasadan stok ve raporlamaya kadar bütün operasyonunu tek platformda birleştiren, çok kiracılı (multi-tenant) bir SaaS ürünüdür.
 
 Konumlandırma cümlesi: _Restoranınızın tüm operasyonu tek yörüngede._
 
 ## 2. Hedef kullanıcılar ve personalar
 
-| Persona                       | Uygulama                     | Ana ihtiyaç                                                           |
-| ----------------------------- | ---------------------------- | --------------------------------------------------------------------- |
-| Platform Admin (Orbit's Code) | Platform paneli              | Kiracıları, paketleri, abonelikleri ve sistem sağlığını yönetmek      |
-| Restoran Sahibi               | Restoran paneli              | Tüm şubeleri tek yerden görmek, ciro/kârlılık takibi                  |
-| Müdür / Şube Müdürü           | Restoran paneli              | Menü, masa, personel, vardiya, stok yönetimi                          |
-| Kasa                          | POS ekranı                   | Hızlı adisyon, tahsilat, hesap bölme, gün sonu                        |
-| Mutfak Sorumlusu / Personeli  | KDS                          | Siparişi doğru istasyonda görmek, kabul/hazırlık/hazır akışı          |
-| Garson                        | Garson ekranı (mobil/tablet) | Masaları, hazır ürünleri, çağrıları görmek; teslim almak/servis etmek |
-| Stok Sorumlusu                | Restoran paneli              | Malzeme, reçete, sayım, fire, transfer                                |
-| Misafir (son müşteri)         | QR menü (tarayıcı)           | Uygulama indirmeden menü, alerjen, sipariş, ödeme, takip              |
+| Persona                        | Uygulama                     | Ana ihtiyaç                                                           |
+| ------------------------------ | ---------------------------- | --------------------------------------------------------------------- |
+| Platform Admin (Galaxy's Code) | Platform paneli              | Kiracıları, paketleri, abonelikleri ve sistem sağlığını yönetmek      |
+| Restoran Sahibi                | Restoran paneli              | Tüm şubeleri tek yerden görmek, ciro/kârlılık takibi                  |
+| Müdür / Şube Müdürü            | Restoran paneli              | Menü, masa, personel, vardiya, stok yönetimi                          |
+| Kasa                           | POS ekranı                   | Hızlı adisyon, tahsilat, hesap bölme, gün sonu                        |
+| Mutfak Sorumlusu / Personeli   | KDS                          | Siparişi doğru istasyonda görmek, kabul/hazırlık/hazır akışı          |
+| Garson                         | Garson ekranı (mobil/tablet) | Masaları, hazır ürünleri, çağrıları görmek; teslim almak/servis etmek |
+| Stok Sorumlusu                 | Restoran paneli              | Malzeme, reçete, sayım, fire, transfer                                |
+| Misafir (son müşteri)          | QR menü (tarayıcı)           | Uygulama indirmeden menü, alerjen, sipariş, ödeme, takip              |
 
 ## 3. Uygulama alanları
 
@@ -95,7 +95,7 @@ Ayrıntılı gereksinimler ana prompt'taki 05–19 numaralı bölümlerdir. Aşa
 
 ## 8. Dış karar gerektiren konular (tahmin yapılmayacak)
 
-Bu konularda Orbit's Code'dan bilgi/karar beklenir; o zamana kadar sandbox/adaptör arayüzü kullanılır:
+Bu konularda Galaxy's Code'dan bilgi/karar beklenir; o zamana kadar sandbox/adaptör arayüzü kullanılır:
 
 1. **Ödeme kuruluşu** (ör. iyzico, PayTR, Param, Sipay vb. — TCMB lisanslı) ve sözleşme/API anahtarları.
 2. **Domain** adları ve DNS/TLS sağlayıcısı.
@@ -104,7 +104,7 @@ Bu konularda Orbit's Code'dan bilgi/karar beklenir; o zamana kadar sandbox/adapt
 5. **Barındırma** sağlayıcısı ve bölge (KVKK yurt dışı aktarım değerlendirmesiyle birlikte).
 6. **E-posta / SMS** sağlayıcısı.
 
-> ORBITORA hiçbir yerde hukuki uyumluluk garantisi vermez; dokümanlar teknik önlemleri tarif eder.
+> CosmosPos hiçbir yerde hukuki uyumluluk garantisi vermez; dokümanlar teknik önlemleri tarif eder.
 
 ## 9. Başarı metrikleri
 

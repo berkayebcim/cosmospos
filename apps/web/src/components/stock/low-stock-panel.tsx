@@ -3,7 +3,7 @@
 import { AlertTriangle, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { BranchStock } from '@orbitora/types';
+import type { BranchStock } from '@cosmospos/types';
 import { formatQty } from '../../lib/stock';
 import { useApi } from '../../lib/use-api';
 

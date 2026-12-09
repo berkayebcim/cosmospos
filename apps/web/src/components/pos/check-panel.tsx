@@ -11,7 +11,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CheckDetail, PaymentView } from '@orbitora/types';
+import type { CheckDetail, PaymentView } from '@cosmospos/types';
 import { useSession } from '../session/session-provider';
 import { Alert } from '../ui/alert';
 import { Badge } from '../ui/badge';

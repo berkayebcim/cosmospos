@@ -2,7 +2,7 @@
 
 import { FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
-import type { ProductImportResult } from '@orbitora/types';
+import type { ProductImportResult } from '@cosmospos/types';
 import { Alert } from '../../../../../components/ui/alert';
 import { Button } from '../../../../../components/ui/button';
 import { Modal } from '../../../../../components/ui/overlay';

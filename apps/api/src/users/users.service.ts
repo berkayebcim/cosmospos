@@ -6,12 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import type { TokenLinkResponse } from '@orbitora/types';
+import type { TokenLinkResponse } from '@cosmospos/types';
 import type {
   inviteUserSchema,
   roleAssignmentSchema,
   updateUserSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertCan,

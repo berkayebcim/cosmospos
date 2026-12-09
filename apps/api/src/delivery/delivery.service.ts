@@ -18,15 +18,15 @@ import type {
   DeliveryInfo,
   DeliveryMappingRow,
   DeliveryProvider,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import type {
   deliveryChannelCreateSchema,
   deliveryChannelUpdateSchema,
   deliveryManualOrderSchema,
   deliveryMappingSaveSchema,
   deliveryWebhookOrderSchema,
-} from '@orbitora/validation';
-import { deliveryWebhookSchema } from '@orbitora/validation';
+} from '@cosmospos/validation';
+import { deliveryWebhookSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,
@@ -375,8 +375,8 @@ export class DeliveryService {
   // --- order intake ----------------------------------------------------------------------
 
   /**
-   * Signed ORBITORA webhook: `X-Orbitora-Timestamp` (unix seconds) and
-   * `X-Orbitora-Signature: sha256=<hex HMAC of "timestamp.rawBody" with the channel secret>`.
+   * Signed CosmosPos webhook: `X-CosmosPos-Timestamp` (unix seconds) and
+   * `X-CosmosPos-Signature: sha256=<hex HMAC of "timestamp.rawBody" with the channel secret>`.
    */
   async webhook(
     channelId: string,

@@ -10,8 +10,8 @@ import type {
   MeResponse,
   MfaEnrollmentStart,
   SessionView,
-} from '@orbitora/types';
-import { BRAND } from '@orbitora/shared';
+} from '@cosmospos/types';
+import { BRAND } from '@cosmospos/shared';
 import { AuditService } from '../audit/audit.service.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { EntitlementsService } from '../tenancy/entitlements.service.js';
@@ -132,7 +132,7 @@ export class AuthService {
         meta,
       });
       throw new ForbiddenException(
-        'İşletme hesabı askıya alınmış. Lütfen ORBITORA destek ile iletişime geçin.',
+        'İşletme hesabı askıya alınmış. Lütfen CosmosPos destek ile iletişime geçin.',
       );
     }
 

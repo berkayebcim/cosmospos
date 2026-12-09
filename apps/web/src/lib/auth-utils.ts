@@ -1,4 +1,4 @@
-import { isGuessablePassword } from '@orbitora/validation';
+import { isGuessablePassword } from '@cosmospos/validation';
 /** Pure helpers shared by the auth pages (unit tested). */
 
 /** Only same-origin relative paths are allowed as post-login redirects. */
@@ -6,8 +6,8 @@ export function safeNextPath(raw: string | null | undefined, fallback = '/app'):
   if (!raw) return fallback;
   if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return fallback;
   try {
-    const url = new URL(raw, 'http://orbitora.invalid');
-    if (url.origin !== 'http://orbitora.invalid') return fallback;
+    const url = new URL(raw, 'http://cosmospos.invalid');
+    if (url.origin !== 'http://cosmospos.invalid') return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return fallback;
@@ -22,7 +22,7 @@ export interface PasswordCheck {
   ok: boolean;
 }
 
-/** Mirrors passwordSchema (@orbitora/validation): length over complexity. */
+/** Mirrors passwordSchema (@cosmospos/validation): length over complexity. */
 export function passwordChecks(password: string, confirmation: string): PasswordCheck[] {
   return [
     {

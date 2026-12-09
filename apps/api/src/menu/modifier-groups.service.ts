@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { z } from 'zod';
-import type { ModifierGroupView } from '@orbitora/types';
-import type { modifierGroupSchema } from '@orbitora/validation';
+import type { ModifierGroupView } from '@cosmospos/types';
+import type { modifierGroupSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

@@ -2,7 +2,7 @@
 
 import { ExternalLink, MonitorPlay, Pencil, Plus, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { CategoryView, DisplayMode, DisplayScreenView } from '@orbitora/types';
+import type { CategoryView, DisplayMode, DisplayScreenView } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';

@@ -2,8 +2,8 @@
 
 import { Download, RefreshCw, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import type { DiningAreaView, TableView } from '@orbitora/types';
-import { FLOOR_COLUMNS, FLOOR_ROWS, tableSchema } from '@orbitora/validation';
+import type { DiningAreaView, TableView } from '@cosmospos/types';
+import { FLOOR_COLUMNS, FLOOR_ROWS, tableSchema } from '@cosmospos/validation';
 import { api } from '../../lib/auth-client';
 import { downloadFile } from '../../lib/download';
 import { confirmDiscard } from '../../lib/forms';

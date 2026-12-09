@@ -1,4 +1,4 @@
-import type { SystemRoleKey } from '@orbitora/types';
+import type { SystemRoleKey } from '@cosmospos/types';
 
 export interface PermissionDefinition {
   key: string;

@@ -14,9 +14,9 @@ import EmbeddedPostgres from 'embedded-postgres';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const databaseDir = path.join(root, '.data', 'postgres');
 const port = Number(process.env.DEV_DB_PORT ?? 5433);
-const user = process.env.DEV_DB_USER ?? 'orbitora';
-const password = process.env.DEV_DB_PASSWORD ?? 'orbitora_dev_only';
-const databases = ['orbitora', 'orbitora_test', 'orbitora_shadow'];
+const user = process.env.DEV_DB_USER ?? 'cosmospos';
+const password = process.env.DEV_DB_PASSWORD ?? 'cosmospos_dev_only';
+const databases = ['cosmospos', 'cosmospos_test', 'cosmospos_shadow'];
 
 const pg = new EmbeddedPostgres({
   databaseDir,
@@ -45,8 +45,8 @@ for (const name of databases) {
   }
 }
 // Runtime role: not superuser, not owner, subject to row level security.
-const appRole = process.env.DEV_DB_APP_USER ?? 'orbitora_app';
-const appPassword = process.env.DEV_DB_APP_PASSWORD ?? 'orbitora_app_dev_only';
+const appRole = process.env.DEV_DB_APP_USER ?? 'cosmospos_app';
+const appPassword = process.env.DEV_DB_APP_PASSWORD ?? 'cosmospos_app_dev_only';
 const roleExists = await client.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [appRole]);
 if (!roleExists.rowCount) {
   await client.query(
@@ -58,7 +58,7 @@ const { rows } = await client.query('SHOW server_version');
 await client.end();
 
 console.log(`[dev-db] PostgreSQL ${rows[0].server_version} ready on localhost:${port}`);
-console.log(`[dev-db] DATABASE_URL=postgresql://${user}:***@localhost:${port}/orbitora`);
+console.log(`[dev-db] DATABASE_URL=postgresql://${user}:***@localhost:${port}/cosmospos`);
 
 let stopping = false;
 async function shutdown() {

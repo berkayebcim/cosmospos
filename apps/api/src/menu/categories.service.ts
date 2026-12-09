@@ -5,12 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import type { CategoryView } from '@orbitora/types';
+import type { CategoryView } from '@cosmospos/types';
 import type {
   categoryCreateSchema,
   categoryUpdateSchema,
   reorderSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

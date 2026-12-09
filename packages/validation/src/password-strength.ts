@@ -27,7 +27,7 @@ const COMMON_WORDS = [
   'istanbul',
   'ankara',
   'turkiye',
-  'orbitora',
+  'cosmospos',
   'restoran',
   'restaurant',
   'merhaba',

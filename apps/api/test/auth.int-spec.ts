@@ -79,7 +79,7 @@ describe('Authentication (integration)', () => {
       const unknown = await request(server)
         .post(`${API}/auth/login`)
         .set('X-Forwarded-For', freshIp())
-        .send({ email: `nobody-${Date.now()}@test.orbitora.local`, password: 'whatever-123' })
+        .send({ email: `nobody-${Date.now()}@test.cosmospos.local`, password: 'whatever-123' })
         .expect(401);
       expect(wrong.body.message).toBe(unknown.body.message);
     });
@@ -113,7 +113,7 @@ describe('Authentication (integration)', () => {
         const res = await request(server)
           .post(`${API}/auth/login`)
           .set('X-Forwarded-For', ip)
-          .send({ email: `ratelimit-${t.slug}@test.orbitora.local`, password: 'x' });
+          .send({ email: `ratelimit-${t.slug}@test.cosmospos.local`, password: 'x' });
         statuses.push(res.status);
       }
       expect(statuses.slice(0, 10).every((s) => s === 401)).toBe(true);
@@ -237,7 +237,7 @@ describe('Authentication (integration)', () => {
       const waiterRole = await db.role.findFirstOrThrow({
         where: { tenantId: null, key: 'waiter' },
       });
-      const email = `invited-${t.slug}@test.orbitora.local`;
+      const email = `invited-${t.slug}@test.cosmospos.local`;
       const invited = await request(server)
         .post(`${API}/users/invitations`)
         .set(bearer(accessToken))
@@ -395,7 +395,7 @@ describe('Authentication (integration)', () => {
         .post(`${API}/auth/mfa/setup`)
         .set(bearer(accessToken))
         .expect(200);
-      expect(setup.body.otpauthUri).toMatch(/^otpauth:\/\/totp\/ORBITORA/);
+      expect(setup.body.otpauthUri).toMatch(/^otpauth:\/\/totp\/CosmosPos/);
       await request(server)
         .post(`${API}/auth/mfa/activate`)
         .set(bearer(accessToken))

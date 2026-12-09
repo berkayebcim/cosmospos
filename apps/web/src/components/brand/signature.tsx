@@ -1,6 +1,6 @@
-import { BRAND } from '@orbitora/shared';
+import { BRAND } from '@cosmospos/shared';
 
-/** "Powered by Orbit's Code" (product chrome) or "A product by Orbit's Code" (marketing, about). */
+/** "Powered by Galaxy's Code" (product chrome) or "A product by Galaxy's Code" (marketing, about). */
 export function Signature({
   kind = 'poweredBy',
   className = '',

@@ -1,4 +1,4 @@
-import type { SupportAccessView } from '@orbitora/types';
+import type { SupportAccessView } from '@cosmospos/types';
 
 type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'primary';
 

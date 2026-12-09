@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
-# ORBITORA Web (Next.js standalone). Build context: repository root.
-#   docker build -f infra/docker/web.Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://api.example.com/api/v1 -t orbitora-web .
+# CosmosPos Web (Next.js standalone). Build context: repository root.
+#   docker build -f infra/docker/web.Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://api.example.com/api/v1 -t cosmospos-web .
 
 ARG NODE_IMAGE=node:24-bookworm-slim
 
@@ -25,7 +25,7 @@ ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
 COPY packages packages
 COPY apps/web apps/web
 RUN npm run build:packages \
- && npm run build -w @orbitora/web
+ && npm run build -w @cosmospos/web
 
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production \

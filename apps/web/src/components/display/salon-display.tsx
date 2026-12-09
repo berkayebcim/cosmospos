@@ -2,7 +2,7 @@
 
 import { ChefHat, CircleCheckBig } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import type { PublicDisplay, PublicDisplayOrder } from '@orbitora/types';
+import type { PublicDisplay, PublicDisplayOrder } from '@cosmospos/types';
 import { apiBaseUrl } from '../../lib/api';
 import { formatMoney } from '../../lib/money';
 
@@ -115,7 +115,7 @@ export function SalonDisplay({ token }: { token: string }) {
             title="Hazırlanıyor"
             icon={<ChefHat className="size-9" aria-hidden />}
             orders={d.preparing}
-            tone="text-slate-200"
+            tone="text-white/80"
           />
           <Column
             title="Hazır — teslim alabilirsiniz"
@@ -130,7 +130,7 @@ export function SalonDisplay({ token }: { token: string }) {
       )}
 
       {d.message ? (
-        <footer className="border-t border-white/10 px-10 py-5 text-center text-2xl text-slate-200">
+        <footer className="border-t border-white/10 px-10 py-5 text-center text-2xl text-white/80">
           {d.message}
         </footer>
       ) : null}
@@ -140,7 +140,7 @@ export function SalonDisplay({ token }: { token: string }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-[#0d1b26] text-white" data-theme="dark">
+    <div className="flex min-h-dvh flex-col bg-ink text-white" data-theme="dark">
       {children}
     </div>
   );
@@ -160,7 +160,7 @@ function Column({
   highlight?: boolean;
 }) {
   return (
-    <section className="flex flex-col bg-[#0d1b26] p-10" aria-label={title}>
+    <section className="flex flex-col bg-ink p-10" aria-label={title}>
       <h2 className={`mb-8 flex items-center gap-3 text-3xl font-semibold ${tone}`}>
         {icon}
         {title}
@@ -209,7 +209,7 @@ function MenuBoard({ data, slide }: { data: PublicDisplay; slide: number }) {
             {data.categories.map((c, i) => (
               <span
                 key={c.id}
-                className={`h-2 w-8 rounded-full ${i === slide ? 'bg-emerald-400' : 'bg-white/20'}`}
+                className={`h-2 w-8 rounded-full ${i === slide ? 'bg-[var(--orb-brand)]' : 'bg-white/20'}`}
               />
             ))}
           </div>
@@ -234,7 +234,7 @@ function MenuBoard({ data, slide }: { data: PublicDisplay; slide: number }) {
                 <div className="mt-1 line-clamp-2 text-base text-slate-400">{p.description}</div>
               ) : null}
               <div className="mt-2 flex flex-wrap items-baseline gap-3">
-                <span className="text-3xl font-bold text-emerald-300 tabular-nums">
+                <span className="text-3xl font-bold text-[var(--orb-brand)] tabular-nums">
                   {formatMoney(p.priceMinor, data.currency)}
                 </span>
                 {p.listPriceMinor !== null ? (

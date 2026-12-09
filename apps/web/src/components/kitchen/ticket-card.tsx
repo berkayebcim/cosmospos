@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Clock, Flame, MessageSquareText, Play, Printer } from 'lucide-react';
-import type { KitchenTicketView } from '@orbitora/types';
+import type { KitchenTicketView } from '@cosmospos/types';
 import { Button } from '../ui/button';
 
 export function elapsedMinutes(iso: string, now: number): number {
@@ -91,7 +91,7 @@ export function TicketCard({
             level === 'late'
               ? 'bg-danger text-white'
               : level === 'warning'
-                ? 'bg-warning text-navy'
+                ? 'bg-warning text-ink'
                 : 'bg-surface text-foreground'
           }`}
           title="Sipariş verildiğinden beri geçen süre"

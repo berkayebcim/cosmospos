@@ -1,10 +1,10 @@
 /**
- * ORBITORA seed.
+ * CosmosPos seed.
  *
  *  1. Reference data (idempotent, safe in every environment):
  *     allergens, permissions, system roles, plans + plan features.
  *  2. Demo data (development only, clearly marked is_demo / "DEMO"):
- *     "Orbitora Demo Restaurant" with two branches, tables, QR codes,
+ *     "CosmosPos Demo Restaurant" with two branches, tables, QR codes,
  *     kitchen stations, menu, inventory, recipes and staff users.
  *
  * Demo users are created WITHOUT passwords (status "invited"). Credentials are
@@ -13,7 +13,7 @@
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { config as loadEnv } from 'dotenv';
-import { PERMISSIONS, SYSTEM_ROLES, parseMajorToMinor } from '@orbitora/shared';
+import { PERMISSIONS, SYSTEM_ROLES, parseMajorToMinor } from '@cosmospos/shared';
 import { createPrismaClient } from '../src/prisma/create-prisma-client.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
 
@@ -55,7 +55,7 @@ interface PlanSeed {
   features: Record<string, { enabled?: boolean; limit?: number | null; text?: string }>;
 }
 
-// Prices are DEMO placeholders; Orbit's Code sets real prices from the platform panel.
+// Prices are DEMO placeholders; Galaxy's Code sets real prices from the platform panel.
 const PLANS: PlanSeed[] = [
   {
     code: 'starter',
@@ -207,7 +207,7 @@ async function seedReferenceData() {
 
   // Platform admin account (no password: activated via invitation in Phase 2).
   const adminEmail = (
-    process.env.SEED_PLATFORM_ADMIN_EMAIL ?? 'platform-admin@orbitora.local'
+    process.env.SEED_PLATFORM_ADMIN_EMAIL ?? 'platform-admin@cosmospos.local'
   ).toLowerCase();
   const platformRole = await prisma.role.findFirstOrThrow({
     where: { tenantId: null, key: 'platform_admin' },
@@ -215,7 +215,7 @@ async function seedReferenceData() {
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
     update: {},
-    create: { email: adminEmail, fullName: 'ORBITORA Platform Admin', status: 'invited' },
+    create: { email: adminEmail, fullName: 'CosmosPos Platform Admin', status: 'invited' },
   });
   const hasRole = await prisma.userRole.findFirst({
     where: { userId: admin.id, roleId: platformRole.id },
@@ -483,35 +483,35 @@ const RECIPES: { product: string; variant?: string; items: [string, string][] }[
 const STAFF = [
   {
     role: 'owner',
-    email: 'sahip@demo.orbitora.local',
+    email: 'sahip@demo.cosmospos.local',
     first: 'Demo',
     last: 'Restoran Sahibi',
     branch: null,
   },
   {
     role: 'manager',
-    email: 'mudur@demo.orbitora.local',
+    email: 'mudur@demo.cosmospos.local',
     first: 'Demo',
     last: 'Müdür',
     branch: null,
   },
   {
     role: 'cashier',
-    email: 'kasa@demo.orbitora.local',
+    email: 'kasa@demo.cosmospos.local',
     first: 'Demo',
     last: 'Kasa',
     branch: 'merkez',
   },
   {
     role: 'kitchen_lead',
-    email: 'mutfak@demo.orbitora.local',
+    email: 'mutfak@demo.cosmospos.local',
     first: 'Demo',
     last: 'Mutfak',
     branch: 'merkez',
   },
   {
     role: 'waiter',
-    email: 'garson@demo.orbitora.local',
+    email: 'garson@demo.cosmospos.local',
     first: 'Demo',
     last: 'Garson',
     branch: 'merkez',
@@ -519,7 +519,7 @@ const STAFF = [
 ] as const;
 
 async function seedDemoTenant() {
-  const slug = 'orbitora-demo';
+  const slug = 'cosmospos-demo';
   if (await prisma.tenant.findUnique({ where: { slug } })) {
     console.log('[seed] demo tenant already exists — skipping demo data');
     return;
@@ -529,12 +529,12 @@ async function seedDemoTenant() {
     async (tx) => {
       const tenant = await tx.tenant.create({
         data: {
-          name: 'Orbitora Demo Restaurant',
+          name: 'CosmosPos Demo Restaurant',
           slug,
           legalName: 'DEMO — gerçek bir işletme değildir',
           status: 'trial',
           isDemo: true,
-          branding: { primaryColor: '#0F9D83', showOrbitoraSignature: true },
+          branding: { primaryColor: '#FF7800', showCosmosPosSignature: true },
         },
       });
 
@@ -862,7 +862,7 @@ async function seedDemoTenant() {
     },
     { timeout: 60_000 },
   );
-  console.log('[seed] demo tenant "Orbitora Demo Restaurant" created');
+  console.log('[seed] demo tenant "CosmosPos Demo Restaurant" created');
 }
 
 async function main() {

@@ -2,8 +2,8 @@
 
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
-import type { EmployeeView, TenantUserView } from '@orbitora/types';
-import { employeeCreateSchema, employeeUpdateSchema } from '@orbitora/validation';
+import type { EmployeeView, TenantUserView } from '@cosmospos/types';
+import { employeeCreateSchema, employeeUpdateSchema } from '@cosmospos/validation';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';

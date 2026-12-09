@@ -25,7 +25,7 @@ import type {
   StockMovementView,
   SupplierBalanceRow,
   SupplierView,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { ItemDrawer, SupplierDrawer } from '../../../../components/stock/catalog-drawers';
 import { SupplierLedgerDrawer } from '../../../../components/stock/supplier-ledger-drawer';
 import { MovementDialog, type MovementKind } from '../../../../components/stock/movement-dialog';

@@ -3,7 +3,7 @@
 import { Bell, CheckCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { NotificationView, Paginated } from '@orbitora/types';
+import type { NotificationView, Paginated } from '@cosmospos/types';
 import { api } from '../../lib/auth-client';
 import { cn } from '../../lib/cn';
 import { formatRelative } from '../../lib/format';

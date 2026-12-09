@@ -2,7 +2,7 @@
 
 import { KeyRound, MoreHorizontal, Pencil, Plus, UserCheck, UserMinus, Users } from 'lucide-react';
 import { useCallback, useState } from 'react';
-import type { EmployeeView, Paginated } from '@orbitora/types';
+import type { EmployeeView, Paginated } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { StatusPill } from '../../../../components/ui/badge';

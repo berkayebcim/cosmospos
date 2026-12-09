@@ -1,4 +1,4 @@
-import type { DeliveryProvider } from '@orbitora/types';
+import type { DeliveryProvider } from '@cosmospos/types';
 
 export const PROVIDER_LABELS: Record<DeliveryProvider, string> = {
   yemeksepeti: 'Yemeksepeti',

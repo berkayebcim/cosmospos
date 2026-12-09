@@ -1,4 +1,4 @@
-import type { MediaRef } from '@orbitora/types';
+import type { MediaRef } from '@cosmospos/types';
 import { apiBaseUrl } from './api';
 
 /** Absolute URL of a public menu image served by the API. */

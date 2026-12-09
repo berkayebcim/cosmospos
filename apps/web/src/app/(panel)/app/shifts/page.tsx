@@ -3,7 +3,7 @@
 import { CalendarClock, ChevronLeft, ChevronRight, LogIn, LogOut, Plus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { BranchView, EmployeeView, Paginated, ShiftView } from '@orbitora/types';
+import type { BranchView, EmployeeView, Paginated, ShiftView } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';

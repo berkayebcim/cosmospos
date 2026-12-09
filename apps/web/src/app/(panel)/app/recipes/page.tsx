@@ -2,7 +2,7 @@
 
 import { ScrollText } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { RecipeOverviewRow } from '@orbitora/types';
+import type { RecipeOverviewRow } from '@cosmospos/types';
 import { RecipeDrawer } from '../../../../components/stock/recipe-drawer';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';

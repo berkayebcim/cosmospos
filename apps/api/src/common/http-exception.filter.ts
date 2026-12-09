@@ -7,7 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import type { ApiErrorBody } from '@orbitora/types';
+import type { ApiErrorBody } from '@cosmospos/types';
 import { reportError } from './error-reporting.js';
 import { Prisma } from '../generated/prisma/client.js';
 
@@ -82,7 +82,7 @@ export function mapDatabaseError(exception: unknown): Omit<ApiErrorBody, 'reques
     }
   }
   const message = (exception as { message?: unknown } | null)?.message;
-  if (typeof message === 'string' && message.includes('ORBITORA_IMMUTABLE')) {
+  if (typeof message === 'string' && message.includes('COSMOSPOS_IMMUTABLE')) {
     return {
       statusCode: 409,
       error: 'CONFLICT',

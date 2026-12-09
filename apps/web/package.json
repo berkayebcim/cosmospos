@@ -1,8 +1,8 @@
 {
-  "name": "@orbitora/web",
+  "name": "@cosmospos/web",
   "version": "0.1.0",
   "private": true,
-  "description": "ORBITORA web — landing, platform admin, restaurant panel, KDS, waiter, POS and QR menu.",
+  "description": "CosmosPos web — landing, platform admin, restaurant panel, KDS, waiter, POS and QR menu.",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
@@ -12,10 +12,10 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
-    "@orbitora/shared": "0.1.0",
-    "@orbitora/types": "0.1.0",
-    "@orbitora/ui": "0.1.0",
-    "@orbitora/validation": "0.1.0",
+    "@cosmospos/shared": "0.1.0",
+    "@cosmospos/types": "0.1.0",
+    "@cosmospos/ui": "0.1.0",
+    "@cosmospos/validation": "0.1.0",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "qrcode": "^1.5.4",
@@ -25,7 +25,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@orbitora/config": "0.1.0",
+    "@cosmospos/config": "0.1.0",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/qrcode": "^1.5.6",

@@ -9,7 +9,7 @@ export default function TermsPage() {
       <section>
         <h2>Hizmetin kapsamı</h2>
         <p>
-          ORBITORA; masa, QR menü, sipariş, mutfak, kasa, stok, online sipariş platformları ve
+          CosmosPos; masa, QR menü, sipariş, mutfak, kasa, stok, online sipariş platformları ve
           gelir-gider raporlarını tek panelde toplayan bulut tabanlı bir restoran yönetim
           yazılımıdır. Hangi modüllerin kullanılabildiği seçilen pakete göre belirlenir.
         </p>

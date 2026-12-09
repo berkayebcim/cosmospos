@@ -9,7 +9,7 @@
 | Marka, format, lint, TypeScript | `brand:check`, `format:check`, `lint`, `typecheck` | ✅                                |
 | Birim ve entegrasyon testleri   | `npm test`                                         | ✅                                |
 | Kabul testleri                  | `npm run test:e2e`                                 | ✅ 26/26                          |
-| Yük                             | `npm run test:load -w @orbitora/api`               | ✅ 150 misafir: sipariş p95 38 ms |
+| Yük                             | `npm run test:load -w @cosmospos/api`              | ✅ 150 misafir: sipariş p95 38 ms |
 | Bağımlılık taraması             | `npm audit --omit=dev`                             | ✅ 0 açık                         |
 | Geri yükleme                    | Veritabanı kopyası ikinci sunucuda                 | ✅ 84 kontrol eşleşti             |
 

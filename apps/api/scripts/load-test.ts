@@ -1,7 +1,7 @@
 /**
  * Load test: one busy branch on the built API (`dist`) and the *_test database.
- *   npm run test:load -w @orbitora/api            (defaults: 30 s, 100 guests)
- *   LOAD_SECONDS=60 LOAD_GUESTS=150 npm run test:load -w @orbitora/api
+ *   npm run test:load -w @cosmospos/api            (defaults: 30 s, 100 guests)
+ *   LOAD_SECONDS=60 LOAD_GUESTS=150 npm run test:load -w @cosmospos/api
  * Guests browse the menu and order; kitchen, waiters and till poll like the real screens.
  */
 import { spawn } from 'node:child_process';

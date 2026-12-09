@@ -5,8 +5,8 @@ import type {
   KitchenItemView,
   KitchenStationView,
   KitchenTicketView,
-} from '@orbitora/types';
-import type { kitchenStationSchema } from '@orbitora/validation';
+} from '@cosmospos/types';
+import type { kitchenStationSchema } from '@cosmospos/validation';
 import { onItemsReady } from '../inventory/stock-flow.js';
 import { AuditService } from '../audit/audit.service.js';
 import {

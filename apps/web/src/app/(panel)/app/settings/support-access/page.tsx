@@ -2,7 +2,7 @@
 
 import { LifeBuoy, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
-import type { SupportAccessView } from '@orbitora/types';
+import type { SupportAccessView } from '@cosmospos/types';
 import { useSession } from '../../../../../components/session/session-provider';
 import { Alert } from '../../../../../components/ui/alert';
 import { Badge } from '../../../../../components/ui/badge';
@@ -49,7 +49,7 @@ export default function TenantSupportAccessPage() {
   return (
     <div className="space-y-4">
       <Alert tone="info" title="Verileriniz sizin onayınız olmadan görüntülenemez">
-        ORBITORA destek ekibi işletme verilerinize yalnızca sizin onayladığınız, süresi sınırlı bir
+        CosmosPos destek ekibi işletme verilerinize yalnızca sizin onayladığınız, süresi sınırlı bir
         erişimle bakabilir. Her görüntüleme denetim kayıtlarına yazılır ve erişimi istediğiniz an
         geri alabilirsiniz.
       </Alert>

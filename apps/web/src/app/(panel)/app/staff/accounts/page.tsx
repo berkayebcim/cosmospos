@@ -17,7 +17,7 @@ import type {
   RoleView,
   TenantUserView,
   TokenLinkResponse,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { useBranches } from '../../../../../components/shell/branch-context';
 import { useSession } from '../../../../../components/session/session-provider';
 import { Alert } from '../../../../../components/ui/alert';

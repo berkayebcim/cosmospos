@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { ReportBucket } from '@orbitora/types';
+import type { ReportBucket } from '@cosmospos/types';
 import { formatMoney } from '../../lib/money';
 
 type Granularity = 'day' | 'week' | 'month';

@@ -91,8 +91,8 @@ async function dump(file) {
 }
 
 async function drill() {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'orbitora-drill-'));
-  const name = `orbitora_drill_${Date.now()}`;
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'cosmospos-drill-'));
+  const name = `cosmospos_drill_${Date.now()}`;
   const admin = new pg.Client({ connectionString: withDatabase(libpq(source()), 'postgres') });
   await admin.connect();
   try {

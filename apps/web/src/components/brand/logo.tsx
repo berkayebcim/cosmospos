@@ -1,30 +1,35 @@
-import { BRAND } from '@orbitora/shared';
+import { useId } from 'react';
+import { BRAND } from '@cosmospos/shared';
 
 /**
- * ORBITORA logo system.
- *  - Mark ("O" symbol): the O of ORBITORA as a solid ring, crossed by a tilted
- *    orbit with an emerald satellite: one platform, every operation in orbit.
- *  - Wordmark: ORBITORA in Inter SemiBold with open tracking.
- *  - Lockups: horizontal (mark + wordmark) and vertical (stacked).
- *  - Tones: `auto` follows the text colour, `onLight` = Deep Navy ring,
- *    `onDark` = white ring. The orbit is always Emerald.
+ * CosmosPos logo system.
+ *  - Mark: the C of CosmosPos as an open ring, crossed by a tilted orbit whose
+ *    orange satellite leaves through the opening.
+ *  - Wordmark: "Cosmos" in the text colour, "Pos" in the brand orange.
+ *  - Tones: `auto` follows the text colour and theme, `onLight` / `onDark` are fixed.
  * Static SVG exports of every variant live in /public/brand.
  */
 export type LogoTone = 'auto' | 'onLight' | 'onDark';
 
 const RING: Record<LogoTone, string> = {
   auto: 'currentColor',
-  onLight: 'var(--orb-deep-navy)',
+  onLight: 'var(--orb-ink)',
   onDark: '#ffffff',
+};
+const ACCENT: Record<LogoTone, string> = {
+  auto: 'var(--orb-primary-text)',
+  onLight: '#a84600',
+  onDark: 'var(--orb-brand)',
 };
 
 /** Geometry shared with the static SVG exports (48×48 grid). */
 export const MARK_PATHS = {
-  ring: { cx: 24, cy: 24, r: 12.5, strokeWidth: 5 },
+  ring: 'M 33.3 14.7 A 13 13 0 1 0 33.3 33.3',
+  ringWidth: 5,
   orbitTransform: 'translate(24 24) rotate(-28)',
   orbitBack: 'M -21 0 A 21 7.5 0 0 1 21 0',
   orbitFront: 'M -21 0 A 21 7.5 0 0 0 21 0',
-  satellite: { cx: 15.6, cy: 5, r: 3.4 },
+  satellite: { cx: 20, cy: 0, r: 3.6 },
 } as const;
 
 export function LogoMark({
@@ -36,7 +41,9 @@ export function LogoMark({
   tone?: LogoTone;
   title?: string;
 }) {
-  const { ring, orbitTransform, orbitBack, orbitFront, satellite } = MARK_PATHS;
+  const { ring, ringWidth, orbitTransform, orbitBack, orbitFront, satellite } = MARK_PATHS;
+  const gradient = useId();
+  const stroke = `url(#${gradient})`;
   return (
     <svg
       viewBox="0 0 48 48"
@@ -45,24 +52,30 @@ export function LogoMark({
       aria-hidden={title ? undefined : true}
     >
       {title ? <title>{title}</title> : null}
-      <g transform={orbitTransform} fill="none" stroke="var(--orb-emerald)" strokeLinecap="round">
-        <path d={orbitBack} strokeWidth="2.25" strokeOpacity="0.45" />
+      <defs>
+        <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="-21" y1="0" x2="21" y2="0">
+          <stop offset="0" stopColor="#5b54ff" />
+          <stop offset="0.5" stopColor="#8f5bff" />
+          <stop offset="1" stopColor="#ff7800" />
+        </linearGradient>
+      </defs>
+      <g transform={orbitTransform} fill="none" stroke={stroke} strokeLinecap="round">
+        <path d={orbitBack} strokeWidth="2.25" strokeOpacity="0.55" />
       </g>
-      <circle
-        cx={ring.cx}
-        cy={ring.cy}
-        r={ring.r}
+      <path
+        d={ring}
         fill="none"
         stroke={RING[tone]}
-        strokeWidth={ring.strokeWidth}
+        strokeWidth={ringWidth}
+        strokeLinecap="round"
       />
-      <g transform={orbitTransform} fill="none" stroke="var(--orb-emerald)" strokeLinecap="round">
+      <g transform={orbitTransform} fill="none" stroke={stroke} strokeLinecap="round">
         <path d={orbitFront} strokeWidth="2.25" />
         <circle
           cx={satellite.cx}
           cy={satellite.cy}
           r={satellite.r}
-          fill="var(--orb-emerald)"
+          fill="var(--orb-brand)"
           stroke="none"
         />
       </g>
@@ -77,12 +90,14 @@ export function Wordmark({
   className?: string;
   tone?: LogoTone;
 }) {
+  const lead = BRAND.productName.slice(0, -3);
   return (
     <span
-      className={`font-semibold tracking-[0.2em] ${className}`}
+      className={`font-semibold tracking-tight ${className}`}
       style={{ color: tone === 'auto' ? undefined : RING[tone] }}
     >
-      {BRAND.productName}
+      {lead}
+      <span style={{ color: ACCENT[tone] }}>{BRAND.productName.slice(lead.length)}</span>
     </span>
   );
 }

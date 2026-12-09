@@ -2,7 +2,7 @@
 
 import { ClipboardList } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { OrderSummary, Paginated } from '@orbitora/types';
+import type { OrderSummary, Paginated } from '@cosmospos/types';
 import { OrderDrawer } from '../../../../components/orders/order-drawer';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';

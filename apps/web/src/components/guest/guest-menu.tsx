@@ -2,7 +2,7 @@
 
 import { ClipboardList, ImageIcon, Info, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GuestOrderView, PublicMenu, PublicProduct } from '@orbitora/types';
+import type { GuestOrderView, PublicMenu, PublicProduct } from '@cosmospos/types';
 import { apiBaseUrl } from '../../lib/api';
 import { mediaSrc } from '../../lib/media';
 import { formatMoney } from '../../lib/money';
@@ -329,7 +329,7 @@ export function GuestMenu({ token }: { token: string }) {
   const canOrder = m.orderingEnabled && m.branch.isOpenNow !== false;
   return (
     <div className="mx-auto min-h-dvh max-w-2xl bg-background pb-28">
-      <header className="bg-navy px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
+      <header className="orb-sky bg-ink px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
         <p className="text-xs font-medium uppercase tracking-wider text-white/60">
           {m.branch.name}
         </p>

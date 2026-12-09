@@ -2,7 +2,7 @@
 
 export interface HealthCheckResult {
   status: 'ok' | 'degraded';
-  service: 'orbitora-api';
+  service: 'cosmospos-api';
   version: string;
   timestamp: string;
   checks: {

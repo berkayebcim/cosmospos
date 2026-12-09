@@ -9,8 +9,8 @@ import type {
   employeeCreateSchema,
   employeeQuerySchema,
   employeeUpdateSchema,
-} from '@orbitora/validation';
-import type { Paginated } from '@orbitora/types';
+} from '@cosmospos/validation';
+import type { Paginated } from '@cosmospos/types';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertCan,

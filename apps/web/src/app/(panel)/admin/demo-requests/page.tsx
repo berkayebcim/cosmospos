@@ -2,7 +2,7 @@
 
 import { Inbox } from 'lucide-react';
 import { useState } from 'react';
-import type { DemoRequestStatus, DemoRequestView, Paginated } from '@orbitora/types';
+import type { DemoRequestStatus, DemoRequestView, Paginated } from '@cosmospos/types';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';
 import { DataTable, Pagination, Segmented } from '../../../../components/ui/data';

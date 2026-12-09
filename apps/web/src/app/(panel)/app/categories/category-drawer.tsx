@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import type { CategoryView, MediaRef } from '@orbitora/types';
-import { categoryCreateSchema } from '@orbitora/validation';
+import type { CategoryView, MediaRef } from '@cosmospos/types';
+import { categoryCreateSchema } from '@cosmospos/validation';
 import { ImageUpload } from '../../../../components/menu/image-upload';
 import { Button } from '../../../../components/ui/button';
 import { FormField, Input, Select, Switch, Textarea } from '../../../../components/ui/form';

@@ -2,7 +2,7 @@
 
 import { ImageOff, ImagePlus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import type { MediaRef } from '@orbitora/types';
+import type { MediaRef } from '@cosmospos/types';
 import { api } from '../../lib/auth-client';
 import { mediaSrc } from '../../lib/media';
 import { errorMessage } from '../../lib/use-api';

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { BRAND } from '@orbitora/shared';
+import { BRAND } from '@cosmospos/shared';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -8,11 +8,11 @@ export default function manifest(): MetadataRoute.Manifest {
     description: BRAND.sloganTr,
     start_url: '/app',
     display: 'standalone',
-    background_color: '#F5F7F8',
-    theme_color: '#172B3A',
+    background_color: '#070709',
+    theme_color: '#070709',
     lang: 'tr',
     icons: [
-      { src: '/brand/orbitora-app-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+      { src: '/brand/cosmospos-app-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
     ],
   };
 }

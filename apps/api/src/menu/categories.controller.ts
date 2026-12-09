@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
-import { categoryCreateSchema, categoryUpdateSchema, reorderSchema } from '@orbitora/validation';
+import { categoryCreateSchema, categoryUpdateSchema, reorderSchema } from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';

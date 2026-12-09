@@ -6,13 +6,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import type { NutritionView, Paginated, ProductDetail, ProductSummary } from '@orbitora/types';
+import type { NutritionView, Paginated, ProductDetail, ProductSummary } from '@cosmospos/types';
 import type {
   productPatchSchema,
   productQuerySchema,
   productSchema,
   reorderSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

@@ -19,7 +19,7 @@ async function main(): Promise<void> {
     });
     const user = await db.user.create({
       data: {
-        email: `e2e-${randomBytes(6).toString('hex')}@test.orbitora.local`,
+        email: `e2e-${randomBytes(6).toString('hex')}@test.cosmospos.local`,
         fullName: 'E2E Platform',
         status: 'active',
         passwordHash: await hashSecret(password),

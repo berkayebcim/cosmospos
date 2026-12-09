@@ -3,7 +3,7 @@
 import { Download, ExternalLink, FileDown, QrCode, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import type { FloorPlan, TableView } from '@orbitora/types';
+import type { FloorPlan, TableView } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';

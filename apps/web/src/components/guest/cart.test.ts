@@ -1,4 +1,4 @@
-import type { PublicMenu } from '@orbitora/types';
+import type { PublicMenu } from '@cosmospos/types';
 import { describe, expect, it } from 'vitest';
 import { menuUnitMinor } from './cart';
 

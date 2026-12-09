@@ -24,7 +24,7 @@ Docker compose ve GitHub Actions bu makinede çalıştırılamadı (Docker/WSL y
 
 ## Tamamlanan işler
 
-- **Marka:** logo sistemi (O sembolü + eğik yörünge + uydu; yatay/dikey; açık/koyu; uygulama ikonu; favicon; Apple ikonu; web manifest) tek kaynaktan üretilir (`npm run brand:assets`); "Powered by Orbit's Code" imzası; `npm run brand:check` ve CI adımı.
+- **Marka:** logo sistemi (O sembolü + eğik yörünge + uydu; yatay/dikey; açık/koyu; uygulama ikonu; favicon; Apple ikonu; web manifest) tek kaynaktan üretilir (`npm run brand:assets`); "Powered by Galaxy's Code" imzası; `npm run brand:check` ve CI adımı.
 - **Tasarım sistemi (`apps/web/src/components/ui`):** Button, IconButton, Badge, StatusPill, Alert, FormField, Input, Textarea, Select, Checkbox, Switch, PageHeader (konum yolu), StatCard, Skeleton, EmptyState, ErrorState, ForbiddenState, DescriptionList, Avatar, Modal, Drawer, ConfirmDialog, DropdownMenu, Toast, DataTable (mobilde kart düzeni, yatay kaydırma yok), Pagination, SearchInput, FilterBar, NavTabs, Segmented, BarChart (ekran okuyucu tablosuyla), UsageMeter, OneTimeLink. Native `<dialog>` ile odak yönetimi, `prefers-reduced-motion`, görünür odak halkaları.
 - **Kabuklar:** restoran paneli (21 hedefli menü; yalnızca hazır ve yetkili ekranlar görünür), platform paneli, şube seçici, bildirim zili, kullanıcı menüsü, tema düğmesi, mobil çekmece menü, "içeriğe geç" bağlantısı.
 - **Restoran ekranları (gerçek veriyle):** genel bakış, personel kartları, panel hesapları (davet, roller, bağlantı yenileme), vardiyalar (şube saat diliminde haftalık plan, giriş/çıkış), müşteriler (KVKK izinleri, anonimleştirme), şubeler (adres, vergi, bölge, çalışma saatleri, operasyon ayarları), ayarlar (işletme, roller ve yetkiler, destek erişimi, denetim kayıtları).

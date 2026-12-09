@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BRAND } from '@orbitora/shared';
+import { BRAND } from '@cosmospos/shared';
 import { fetchHealth } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Sistem durumu' };

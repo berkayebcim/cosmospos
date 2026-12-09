@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
-# ORBITORA API — multi-stage image. Build context: repository root.
-#   docker build -f infra/docker/api.Dockerfile -t orbitora-api .
+# CosmosPos API — multi-stage image. Build context: repository root.
+#   docker build -f infra/docker/api.Dockerfile -t cosmospos-api .
 
 ARG NODE_IMAGE=node:24-bookworm-slim
 
@@ -20,7 +20,7 @@ FROM deps AS build
 COPY packages packages
 COPY apps/api apps/api
 RUN npm run build:packages \
- && npm run build -w @orbitora/api
+ && npm run build -w @cosmospos/api
 
 # Migration job image: has the Prisma CLI (dev dependency) and migrations.
 FROM build AS migrate

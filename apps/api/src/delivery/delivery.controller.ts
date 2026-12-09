@@ -22,7 +22,7 @@ import {
   deliveryManualOrderSchema,
   deliveryMappingSaveSchema,
   deliveryRejectSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, Public, RequireModule, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
@@ -162,8 +162,8 @@ export class DeliveryWebhookController {
   receive(
     @Param('channelId', ParseUUIDPipe) channelId: string,
     @Req() req: RawBodyRequest<Request>,
-    @Headers('x-orbitora-timestamp') timestamp?: string,
-    @Headers('x-orbitora-signature') signature?: string,
+    @Headers('x-cosmospos-timestamp') timestamp?: string,
+    @Headers('x-cosmospos-signature') signature?: string,
   ) {
     return this.delivery.webhook(channelId, req.rawBody, { timestamp, signature });
   }

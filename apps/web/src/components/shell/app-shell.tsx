@@ -17,7 +17,7 @@ import { PlanBanner } from './plan-banner';
 import { ThemeToggle } from './theme-toggle';
 
 /**
- * Panel chrome shared by the platform and restaurant panels: Deep Navy sidebar
+ * Panel chrome shared by the platform and restaurant panels: sidebar
  * with Emerald active state, top bar with context, notifications and user menu.
  */
 export function AppShell({
@@ -63,7 +63,7 @@ export function AppShell({
         İçeriğe geç
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-[var(--orb-sidebar)] text-[var(--orb-sidebar-foreground)] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-[var(--orb-sidebar)] text-[var(--orb-sidebar-foreground)] border-r border-border lg:flex">
         {sidebar}
       </aside>
 
@@ -79,7 +79,7 @@ export function AppShell({
             <IconButton
               label="Menüyü kapat"
               onClick={() => setMobileOpen(false)}
-              className="text-white/70 hover:bg-white/10 hover:text-white"
+              className="text-sidebar-foreground/70 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
             >
               <X className="size-5" aria-hidden />
             </IconButton>
@@ -172,10 +172,10 @@ function SidebarContent({
           href={area === 'platform' ? '/admin' : '/app'}
           className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald"
         >
-          <Logo tone="onDark" size="sm" />
+          <Logo size="sm" />
         </Link>
         {area === 'platform' ? (
-          <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/70">
+          <span className="rounded-md bg-sidebar-foreground/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/70">
             Platform
           </span>
         ) : null}
@@ -184,7 +184,7 @@ function SidebarContent({
         {groups.map((g) => (
           <div key={g.key} className="mt-4 first:mt-2">
             {g.label ? (
-              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+              <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/60">
                 {g.label}
               </p>
             ) : null}
@@ -200,8 +200,8 @@ function SidebarContent({
                       className={cn(
                         'group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-emerald',
                         active
-                          ? 'bg-emerald/15 text-white'
-                          : 'text-white/65 hover:bg-white/[0.06] hover:text-white',
+                          ? 'bg-primary/12 text-sidebar-foreground'
+                          : 'text-sidebar-foreground/65 hover:bg-sidebar-foreground/[0.06] hover:text-sidebar-foreground',
                       )}
                     >
                       {active ? (
@@ -213,7 +213,9 @@ function SidebarContent({
                       <Icon
                         className={cn(
                           'size-[18px] shrink-0',
-                          active ? 'text-emerald' : 'text-white/50 group-hover:text-white/80',
+                          active
+                            ? 'text-primary'
+                            : 'text-sidebar-foreground/50 group-hover:text-sidebar-foreground/80',
                         )}
                         aria-hidden
                       />
@@ -226,7 +228,7 @@ function SidebarContent({
           </div>
         ))}
       </nav>
-      <div className="border-t border-white/10 px-5 py-4 [&_p]:text-white/45 [&_span]:text-white/75">
+      <div className="border-t border-sidebar-foreground/10 px-5 py-4 [&_p]:text-sidebar-foreground/60 [&_span]:text-sidebar-foreground/75">
         <Signature />
       </div>
     </>

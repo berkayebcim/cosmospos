@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import type { FinancialReport } from '@orbitora/types';
+import type { FinancialReport } from '@cosmospos/types';
 import { IncomeChart } from '../../../../components/reports/income-chart';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';

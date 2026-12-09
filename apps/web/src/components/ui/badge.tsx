@@ -6,8 +6,7 @@ export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'prim
 export const TONE_CLASSES: Record<Tone, string> = {
   neutral: 'bg-surface-muted text-muted ring-border',
   success: 'bg-success/12 text-success ring-success/25',
-  warning:
-    'bg-warning/15 text-[color-mix(in_srgb,var(--orb-warning)_62%,var(--orb-text-primary))] ring-warning/30',
+  warning: 'bg-warning/15 text-warning ring-warning/30',
   danger: 'bg-danger/10 text-danger ring-danger/25',
   info: 'bg-info/12 text-info ring-info/25',
   primary: 'bg-primary/12 text-primary ring-primary/25',

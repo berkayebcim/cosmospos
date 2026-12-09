@@ -17,7 +17,7 @@ import type {
   StockLevel,
   StockMovementView,
   SupplierView,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import type {
   inventoryItemSchema,
   inventoryListQuerySchema,
@@ -27,7 +27,7 @@ import type {
   stockQuerySchema,
   stockTransferSchema,
   supplierSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,

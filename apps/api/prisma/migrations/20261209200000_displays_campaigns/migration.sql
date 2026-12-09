@@ -85,7 +85,7 @@ BEGIN
   FOREACH t IN ARRAY ARRAY['display_screens', 'campaigns'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format(
-      'CREATE POLICY tenant_isolation ON %I USING (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant()) WITH CHECK (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant())',
+      'CREATE POLICY tenant_isolation ON %I USING (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant()) WITH CHECK (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant())',
       t
     );
   END LOOP;

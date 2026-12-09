@@ -2,8 +2,8 @@
 
 import { LayoutGrid, List, Move, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import type { DiningAreaView, FloorPlan, TableView } from '@orbitora/types';
-import { diningAreaSchema } from '@orbitora/validation';
+import type { DiningAreaView, FloorPlan, TableView } from '@cosmospos/types';
+import { diningAreaSchema } from '@cosmospos/validation';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { FloorPlanCanvas, type Placement } from '../../../../components/tables/floor-plan';

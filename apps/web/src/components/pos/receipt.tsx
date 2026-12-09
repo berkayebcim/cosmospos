@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { CheckDetail } from '@orbitora/types';
+import type { CheckDetail } from '@cosmospos/types';
 import { PAYMENT_METHOD_LABELS } from '../../lib/menu-labels';
 import { formatMoney, formatPercentBps } from '../../lib/money';
 

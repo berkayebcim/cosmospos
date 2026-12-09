@@ -11,7 +11,7 @@ import type {
   DeliveryMappingRow,
   DeliveryProvider,
   ProductDetail,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';
@@ -101,7 +101,7 @@ export default function DeliveryPage() {
       <div className="mb-5">
         <Alert tone="info" title="Resmî platform bağlantısı">
           Platformlar sipariş API&apos;lerini yalnızca onaylı entegrasyon ortaklarına açar.
-          ORBITORA&apos;nın ortaklık onayı gelene kadar siparişler; imzalı webhook (entegratör
+          CosmosPos&apos;nın ortaklık onayı gelene kadar siparişler; imzalı webhook (entegratör
           üzerinden) veya platform tabletindeki siparişin buraya elle girilmesiyle alınır. Kabul,
           ret ve kurye teslimi bildirimleri resmî bağlantı açıldığında platforma otomatik iletilmek
           üzere sırada tutulur.
@@ -673,9 +673,9 @@ function SecretModal({ secret, onClose }: { secret: DeliveryChannelSecret; onClo
         <CopyField label="Webhook adresi" value={url} />
         <CopyField label="İmza anahtarı" value={secret.webhookSecret} />
         <p className="text-xs text-muted">
-          İstekler <code>X-Orbitora-Timestamp</code> (unix saniye) ve{' '}
-          <code>X-Orbitora-Signature: sha256=&lt;HMAC(anahtar, zaman.gövde)&gt;</code> başlıklarıyla
-          imzalanmalıdır; 5 dakikadan eski istekler reddedilir.
+          İstekler <code>X-CosmosPos-Timestamp</code> (unix saniye) ve{' '}
+          <code>X-CosmosPos-Signature: sha256=&lt;HMAC(anahtar, zaman.gövde)&gt;</code>{' '}
+          başlıklarıyla imzalanmalıdır; 5 dakikadan eski istekler reddedilir.
         </p>
       </div>
     </Modal>

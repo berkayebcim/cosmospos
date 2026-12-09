@@ -1,5 +1,5 @@
 {
-  "extends": "@orbitora/config/tsconfig/nest.json",
+  "extends": "@cosmospos/config/tsconfig/nest.json",
   "compilerOptions": {
     "rootDir": ".",
     "outDir": "dist",

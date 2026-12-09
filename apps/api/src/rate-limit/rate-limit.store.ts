@@ -50,7 +50,7 @@ export class RedisRateLimitStore implements RateLimitStore {
   constructor(private readonly client: RedisLike) {}
 
   async hit(key: string, windowMs: number): Promise<RateLimitHit> {
-    const redisKey = `orbitora:rl:${key}`;
+    const redisKey = `cosmospos:rl:${key}`;
     const results = await this.client
       .multi()
       .incr(redisKey)

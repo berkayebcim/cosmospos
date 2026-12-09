@@ -1,4 +1,4 @@
-# ORBITORA — Deployment
+# CosmosPos — Deployment
 
 > Durum (Faz 1): Docker imajları ve docker-compose tanımlı; CI imajları derler. **Üretim ortamı, domain ve barındırma sağlayıcısı henüz seçilmedi** (bkz. PRD §8). Bu makinede Docker bulunmadığından imajlar yerelde çalıştırılarak doğrulanmadı; doğrulama CI'daki `docker` job'unda yapılır.
 
@@ -19,7 +19,7 @@
 docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app up --build
 ```
 
-`--env-file .env` zorunludur: compose, `JWT_ACCESS_SECRET` ve `DATA_ENCRYPTION_KEY` olmadan başlamaz. Veritabanı iki rolle kullanılır: `migrate` işi sahip rolüyle (`DATABASE_MIGRATION_URL`), API RLS'e tabi `orbitora_app` rolüyle (`DATABASE_URL`) bağlanır; rol `postgres-init.sql` ile oluşturulur.
+`--env-file .env` zorunludur: compose, `JWT_ACCESS_SECRET` ve `DATA_ENCRYPTION_KEY` olmadan başlamaz. Veritabanı iki rolle kullanılır: `migrate` işi sahip rolüyle (`DATABASE_MIGRATION_URL`), API RLS'e tabi `cosmospos_app` rolüyle (`DATABASE_URL`) bağlanır; rol `postgres-init.sql` ile oluşturulur.
 
 - Web: http://localhost:3000 · API: http://localhost:4000/api/v1 · Swagger: http://localhost:4000/api/v1/docs
 
@@ -55,7 +55,7 @@ npm run dev:web
 - Hedef: günlük tam yedek + WAL arşivi (PITR), 30 gün saklama. Barındırma seçilince yönetilen PostgreSQL üzerinde açılır.
 - `npm run db:backup -- <dosya>`: sahip rolüyle `pg_dump` (PostgreSQL 18 istemcisi gerekir). Yedek kişisel veri içerir; şifreli ve erişimi kısıtlı yerde saklanır.
 - `npm run db:drill`: yedek alır, geçici veritabanına yükler; tüm tabloların satır sayısını, para toplamlarını, RLS politikalarını, tetikleyicileri, kısıtları ve yetkileri karşılaştırır, geçici veritabanını siler. CI her çalıştırmada koşar; üretimde ayda bir çalıştırılır.
-- Geri yükleme: boş veritabanı oluştur, `orbitora_app` rolünün var olduğunu doğrula, `pg_restore --exit-on-error --dbname <ad> <dosya>`, `node infra/scripts/db-backup.mjs compare <kaynak> <kopya>`, uygulamayı yeni veritabanına yönlendir.
+- Geri yükleme: boş veritabanı oluştur, `cosmospos_app` rolünün var olduğunu doğrula, `pg_restore --exit-on-error --dbname <ad> <dosya>`, `node infra/scripts/db-backup.mjs compare <kaynak> <kopya>`, uygulamayı yeni veritabanına yönlendir.
 - Migration'lar ileri yönlüdür. Finansal tablolar silinmez. S3: versioning açık.
 
 ## 6. Gözlemlenebilirlik

@@ -1,4 +1,4 @@
-import type { KitchenTicketStatus, OrderStatus } from '@orbitora/types';
+import type { KitchenTicketStatus, OrderStatus } from '@cosmospos/types';
 
 /**
  * Allowed order status transitions. Any transition not listed is rejected by

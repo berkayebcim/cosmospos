@@ -1,4 +1,4 @@
-# ORBITORA — Kullanıcı Rolleri
+# CosmosPos — Kullanıcı Rolleri
 
 İzin kataloğu ve rol–izin matrisi: [PERMISSIONS.md](../security/PERMISSIONS.md) (koddan üretilir). Bu doküman rollerin **kim olduğunu, hangi uygulamaya nasıl girdiğini ve hangi ekranları gördüğünü** tanımlar.
 
@@ -6,7 +6,7 @@
 
 | Rol (anahtar)                      | Kim                            | Kapsam                                                           | Giriş yöntemi (Faz 2)                               | Tipik cihaz            |
 | ---------------------------------- | ------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------- | ---------------------- |
-| Platform Admin (`platform_admin`)  | Orbit's Code ekibi             | Platform; kiracı verisine yalnızca süreli destek izniyle (OI-27) | E-posta + parola + **TOTP 2FA zorunlu**             | Masaüstü               |
+| Platform Admin (`platform_admin`)  | Galaxy's Code ekibi            | Platform; kiracı verisine yalnızca süreli destek izniyle (OI-27) | E-posta + parola + **TOTP 2FA zorunlu**             | Masaüstü               |
 | Restoran Sahibi (`owner`)          | İşletme sahibi                 | Kiracının tüm şubeleri, abonelik, roller                         | E-posta + parola (2FA önerilir)                     | Masaüstü, mobil        |
 | Müdür (`manager`)                  | Genel müdür / operasyon müdürü | Tüm şubeler; rol ve abonelik yönetimi hariç                      | E-posta + parola                                    | Masaüstü, tablet       |
 | Şube Müdürü (`branch_manager`)     | Şube sorumlusu                 | Yalnızca atandığı şube(ler)                                      | E-posta + parola                                    | Tablet, masaüstü       |

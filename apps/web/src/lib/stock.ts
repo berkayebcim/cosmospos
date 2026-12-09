@@ -1,4 +1,4 @@
-import type { StockLevel, StockMovementType, StockUnit } from '@orbitora/types';
+import type { StockLevel, StockMovementType, StockUnit } from '@cosmospos/types';
 
 export const UNIT_LABELS: Record<StockUnit, string> = {
   g: 'gram',

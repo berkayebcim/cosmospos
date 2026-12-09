@@ -6,7 +6,7 @@ import type { RequestMeta } from '../common/request-meta.js';
 import type { Tx } from '../prisma/prisma.service.js';
 import { generateToken, sha256Hex } from '../security/tokens.js';
 import { ACCESS_TOKEN_TTL_SECONDS, AccessTokenService } from './access-token.service.js';
-import type { AuthenticatedResponse } from '@orbitora/types';
+import type { AuthenticatedResponse } from '@cosmospos/types';
 
 export const REFRESH_COOKIE = 'orb_rt';
 /** Sliding idle timeout: each rotation extends the session. */

@@ -613,7 +613,7 @@ describe('Phase 3 administration: staff, shifts, customers, settings, support ac
           name: `Yeni ${id}`,
           slug: `yeni-${id}`,
           planCode: 'starter',
-          owner: { email: `sahip-${id}@test.orbitora.local`, fullName: 'Yeni Sahip' },
+          owner: { email: `sahip-${id}@test.cosmospos.local`, fullName: 'Yeni Sahip' },
           branch: { name: 'Merkez', slug: 'merkez' },
         })
         .expect(201);

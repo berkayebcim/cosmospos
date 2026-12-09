@@ -2,7 +2,7 @@
 
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import type { BranchView, OpeningHours, WeekdayKey } from '@orbitora/types';
+import type { BranchView, OpeningHours, WeekdayKey } from '@cosmospos/types';
 import { Alert } from '../../../../components/ui/alert';
 import { Button } from '../../../../components/ui/button';
 import { FormField, Input, Select, Switch } from '../../../../components/ui/form';

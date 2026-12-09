@@ -14,7 +14,7 @@ const { PERMISSIONS, SYSTEM_ROLES } = require(path.join(root, 'packages/shared/d
 
 const tenantRoles = SYSTEM_ROLES.filter((r) => r.scope === 'tenant');
 const lines = [
-  '# ORBITORA — Yetkiler (RBAC)',
+  '# CosmosPos — Yetkiler (RBAC)',
   '',
   '> Bu dosya `packages/shared/src/permissions.ts` kataloğundan üretilir: `npm run docs:permissions`. Elle düzenlemeyin.',
   '',

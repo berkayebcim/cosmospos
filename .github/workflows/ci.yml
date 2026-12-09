@@ -22,21 +22,21 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: orbitora
-          POSTGRES_PASSWORD: orbitora_ci
-          POSTGRES_DB: orbitora
+          POSTGRES_USER: cosmospos
+          POSTGRES_PASSWORD: cosmospos_ci
+          POSTGRES_DB: cosmospos
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U orbitora -d orbitora"
+          --health-cmd "pg_isready -U cosmospos -d cosmospos"
           --health-interval 5s --health-timeout 3s --health-retries 20
 
     env:
       # Runtime role (row level security applies) vs. owner used for migrations.
-      DATABASE_URL: postgresql://orbitora_app:orbitora_app_ci@localhost:5432/orbitora
-      DATABASE_MIGRATION_URL: postgresql://orbitora:orbitora_ci@localhost:5432/orbitora
-      TEST_DATABASE_URL: postgresql://orbitora:orbitora_ci@localhost:5432/orbitora_test
-      TEST_APP_DATABASE_URL: postgresql://orbitora_app:orbitora_app_ci@localhost:5432/orbitora_test
-      SHADOW_DATABASE_URL: postgresql://orbitora:orbitora_ci@localhost:5432/orbitora_shadow
+      DATABASE_URL: postgresql://cosmospos_app:cosmospos_app_ci@localhost:5432/cosmospos
+      DATABASE_MIGRATION_URL: postgresql://cosmospos:cosmospos_ci@localhost:5432/cosmospos
+      TEST_DATABASE_URL: postgresql://cosmospos:cosmospos_ci@localhost:5432/cosmospos_test
+      TEST_APP_DATABASE_URL: postgresql://cosmospos_app:cosmospos_app_ci@localhost:5432/cosmospos_test
+      SHADOW_DATABASE_URL: postgresql://cosmospos:cosmospos_ci@localhost:5432/cosmospos_shadow
       NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
       NEXT_TELEMETRY_DISABLED: '1'
 
@@ -53,9 +53,9 @@ jobs:
 
       - name: Create test/shadow databases and the runtime role
         run: |
-          PGPASSWORD=orbitora_ci psql -h localhost -U orbitora -d orbitora -c 'CREATE DATABASE orbitora_test;'
-          PGPASSWORD=orbitora_ci psql -h localhost -U orbitora -d orbitora -c 'CREATE DATABASE orbitora_shadow;'
-          PGPASSWORD=orbitora_ci psql -h localhost -U orbitora -d orbitora -c "CREATE ROLE orbitora_app LOGIN PASSWORD 'orbitora_app_ci' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;"
+          PGPASSWORD=cosmospos_ci psql -h localhost -U cosmospos -d cosmospos -c 'CREATE DATABASE cosmospos_test;'
+          PGPASSWORD=cosmospos_ci psql -h localhost -U cosmospos -d cosmospos -c 'CREATE DATABASE cosmospos_shadow;'
+          PGPASSWORD=cosmospos_ci psql -h localhost -U cosmospos -d cosmospos -c "CREATE ROLE cosmospos_app LOGIN PASSWORD 'cosmospos_app_ci' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;"
 
       - name: Generate per-run secrets
         run: |
@@ -99,7 +99,7 @@ jobs:
 
       - name: Acceptance tests (Playwright, real API and database)
         run: |
-          npx -w @orbitora/web playwright install --with-deps chromium
+          npx -w @cosmospos/web playwright install --with-deps chromium
           npm run test:e2e
 
       - name: Dependency audit (production, high+)

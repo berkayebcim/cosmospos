@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { HealthCheckResult } from '@orbitora/types';
+import type { HealthCheckResult } from '@cosmospos/types';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { APP_VERSION } from '../common/version.js';
 
@@ -18,7 +18,7 @@ export class HealthService {
     }
     return {
       status: database.status === 'up' ? 'ok' : 'degraded',
-      service: 'orbitora-api',
+      service: 'cosmospos-api',
       version: APP_VERSION,
       timestamp: new Date().toISOString(),
       checks: { database },

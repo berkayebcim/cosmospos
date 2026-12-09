@@ -21,7 +21,7 @@ async function main(): Promise<void> {
   });
   configureApp(app, env);
   await app.listen(env.API_PORT);
-  Logger.log(`ORBITORA API listening on :${env.API_PORT}/${env.API_GLOBAL_PREFIX}`, 'Bootstrap');
+  Logger.log(`CosmosPos API listening on :${env.API_PORT}/${env.API_GLOBAL_PREFIX}`, 'Bootstrap');
 }
 
 void main();

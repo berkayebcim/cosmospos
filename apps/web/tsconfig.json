@@ -1,5 +1,5 @@
 {
-  "extends": "@orbitora/config/tsconfig/next.json",
+  "extends": "@cosmospos/config/tsconfig/next.json",
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] },
     "types": ["node"]

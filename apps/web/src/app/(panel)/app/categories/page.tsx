@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, FolderTree, ImageIcon, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { CategoryView } from '@orbitora/types';
+import type { CategoryView } from '@cosmospos/types';
 import { useSession } from '../../../../components/session/session-provider';
 import { StatusPill } from '../../../../components/ui/badge';
 import { Button } from '../../../../components/ui/button';

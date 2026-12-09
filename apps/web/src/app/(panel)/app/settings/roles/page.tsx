@@ -2,7 +2,7 @@
 
 import { Lock, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { PermissionView, RoleView } from '@orbitora/types';
+import type { PermissionView, RoleView } from '@cosmospos/types';
 import { useSession } from '../../../../../components/session/session-provider';
 import { Alert } from '../../../../../components/ui/alert';
 import { Badge } from '../../../../../components/ui/badge';
@@ -69,7 +69,7 @@ export default function RolesPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-muted">
-          Sistem rolleri ORBITORA tarafından tanımlanır ve değiştirilemez. İşletmenize özel roller
+          Sistem rolleri CosmosPos tarafından tanımlanır ve değiştirilemez. İşletmenize özel roller
           yalnızca sizin sahip olduğunuz yetkileri içerebilir.
         </p>
         <Button

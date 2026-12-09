@@ -8,7 +8,7 @@ import type {
   SupportAccessView,
   SupportOverview,
   TokenLinkResponse,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { useSession } from '../../../../../components/session/session-provider';
 import { Alert } from '../../../../../components/ui/alert';
 import { Badge, StatusPill } from '../../../../../components/ui/badge';

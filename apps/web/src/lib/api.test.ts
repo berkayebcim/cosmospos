@@ -3,7 +3,7 @@ import { fetchHealth } from './api';
 
 const body = {
   status: 'ok',
-  service: 'orbitora-api',
+  service: 'cosmospos-api',
   version: '0.1.0',
   timestamp: '2026-12-08T20:00:00.000Z',
   checks: { database: { status: 'up', latencyMs: 2 } },

@@ -29,7 +29,7 @@ export interface RateLimitRule {
   by: 'ip' | 'ip-email' | 'ip-token' | 'client';
 }
 
-const RULES = 'orbitora:rateLimits';
+const RULES = 'cosmospos:rateLimits';
 export const RateLimit = (...rules: RateLimitRule[]) => SetMetadata(RULES, rules);
 
 /**

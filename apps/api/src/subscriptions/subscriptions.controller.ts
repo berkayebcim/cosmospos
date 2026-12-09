@@ -21,7 +21,7 @@ import {
   platformSubscriptionQuerySchema,
   platformSubscriptionUpdateSchema,
   subscriptionCancelSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
@@ -76,7 +76,7 @@ export class SubscriptionController {
   }
 }
 
-/** Orbit's Code: subscriptions, plans and invoices of every restaurant. */
+/** Galaxy's Code: subscriptions, plans and invoices of every restaurant. */
 @ApiTags('platform')
 @ApiBearerAuth()
 @Controller('platform')

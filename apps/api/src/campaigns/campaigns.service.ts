@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { z } from 'zod';
-import type { CampaignView } from '@orbitora/types';
-import type { campaignSchema } from '@orbitora/validation';
+import type { CampaignView } from '@cosmospos/types';
+import type { campaignSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertBranchAccess, assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

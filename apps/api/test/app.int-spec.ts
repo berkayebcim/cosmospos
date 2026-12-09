@@ -18,7 +18,7 @@ describe('API (integration, real PostgreSQL)', () => {
     const res = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
     expect(res.body).toMatchObject({
       status: 'ok',
-      service: 'orbitora-api',
+      service: 'cosmospos-api',
       checks: { database: { status: 'up' } },
     });
     expect(typeof res.body.checks.database.latencyMs).toBe('number');
@@ -65,7 +65,7 @@ describe('API (integration, real PostgreSQL)', () => {
 
   it('serves the OpenAPI document', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/docs/openapi.json').expect(200);
-    expect(res.body.info.title).toBe('ORBITORA API');
+    expect(res.body.info.title).toBe('CosmosPos API');
     expect(Object.keys(res.body.paths)).toContain('/api/v1/health');
   });
 });

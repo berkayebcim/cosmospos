@@ -2,7 +2,7 @@
 
 import { CreditCard } from 'lucide-react';
 import { useState } from 'react';
-import type { Paginated, PaymentListItem } from '@orbitora/types';
+import type { Paginated, PaymentListItem } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';

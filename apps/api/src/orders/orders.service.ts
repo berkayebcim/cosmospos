@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import { canTransitionOrder } from '@orbitora/shared';
+import { canTransitionOrder } from '@cosmospos/shared';
 import type {
   GuestOrderView,
   OrderDetail,
@@ -13,14 +13,14 @@ import type {
   OrderSummary,
   Paginated,
   TableStatus,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import type {
   guestOrderSchema,
   orderActionSchema,
   orderListQuerySchema,
   orderLineSchema,
   staffOrderSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,

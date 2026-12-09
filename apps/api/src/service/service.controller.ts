@@ -6,7 +6,7 @@ import {
   deliveryActionSchema,
   guestCallSchema,
   qrTokenSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, Public, RequireModule, RequirePermissions } from '../auth/decorators.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';

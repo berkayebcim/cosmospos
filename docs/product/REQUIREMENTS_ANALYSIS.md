@@ -1,4 +1,4 @@
-# ORBITORA — Gereksinim Analizi ve İzlenebilirlik
+# CosmosPos — Gereksinim Analizi ve İzlenebilirlik
 
 > Kaynak: ana ürün prompt'u (bölüm 01–28). Kapsam **küçültülmemiştir**; her gereksinim bir kimlik, sahip faz ve durumla izlenir.
 > Durum: ✅ yapıldı ve test edildi · 🟡 kısmen (veri modeli veya API hazır; eksik kısım durum notunda) · ⬜ başlanmadı · ❓ karar bekliyor (bkz. [OPEN_ISSUES.md](OPEN_ISSUES.md))
@@ -40,14 +40,14 @@ Bölüm 21 (güvenlik) ayrıntısı SECURITY.md durum tablosundadır; 24–28 s�
 
 | ID    | Gereksinim                                                                          | Faz   | Durum                                                                             |
 | ----- | ----------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------- |
-| BR-01 | ORBITORA ana marka, Orbit's Code geliştirici marka; tutarlı kullanım                | 1→14  | ✅ `packages/shared/src/brand.ts` tek kaynak                                      |
-| BR-02 | Login/tanıtımda "A product by Orbit's Code"                                         | 2, 13 | 🟡 giriş/davet ekranlarında ✅ (Faz 2); tanıtım sitesi Faz 13                     |
-| BR-03 | Panel footer'ında "Powered by Orbit's Code"                                         | 3     | ⬜                                                                                |
-| BR-04 | QR menüde restoran markası önde, ORBITORA imzası küçük                              | 5     | ⬜                                                                                |
+| BR-01 | CosmosPos ana marka, Galaxy's Code geliştirici marka; tutarlı kullanım              | 1→14  | ✅ `packages/shared/src/brand.ts` tek kaynak                                      |
+| BR-02 | Login/tanıtımda "A product by Galaxy's Code"                                        | 2, 13 | 🟡 giriş/davet ekranlarında ✅ (Faz 2); tanıtım sitesi Faz 13                     |
+| BR-03 | Panel footer'ında "Powered by Galaxy's Code"                                        | 3     | ⬜                                                                                |
+| BR-04 | QR menüde restoran markası önde, CosmosPos imzası küçük                             | 5     | ⬜                                                                                |
 | BR-05 | White-label: imza paket özelliğine göre gizlenebilir                                | 5, 12 | ❓ OI-21 (özel domain kapsamı) — `feature.white_label` + `tenants.branding` hazır |
 | BR-06 | Logo sistemi: ana, O sembolü, yatay, dikey, açık/koyu, favicon, uygulama ikonu, SVG | 3     | ⬜                                                                                |
 | BR-07 | Logo özgün, yörünge/bağlantı temalı, küçük boyutta okunur                           | 3     | ⬜                                                                                |
-| BR-08 | Eski geçici marka adları (ORDORA vb.) hiçbir yerde yok                              | 1→    | ✅ CI'da kontrol eklenmeli (bkz. Faz 3 görevleri)                                 |
+| BR-08 | Eski geçici marka adları (önceki ürün ve firma adları) hiçbir yerde yok             | 1→    | ✅ CI'da kontrol eklenmeli (bkz. Faz 3 görevleri)                                 |
 | BR-09 | Marka imzası tüm sayfalarda tutarlı                                                 | 3     | ⬜                                                                                |
 
 ## 02 — Tasarım sistemi
@@ -59,7 +59,7 @@ Bölüm 21 (güvenlik) ayrıntısı SECURITY.md durum tablosundadır; 24–28 s�
 | DS-03 | Light/dark altyapısı                                                                                                                                   | 1    | ✅ `prefers-color-scheme` + `data-theme`                             |
 | DS-04 | 8px spacing, 12–16px radius, ince border, hafif gölge                                                                                                  | 3    | ⬜ token var, bileşenlere uygulanmadı                                |
 | DS-05 | shadcn/ui bileşen kütüphanesi, Lucide ikonlar                                                                                                          | 3    | ⬜                                                                   |
-| DS-06 | Koyu lacivert sidebar, zümrüt aktif öğe                                                                                                                | 3    | ⬜                                                                   |
+| DS-06 | Temayı izleyen sidebar (beyaz / koyu), turuncu aktif öğe                                                                                               | 3    | ⬜                                                                   |
 | DS-07 | KDS ve kasa için yüksek kontrastlı operasyon teması                                                                                                    | 7, 9 | ⬜                                                                   |
 | DS-08 | QR menü: restoran markasını destekleyen, mobil öncelikli, görsel ağırlıklı                                                                             | 5    | ⬜                                                                   |
 | DS-09 | Responsive (mobil, tablet, masaüstü)                                                                                                                   | 3→   | ⬜                                                                   |
@@ -274,15 +274,15 @@ Bölüm 21 (güvenlik) ayrıntısı SECURITY.md durum tablosundadır; 24–28 s�
 
 ## 20 — Veritabanı
 
-| ID    | Gereksinim                               | Faz  | Durum                                                                  |
-| ----- | ---------------------------------------- | ---- | ---------------------------------------------------------------------- |
-| DB-01 | Prompt'taki 46 tablo (+ gerekçeli 14 ek) | 1    | ✅ 60 tablo                                                            |
-| DB-02 | İlişki ve index'ler                      | 1    | ✅                                                                     |
-| DB-03 | Tenant izolasyonu zorunlu                | 1, 2 | ✅ `tenant_id NOT NULL` + PostgreSQL RLS (`orbitora_app` rolü, testli) |
-| DB-04 | Para alanında float yok                  | 1    | ✅                                                                     |
-| DB-05 | UTC + şube saat dilimi                   | 1    | ✅                                                                     |
-| DB-06 | Finansal geçmiş silinmez                 | 1    | ✅ trigger                                                             |
-| DB-07 | Migration                                | 1    | ✅ 3 migration + drift kontrolü                                        |
+| ID    | Gereksinim                               | Faz  | Durum                                                                   |
+| ----- | ---------------------------------------- | ---- | ----------------------------------------------------------------------- |
+| DB-01 | Prompt'taki 46 tablo (+ gerekçeli 14 ek) | 1    | ✅ 60 tablo                                                             |
+| DB-02 | İlişki ve index'ler                      | 1    | ✅                                                                      |
+| DB-03 | Tenant izolasyonu zorunlu                | 1, 2 | ✅ `tenant_id NOT NULL` + PostgreSQL RLS (`cosmospos_app` rolü, testli) |
+| DB-04 | Para alanında float yok                  | 1    | ✅                                                                      |
+| DB-05 | UTC + şube saat dilimi                   | 1    | ✅                                                                      |
+| DB-06 | Finansal geçmiş silinmez                 | 1    | ✅ trigger                                                              |
+| DB-07 | Migration                                | 1    | ✅ 3 migration + drift kontrolü                                         |
 
 ## 21 — Güvenlik
 
@@ -299,13 +299,13 @@ Ayrıntılı durum: [SECURITY.md](../security/SECURITY.md) §1. Uygulanmış: in
 
 ## 23 — Demo verileri
 
-| ID    | Gereksinim                                       | Durum                                  |
-| ----- | ------------------------------------------------ | -------------------------------------- |
-| DM-01 | "Orbitora Demo Restaurant", Merkez ve Sahil Şube | ✅                                     |
-| DM-02 | 6 kategori, 6 ürün                               | ✅                                     |
-| DM-03 | Sahip, Müdür, Kasa, Mutfak, Garson kullanıcıları | ✅                                     |
-| DM-04 | Açıkça demo işaretli                             | ✅ `is_demo`, "DEMO" etiketleri (test) |
-| DM-05 | Geçici eski marka adı yok                        | ✅                                     |
+| ID    | Gereksinim                                        | Durum                                  |
+| ----- | ------------------------------------------------- | -------------------------------------- |
+| DM-01 | "CosmosPos Demo Restaurant", Merkez ve Sahil Şube | ✅                                     |
+| DM-02 | 6 kategori, 6 ürün                                | ✅                                     |
+| DM-03 | Sahip, Müdür, Kasa, Mutfak, Garson kullanıcıları  | ✅                                     |
+| DM-04 | Açıkça demo işaretli                              | ✅ `is_demo`, "DEMO" etiketleri (test) |
+| DM-05 | Geçici eski marka adı yok                         | ✅                                     |
 
 ## 24–28 — Test, faz planı, dokümantasyon, kabul, çalışma talimatı
 

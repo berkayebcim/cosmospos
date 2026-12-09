@@ -10,7 +10,7 @@ import type {
   shiftCreateSchema,
   shiftQuerySchema,
   shiftUpdateSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,

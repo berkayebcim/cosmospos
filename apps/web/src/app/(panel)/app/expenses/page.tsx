@@ -2,7 +2,7 @@
 
 import { Ban, Plus, Receipt } from 'lucide-react';
 import { useState } from 'react';
-import type { ExpenseList, ExpenseView, SupplierView } from '@orbitora/types';
+import type { ExpenseList, ExpenseView, SupplierView } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';

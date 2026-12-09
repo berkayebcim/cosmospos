@@ -1,8 +1,8 @@
-# ORBITORA — Mimari
+# CosmosPos — Mimari
 
 ## 1. Genel yaklaşım
 
-ORBITORA başlangıçta **modüler monolit** olarak geliştirilir: tek bir NestJS API süreci, iş alanlarına göre ayrılmış modüller içerir. Modüller birbirinin veritabanı tablolarına doğrudan değil, servis arayüzleri üzerinden erişir. Böylece ileride bir modül (ör. ödeme, raporlama) ayrı servise taşınabilir; ama bugün dağıtık sistem maliyeti ödenmez.
+CosmosPos başlangıçta **modüler monolit** olarak geliştirilir: tek bir NestJS API süreci, iş alanlarına göre ayrılmış modüller içerir. Modüller birbirinin veritabanı tablolarına doğrudan değil, servis arayüzleri üzerinden erişir. Böylece ileride bir modül (ör. ödeme, raporlama) ayrı servise taşınabilir; ama bugün dağıtık sistem maliyeti ödenmez.
 
 ```mermaid
 flowchart LR

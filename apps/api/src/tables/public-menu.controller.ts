@@ -1,6 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { qrTokenSchema } from '@orbitora/validation';
+import { qrTokenSchema } from '@cosmospos/validation';
 import { Public } from '../auth/decorators.js';
 import { ZodPipe } from '../common/zod.js';
 import { RateLimit } from '../rate-limit/rate-limit.guard.js';

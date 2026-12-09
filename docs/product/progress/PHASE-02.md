@@ -4,7 +4,7 @@
 
 ## Doğrulama sonuçları
 
-Hepsi bu makinede, gerçek PostgreSQL 18.7'ye karşı çalıştırıldı. API, testlerde de çalışma zamanında da RLS'e tabi `orbitora_app` rolüyle bağlanır.
+Hepsi bu makinede, gerçek PostgreSQL 18.7'ye karşı çalıştırıldı. API, testlerde de çalışma zamanında da RLS'e tabi `cosmospos_app` rolüyle bağlanır.
 
 | Kontrol                  | Komut                                                    | Sonuç                                                                               |
 | ------------------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ Docker compose ve GitHub Actions bu makinede çalıştırılmadı (Docker yok); 
 - **Kimlik doğrulama:** Argon2id (Node yerleşik), zamanlama eşitleyici sahte doğrulama, 5 hatada 15 dk kilit; 15 dk JWT access token; opak, hash'li, 14 gün kayan refresh token (`HttpOnly`, `SameSite=Strict`, `/api/v1/auth` yolu); rotasyon ve yeniden kullanımda tüm ailenin iptali; CSRF başlığı + Origin allowlist.
 - **2FA:** RFC 6238 TOTP, ±1 adım, tekrar kullanım engeli, AES-256-GCM ile şifreli sır, 10 kurtarma kodu; platform yöneticileri için zorunlu (ilk girişte kurulum), diğerleri için isteğe bağlı; 5 dk / 5 denemelik meydan okuma token'ı.
 - **Tek kullanımlık bağlantılar:** davet (7 gün), parola sıfırlama (1 saat); token URL fragment'ında, veritabanında yalnızca hash. E-posta sağlayıcısı olmadığından bağlantı yöneticinin yanıtında veya `npm run auth:link` ile verilir.
-- **Kiracı izolasyonu:** tüm kiracı tablolarında RLS politikası, sahip olmayan `orbitora_app` rolü, işlem başına `app.tenant_id`; bağlam yoksa boş sonuç (fail-closed). Uygulama katmanı da her sorguda `tenantId` filtreler (iki katman).
+- **Kiracı izolasyonu:** tüm kiracı tablolarında RLS politikası, sahip olmayan `cosmospos_app` rolü, işlem başına `app.tenant_id`; bağlam yoksa boş sonuç (fail-closed). Uygulama katmanı da her sorguda `tenantId` filtreler (iki katman).
 - **Yetkilendirme:** her istekte oturum, kullanıcı, kiracı durumu ve izinlerin veritabanından okunması (pasifleştirme/askıya alma anında etkili); şube kapsamlı izinler; yetki yükseltme engeli; kendini değiştirme ve son sahip koruması; başka kiracının kaynakları 404.
 - **Uç noktalar:** auth (giriş, MFA, refresh, çıkış, oturumlar, davet, sıfırlama, parola, `me`), şubeler, kullanıcılar/davetler/rol atama, özel roller, denetim kayıtları, personel PIN, platform işletme oluşturma ve askıya alma.
 - **Paket limitleri:** şube ve kullanıcı limitleri, kiracıya özel override, advisory lock ile yarış koşulu engeli.

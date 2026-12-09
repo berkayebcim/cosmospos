@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { z } from 'zod';
-import type { DisplayScreenView, PublicDisplay, PublicDisplayOrder } from '@orbitora/types';
-import type { displayScreenSchema } from '@orbitora/validation';
+import type { DisplayScreenView, PublicDisplay, PublicDisplayOrder } from '@cosmospos/types';
+import type { displayScreenSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertBranchAccess, assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

@@ -16,7 +16,7 @@ import {
   employeeCreateSchema,
   employeeQuerySchema,
   employeeUpdateSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';

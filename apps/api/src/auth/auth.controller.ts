@@ -25,7 +25,7 @@ import {
   mfaVerifySchema,
   resetPasswordSchema,
   tokenInspectSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import type {
   AuthenticatedResponse,
   InvitationInfo,
@@ -34,7 +34,7 @@ import type {
   MfaEnrollmentComplete,
   MfaEnrollmentStart,
   SessionView,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { API_ENV, type ApiEnv } from '../config/env.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
@@ -48,7 +48,7 @@ import type { z } from 'zod';
 const MINUTE = 60_000;
 /** Header a cross-site form cannot set without a CORS preflight. */
 export const CSRF_HEADER = 'x-requested-with';
-export const CSRF_HEADER_VALUE = 'orbitora';
+export const CSRF_HEADER_VALUE = 'cosmospos';
 
 @ApiTags('auth')
 @Controller('auth')

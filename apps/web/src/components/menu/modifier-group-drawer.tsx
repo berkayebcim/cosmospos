@@ -2,8 +2,8 @@
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import type { ModifierGroupView } from '@orbitora/types';
-import { modifierGroupSchema } from '@orbitora/validation';
+import type { ModifierGroupView } from '@cosmospos/types';
+import { modifierGroupSchema } from '@cosmospos/validation';
 import { api } from '../../lib/auth-client';
 import { confirmDiscard } from '../../lib/forms';
 import { selectionRule } from '../../lib/menu-labels';

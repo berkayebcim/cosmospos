@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, BookOpen, ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { BranchMenu, BranchMenuProduct } from '@orbitora/types';
+import type { BranchMenu, BranchMenuProduct } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';

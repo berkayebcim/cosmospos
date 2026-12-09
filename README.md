@@ -1,11 +1,11 @@
-# ORBITORA
+# CosmosPos
 
 **Restaurant Management Platform** — _Your restaurant. In orbit._
 Restoranınızın tüm operasyonu tek yörüngede.
 
-> A product by **Orbit's Code**
+> A product by **Galaxy's Code**
 
-ORBITORA; QR menüden siparişe, mutfaktan garsona, kasadan stok ve raporlamaya kadar restoran operasyonunu tek platformda birleştiren çok kiracılı bir SaaS ürünüdür.
+CosmosPos; QR menüden siparişe, mutfaktan garsona, kasadan stok ve raporlamaya kadar restoran operasyonunu tek platformda birleştiren çok kiracılı bir SaaS ürünüdür.
 
 ## Durum
 
@@ -64,12 +64,12 @@ npm run dev:api
 npm run dev:web
 ```
 
-`db:start`, API'nin kullandığı RLS'e tabi `orbitora_app` rolünü de oluşturur. `.env` içindeki `JWT_ACCESS_SECRET` ve `DATA_ENCRYPTION_KEY` değerlerini kendiniz üretin (bkz. [ENVIRONMENT](docs/deployment/ENVIRONMENT.md)).
+`db:start`, API'nin kullandığı RLS'e tabi `cosmospos_app` rolünü de oluşturur. `.env` içindeki `JWT_ACCESS_SECRET` ve `DATA_ENCRYPTION_KEY` değerlerini kendiniz üretin (bkz. [ENVIRONMENT](docs/deployment/ENVIRONMENT.md)).
 
 Seed kullanıcıları parolasızdır. Giriş için bir davet bağlantısı üretip tarayıcıda açın:
 
 ```powershell
-npm run auth:link -w @orbitora/api -- sahip@demo.orbitora.local
+npm run auth:link -w @cosmospos/api -- sahip@demo.cosmospos.local
 ```
 
 - Web: http://localhost:3000 · Giriş: http://localhost:3000/login · Sistem durumu: http://localhost:3000/status
@@ -93,4 +93,4 @@ Docker ile tüm yığın: `docker compose -f infra/docker/docker-compose.yml --p
 
 ---
 
-© Orbit's Code. Tüm hakları saklıdır.
+© Galaxy's Code. Tüm hakları saklıdır.

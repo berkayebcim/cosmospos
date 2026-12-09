@@ -17,7 +17,7 @@ function blankToUndefined(value: unknown): unknown {
   );
 }
 
-/** react-hook-form resolver for a shared @orbitora/validation schema. */
+/** react-hook-form resolver for a shared @cosmospos/validation schema. */
 export function formResolver<T extends FieldValues>(schema: z.ZodType): Resolver<T> {
   return zodResolver(z.preprocess(blankToUndefined, schema) as never) as unknown as Resolver<T>;
 }

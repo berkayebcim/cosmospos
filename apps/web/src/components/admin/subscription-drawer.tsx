@@ -2,7 +2,7 @@
 
 import { Ban, CheckCircle2, FilePlus2, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { InvoiceView, PlanView, PlatformSubscriptionDetail } from '@orbitora/types';
+import type { InvoiceView, PlanView, PlatformSubscriptionDetail } from '@cosmospos/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { FormField, Input, Select, Switch, Textarea } from '../ui/form';

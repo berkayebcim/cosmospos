@@ -13,7 +13,7 @@ export interface DeliveryChannelView {
   autoAccept: boolean;
   commissionBps: number;
   hasCredentials: boolean;
-  /** Path of the signed ORBITORA webhook for this channel (relative to the API base). */
+  /** Path of the signed CosmosPos webhook for this channel (relative to the API base). */
   webhookPath: string;
   /** Whether an official adapter for the platform's own API is installed. */
   officialAdapter: boolean;

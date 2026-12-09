@@ -10,8 +10,8 @@ import type {
   ModifierGroupView,
   ProductDetail,
   RecipeNutritionView,
-} from '@orbitora/types';
-import { productSchema } from '@orbitora/validation';
+} from '@cosmospos/types';
+import { productSchema } from '@cosmospos/validation';
 import { api } from '../../lib/auth-client';
 import { confirmDiscard, useUnsavedChangesWarning } from '../../lib/forms';
 import {

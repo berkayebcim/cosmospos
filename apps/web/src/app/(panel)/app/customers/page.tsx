@@ -3,8 +3,8 @@
 import { Mail, Phone, Plus, UserRound } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import type { CustomerDetailView, CustomerView, Paginated } from '@orbitora/types';
-import { customerCreateSchema } from '@orbitora/validation';
+import type { CustomerDetailView, CustomerView, Paginated } from '@cosmospos/types';
+import { customerCreateSchema } from '@cosmospos/validation';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';
 import { Badge } from '../../../../components/ui/badge';

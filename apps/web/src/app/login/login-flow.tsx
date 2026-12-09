@@ -7,7 +7,7 @@ import type {
   LoginResponse,
   MfaEnrollmentComplete,
   MfaEnrollmentStart,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { AuthHeading } from '../../components/auth/auth-shell';
 import { RecoveryCodes } from '../../components/auth/recovery-codes';
 import { TotpSetup } from '../../components/auth/totp-setup';

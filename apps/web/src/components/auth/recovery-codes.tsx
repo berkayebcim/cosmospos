@@ -25,11 +25,11 @@ export function RecoveryCodes({
   };
   const download = () => {
     const url = URL.createObjectURL(
-      new Blob([`ORBITORA kurtarma kodları\n\n${text}\n`], { type: 'text/plain' }),
+      new Blob([`CosmosPos kurtarma kodları\n\n${text}\n`], { type: 'text/plain' }),
     );
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'orbitora-kurtarma-kodlari.txt';
+    a.download = 'cosmospos-kurtarma-kodlari.txt';
     a.click();
     URL.revokeObjectURL(url);
   };

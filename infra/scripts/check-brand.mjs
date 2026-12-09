@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // Fails when a retired/temporary product name appears anywhere in tracked
-// source or docs. ORBITORA is the only product name (see packages/shared/src/brand.ts).
+// source or docs. CosmosPos is the only product name (see packages/shared/src/brand.ts).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 // Assembled at runtime so this file does not match itself.
-const RETIRED = [['OR', 'DORA'].join('')];
-const pattern = new RegExp(`\b(${RETIRED.join('|')})\b`, 'i');
+const RETIRED = [
+  ['OR', 'DORA'],
+  ['ORBIT', 'ORA'],
+  ['ORBIT', "['’]?S[ -]?CODE"],
+].map((p) => p.join(''));
+const pattern = new RegExp(RETIRED.join('|'), 'i');
 
 const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { encoding: 'utf8' })
   .split('\n')
@@ -14,6 +18,7 @@ const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { e
 
 const hits = [];
 for (const file of files) {
+  if (pattern.test(file)) hits.push(`${file}: file name`);
   let text;
   try {
     text = readFileSync(file, 'utf8');

@@ -1,39 +1,33 @@
 'use client';
 
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { THEME_STORAGE_KEY } from '../../lib/theme';
 import { IconButton } from '../ui/overlay';
 
-type Theme = 'system' | 'light' | 'dark';
-const KEY = THEME_STORAGE_KEY;
-const NEXT: Record<Theme, Theme> = { system: 'light', light: 'dark', dark: 'system' };
-const LABEL: Record<Theme, string> = {
-  system: 'Tema: sistem (açık temaya geç)',
-  light: 'Tema: açık (koyu temaya geç)',
-  dark: 'Tema: koyu (sistem temasına geç)',
-};
+type Theme = 'light' | 'dark';
 
+/** Switches between the white and the dark theme; until used, the device setting applies. */
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('system');
+  const [theme, setTheme] = useState<Theme>('dark');
   useEffect(() => {
-    const t = localStorage.getItem(KEY);
-    if (t === 'light' || t === 'dark') setTheme(t);
+    const pinned = document.documentElement.dataset.theme;
+    const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    setTheme(pinned === 'light' || pinned === 'dark' ? pinned : system);
   }, []);
-  const cycle = () => {
-    const next = NEXT[theme];
+  const next: Theme = theme === 'dark' ? 'light' : 'dark';
+  const toggle = () => {
     setTheme(next);
-    if (next === 'system') {
-      localStorage.removeItem(KEY);
-      delete document.documentElement.dataset.theme;
-    } else {
-      localStorage.setItem(KEY, next);
-      document.documentElement.dataset.theme = next;
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Storage blocked: the choice lasts until the page is closed.
     }
   };
-  const Icon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
+  const Icon = theme === 'dark' ? Sun : Moon;
   return (
-    <IconButton label={LABEL[theme]} onClick={cycle}>
+    <IconButton label={next === 'light' ? 'Beyaz temaya geç' : 'Koyu temaya geç'} onClick={toggle}>
       <Icon className="size-[18px]" aria-hidden />
     </IconButton>
   );

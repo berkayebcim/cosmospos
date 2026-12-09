@@ -14,7 +14,7 @@ test.describe.configure({ mode: 'serial' });
 const run = randomBytes(4).toString('hex');
 /** Fresh per run; these accounts exist only in the test database. */
 const PASSWORD = `E2e-${randomBytes(12).toString('base64url')}`;
-const owner = `sahip-${run}@test.orbitora.local`;
+const owner = `sahip-${run}@test.cosmospos.local`;
 const restaurant = `Kabul Lokantası ${run}`;
 const slug = `kabul-${run}`;
 
@@ -213,7 +213,7 @@ test('hazırlık: menü ve personel', async ({ browser }) => {
   const roles = await call<{ id: string; key: string }[]>('GET', '/roles');
   const staff: Record<string, string> = {};
   for (const key of ['kitchen_staff', 'waiter', 'cashier']) {
-    const email = `${key}-${run}@test.orbitora.local`;
+    const email = `${key}-${run}@test.cosmospos.local`;
     const { invitation } = await call<{ invitation: { url: string } }>(
       'POST',
       '/users/invitations',
@@ -438,4 +438,16 @@ test('ek: müşteri kartı ekranları, kampanya ve stok ekranları hatasız aç�
     await ownerPage.goto(path);
     await expect(ownerPage.getByRole('heading', { level: 1 }), path).toBeVisible();
   }
+});
+
+test('ek: beyaz ve koyu tema arasında geçiş kalıcıdır', async () => {
+  await ownerPage.goto('/app');
+  const background = () =>
+    ownerPage.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await ownerPage.getByRole('button', { name: 'Koyu temaya geç' }).click();
+  expect(await background()).toBe('rgb(7, 7, 9)');
+  await ownerPage.reload();
+  expect(await background()).toBe('rgb(7, 7, 9)');
+  await ownerPage.getByRole('button', { name: 'Beyaz temaya geç' }).click();
+  expect(await background()).toBe('rgb(250, 250, 250)');
 });

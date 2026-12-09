@@ -2,7 +2,7 @@
 
 import { UserRound, X } from 'lucide-react';
 import { useState } from 'react';
-import type { CheckDetail, CustomerView, Paginated } from '@orbitora/types';
+import type { CheckDetail, CustomerView, Paginated } from '@cosmospos/types';
 import { api } from '../../lib/auth-client';
 import { formatMoney } from '../../lib/money';
 import { errorMessage, qs, useApi } from '../../lib/use-api';

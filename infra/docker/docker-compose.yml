@@ -1,4 +1,4 @@
-# ORBITORA local stack.
+# CosmosPos local stack.
 #   docker compose -f infra/docker/docker-compose.yml up -d            # infrastructure only
 #   docker compose --env-file .env -f infra/docker/docker-compose.yml --profile app up
 #                                                                     # + migrate, api, web
@@ -7,21 +7,21 @@
 # JWT_ACCESS_SECRET and DATA_ENCRYPTION_KEY are read from the root .env
 # (--env-file .env); compose refuses to start the app profile without them.
 # Production secrets come from the secret manager (docs/deployment/DEPLOYMENT.md).
-name: orbitora
+name: cosmospos
 
 services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: orbitora
-      POSTGRES_PASSWORD: orbitora_dev_only
-      POSTGRES_DB: orbitora
+      POSTGRES_USER: cosmospos
+      POSTGRES_PASSWORD: cosmospos_dev_only
+      POSTGRES_DB: cosmospos
     ports: ['5432:5432']
     volumes:
       - pgdata:/var/lib/postgresql
       - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U orbitora -d orbitora']
+      test: ['CMD-SHELL', 'pg_isready -U cosmospos -d cosmospos']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -41,8 +41,8 @@ services:
   s3:
     image: adobe/s3mock:5.2.3
     environment:
-      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: orbitora
-      COM_ADOBE_TESTING_S3MOCK_STORE_INITIALBUCKETS: orbitora
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: cosmospos
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIALBUCKETS: cosmospos
     ports: ['127.0.0.1:9090:9090']
 
   migrate:
@@ -53,7 +53,7 @@ services:
       target: migrate
     environment:
       # Owner role: migrations only.
-      DATABASE_MIGRATION_URL: postgresql://orbitora:orbitora_dev_only@postgres:5432/orbitora
+      DATABASE_MIGRATION_URL: postgresql://cosmospos:cosmospos_dev_only@postgres:5432/cosmospos
     depends_on:
       postgres: { condition: service_healthy }
     restart: 'no'
@@ -68,7 +68,7 @@ services:
       NODE_ENV: production
       API_PORT: '4000'
       # Runtime role: not owner, subject to row level security.
-      DATABASE_URL: postgresql://orbitora_app:orbitora_app_dev_only@postgres:5432/orbitora
+      DATABASE_URL: postgresql://cosmospos_app:cosmospos_app_dev_only@postgres:5432/cosmospos
       REDIS_URL: redis://redis:6379
       CORS_ORIGINS: http://localhost:3000
       APP_PUBLIC_URL: http://localhost:3000
@@ -78,7 +78,7 @@ services:
       STORAGE_DRIVER: s3
       S3_ENDPOINT: http://s3:9090
       S3_REGION: us-east-1
-      S3_BUCKET: orbitora
+      S3_BUCKET: cosmospos
       S3_ACCESS_KEY_ID: local
       S3_SECRET_ACCESS_KEY: local
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env (see .env.example)}

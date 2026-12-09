@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { BRAND } from '@orbitora/shared';
+import { BRAND } from '@cosmospos/shared';
+import { ThemeToggle } from '../../components/shell/theme-toggle';
 import { Logo } from '../../components/brand/logo';
 import { Signature } from '../../components/brand/signature';
 
@@ -34,6 +35,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link
               href="/login"
               className="inline-flex h-10 items-center rounded-lg px-3 text-sm whitespace-nowrap font-medium text-foreground transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

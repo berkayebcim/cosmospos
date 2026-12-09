@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { TokenLinkResponse } from '@orbitora/types';
+import type { TokenLinkResponse } from '@cosmospos/types';
 import { API_ENV, type ApiEnv } from '../config/env.js';
 import type { AuthTokenType } from '../generated/prisma/client.js';
 import type { Tx } from '../prisma/prisma.service.js';

@@ -6,8 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import { PERMISSIONS, SYSTEM_ROLES } from '@orbitora/shared';
-import type { roleCreateSchema, roleUpdateSchema } from '@orbitora/validation';
+import { PERMISSIONS, SYSTEM_ROLES } from '@cosmospos/shared';
+import type { roleCreateSchema, roleUpdateSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertCan, can, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

@@ -13,7 +13,7 @@ interface TxOptions {
 /**
  * Database access for the API.
  *
- * The API connects as `orbitora_app`, which is subject to PostgreSQL row level
+ * The API connects as `cosmospos_app`, which is subject to PostgreSQL row level
  * security. Tenant data is only visible inside `withTenant` (sets
  * `app.tenant_id` for the transaction). `withSystem` bypasses RLS and is
  * reserved for authentication lookups and platform administration.

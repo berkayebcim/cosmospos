@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Receipt as ReceiptIcon, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { CheckDetail, CheckSummary, Paginated } from '@orbitora/types';
+import type { CheckDetail, CheckSummary, Paginated } from '@cosmospos/types';
 import { CheckPanel } from '../../../../components/pos/check-panel';
 import { TakeOrder } from '../../../../components/service/take-order';
 import { useBranches } from '../../../../components/shell/branch-context';

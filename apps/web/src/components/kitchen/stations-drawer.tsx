@@ -2,7 +2,7 @@
 
 import { Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
-import type { KitchenStationView } from '@orbitora/types';
+import type { KitchenStationView } from '@cosmospos/types';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { FormField, Input, Select, Switch } from '../ui/form';

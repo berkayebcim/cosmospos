@@ -70,7 +70,7 @@ export async function createTenant(
     const user = await db.user.create({
       data: {
         tenantId: tenant.id,
-        email: `${label}-${id}@test.orbitora.local`,
+        email: `${label}-${id}@test.cosmospos.local`,
         fullName: `${label} ${id}`,
         status: 'active',
         passwordHash: await sharedHash(),
@@ -93,7 +93,7 @@ export async function createPlatformAdmin(db: Db): Promise<{ id: string; email: 
   const role = await db.role.findFirstOrThrow({ where: { tenantId: null, key: 'platform_admin' } });
   const user = await db.user.create({
     data: {
-      email: `platform-${id}@test.orbitora.local`,
+      email: `platform-${id}@test.cosmospos.local`,
       fullName: `Platform ${id}`,
       status: 'active',
       passwordHash: await sharedHash(),
@@ -161,5 +161,5 @@ export async function loginPlatformAdmin(
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 export const cookieRequest = (refreshToken: string) => ({
   Cookie: `orb_rt=${refreshToken}`,
-  'X-Requested-With': 'orbitora',
+  'X-Requested-With': 'cosmospos',
 });

@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { BRAND } from '@orbitora/shared';
-import { Logo, LogoMark } from '../brand/logo';
+import { BRAND } from '@cosmospos/shared';
+import { ThemeToggle } from '../shell/theme-toggle';
+import { Logo, LogoMark, Wordmark } from '../brand/logo';
 
 const POINTS = [
   {
@@ -19,7 +20,7 @@ const POINTS = [
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <aside className="relative hidden overflow-hidden bg-[var(--orb-sidebar)] text-[var(--orb-sidebar-foreground)] lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <aside className="relative hidden overflow-hidden orb-sky bg-ink text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
           aria-hidden
           className="pointer-events-none absolute -right-40 -top-40 size-[34rem] rounded-full border border-white/8"
@@ -30,13 +31,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-48 -left-24 size-[30rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--orb-emerald)_35%,transparent),transparent_65%)]"
+          className="pointer-events-none absolute -bottom-48 -left-24 size-[30rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--orb-brand)_35%,transparent),transparent_65%)]"
         />
         <Link
           href="/"
-          className="relative w-fit rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--orb-emerald)]"
+          className="relative w-fit rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--orb-brand)]"
         >
-          <Logo />
+          <Logo tone="onDark" />
         </Link>
         <div className="relative max-w-md space-y-8">
           <div className="space-y-3">
@@ -48,7 +49,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <ul className="space-y-5">
             {POINTS.map((p) => (
               <li key={p.title} className="flex gap-3">
-                <span className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-[var(--orb-emerald)]/20 text-[var(--orb-emerald)]">
+                <span className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-[var(--orb-brand)]/20 text-[var(--orb-brand)]">
                   <svg
                     viewBox="0 0 24 24"
                     className="size-3"
@@ -68,15 +69,16 @@ export function AuthShell({ children }: { children: ReactNode }) {
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-white/45">{BRAND.signature}</p>
+        <p className="relative text-xs text-white/60">{BRAND.signature}</p>
       </aside>
 
       <main className="flex flex-col px-5 py-8 sm:px-10">
-        <div className="flex items-center justify-between lg:hidden">
-          <Link href="/" className="inline-flex items-center gap-2 text-foreground">
+        <div className="flex items-center justify-between lg:justify-end">
+          <Link href="/" className="inline-flex items-center gap-2 text-foreground lg:hidden">
             <LogoMark className="size-7" />
-            <span className="text-sm font-semibold tracking-[0.18em]">{BRAND.productName}</span>
+            <Wordmark className="text-base" />
           </Link>
+          <ThemeToggle />
         </div>
         <div className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-[26rem] animate-[orb-rise_.35s_ease-out]">{children}</div>

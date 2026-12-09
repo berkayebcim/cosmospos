@@ -3,8 +3,8 @@ import { jwtVerify, SignJWT } from 'jose';
 import { API_ENV, type ApiEnv } from '../config/env.js';
 
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
-const ISSUER = 'orbitora-api';
-const AUDIENCE = 'orbitora';
+const ISSUER = 'cosmospos-api';
+const AUDIENCE = 'cosmospos';
 
 export interface AccessTokenClaims {
   userId: string;

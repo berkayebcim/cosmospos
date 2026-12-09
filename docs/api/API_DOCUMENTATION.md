@@ -1,10 +1,10 @@
-# ORBITORA — API
+# CosmosPos — API
 
 - Taban yol: `/{API_GLOBAL_PREFIX}` → varsayılan `/api/v1`
 - Canlı OpenAPI: `GET /api/v1/docs` (Swagger UI), `GET /api/v1/docs/openapi.json`
 - Biçim: JSON. Para alanları kuruş cinsinden tam sayıdır (`*Minor`), vergi oranları baz puandır (`*Bps`).
 - Kimlik doğrulama: `Authorization: Bearer <access token>` (15 dk). Aksi belirtilmedikçe her uç nokta oturum ister; `🔓` herkese açık uçları gösterir.
-- Doğrulama: istek gövdeleri `@orbitora/validation` içindeki Zod şemalarıyla doğrulanır; aynı şemalar OpenAPI gövdesini üretir. Hata: `400` + `details: [{ path, message }]`.
+- Doğrulama: istek gövdeleri `@cosmospos/validation` içindeki Zod şemalarıyla doğrulanır; aynı şemalar OpenAPI gövdesini üretir. Hata: `400` + `details: [{ path, message }]`.
 - İdempotency: para hareketi oluşturan uç noktalar `Idempotency-Key` başlığı ister (Faz 6/9).
 
 ## Hata gövdesi
@@ -32,7 +32,7 @@ Tüm hatalar aynı biçimdedir (`packages/types/src/api.ts` → `ApiErrorBody`):
 
 1. `POST /auth/login` → `{ status: "authenticated", accessToken, expiresIn }` + `orb_rt` refresh cookie; ya da 2FA gerekiyorsa `{ status: "mfa_required" | "mfa_enrollment_required", challengeToken }` (5 dk, 5 deneme).
 2. `mfa_required` → `POST /auth/mfa/verify` (`code` veya `recoveryCode`). `mfa_enrollment_required` (platform yöneticisi, ilk giriş) → `POST /auth/mfa/enroll/start` → QR/anahtar → `POST /auth/mfa/enroll/confirm` → oturum + 10 kurtarma kodu (bir kez gösterilir).
-3. Access token süresi dolunca `POST /auth/refresh` (cookie + `X-Requested-With: orbitora` başlığı, `credentials: include`). Her çağrı refresh token'ı döndürür.
+3. Access token süresi dolunca `POST /auth/refresh` (cookie + `X-Requested-With: cosmospos` başlığı, `credentials: include`). Her çağrı refresh token'ı döndürür.
 4. `POST /auth/logout` (cookie) / `POST /auth/logout-all` (bearer).
 
 Web ve API aynı **site** altında olmalıdır (ör. `app.ornek.com` + `api.ornek.com`), aksi halde `SameSite=Strict` cookie gönderilmez.

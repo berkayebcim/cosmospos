@@ -2,7 +2,7 @@
 
 import { CreditCard } from 'lucide-react';
 import { useState } from 'react';
-import type { PlatformSubscriptionRow } from '@orbitora/types';
+import type { PlatformSubscriptionRow } from '@cosmospos/types';
 import { SubscriptionDrawer } from '../../../../components/admin/subscription-drawer';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';

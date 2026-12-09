@@ -4,7 +4,7 @@ import { Download, ImageIcon, Plus, Upload, UtensilsCrossed } from 'lucide-react
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import type { CategoryView, Paginated, ProductSummary } from '@orbitora/types';
+import type { CategoryView, Paginated, ProductSummary } from '@cosmospos/types';
 import { useSession } from '../../../../../components/session/session-provider';
 import { Badge, StatusPill } from '../../../../../components/ui/badge';
 import { Button } from '../../../../../components/ui/button';

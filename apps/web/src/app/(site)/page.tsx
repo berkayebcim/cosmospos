@@ -12,7 +12,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { BRAND } from '@orbitora/shared';
+import { BRAND } from '@cosmospos/shared';
 import { DemoForm } from '../../components/site/demo-form';
 import { PlansSection } from '../../components/site/plans-section';
 
@@ -133,6 +133,7 @@ export default function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden border-b border-border">
+        <div aria-hidden className="orb-sky absolute inset-0 hidden dark:block" />
         <div
           aria-hidden
           className="pointer-events-none absolute -right-48 -top-48 size-[40rem] rounded-full border border-primary/15"
@@ -224,7 +225,7 @@ export default function HomePage() {
       <section
         id="platformlar"
         aria-labelledby="platformlar-h"
-        className="scroll-mt-20 border-y border-border bg-[var(--orb-sidebar)] text-[var(--orb-sidebar-foreground)]"
+        className="scroll-mt-20 border-y border-border orb-sky bg-ink text-white"
       >
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
           <div>

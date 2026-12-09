@@ -1,4 +1,4 @@
-# ORBITORA — Geliştirme Yol Haritası
+# CosmosPos — Geliştirme Yol Haritası
 
 **Kurallar**
 
@@ -65,7 +65,7 @@ flowchart LR
 
 - **Marka:** logo sistemi (ana, O sembolü, yatay, dikey, açık/koyu, favicon, uygulama ikonu, SVG), imza bileşenleri, CI'da eski marka adı taraması.
 - **Bileşenler:** [SCREEN_INVENTORY.md §2](SCREEN_INVENTORY.md) listesinin tamamı; Storybook benzeri bir bileşen kataloğu sayfası (yalnızca geliştirme ortamında).
-- **Kabuklar:** platform paneli, restoran paneli (21 öğeli sidebar, şube seçici, bildirim zili, kullanıcı menüsü, "Powered by Orbit's Code" footer), KDS/POS operasyon kabukları, QR menü kabuğu; host bazlı yönlendirme.
+- **Kabuklar:** platform paneli, restoran paneli (21 öğeli sidebar, şube seçici, bildirim zili, kullanıcı menüsü, "Powered by Galaxy's Code" footer), KDS/POS operasyon kabukları, QR menü kabuğu; host bazlı yönlendirme.
 - **Faz 2'den devreden:** personel kartı CRUD API'si (`employees`), OI-27 süreli destek erişimi (kiracı sahibinin verdiği izin + denetim kaydı + bildirim).
 - **Ekranlar (gerçek veriyle):** platform dashboard (kiracı/şube/kullanıcı metrikleri), restoranlar listesi/oluştur/detay/askıya al, denetim kayıtları, şubeler, personel, vardiyalar, müşteri kartları, temel ayarlar, roller.
 - **Denetim:** tüm ekranlar için açık/koyu × mobil/masaüstü görsel kontrol, klavye ve kontrast denetimi.

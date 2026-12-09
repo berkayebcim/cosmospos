@@ -2,7 +2,7 @@
 
 import { ListPlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import type { ModifierGroupView } from '@orbitora/types';
+import type { ModifierGroupView } from '@cosmospos/types';
 import { ModifierGroupDrawer } from '../../../../../../components/menu/modifier-group-drawer';
 import { useSession } from '../../../../../../components/session/session-provider';
 import { Badge, StatusPill } from '../../../../../../components/ui/badge';

@@ -1,4 +1,4 @@
-import type { HealthCheckResult } from '@orbitora/types';
+import type { HealthCheckResult } from '@cosmospos/types';
 
 /**
  * Server-side calls prefer API_INTERNAL_URL (e.g. http://api:4000/api/v1 inside

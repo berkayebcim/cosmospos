@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { PERMISSIONS, SYSTEM_ROLES } from '@orbitora/shared';
+import { PERMISSIONS, SYSTEM_ROLES } from '@cosmospos/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestPrisma } from './helpers.js';
 
@@ -21,7 +21,7 @@ describe('Database schema, seed and integrity rules (real PostgreSQL)', () => {
 
   beforeAll(async () => {
     db = createTestPrisma();
-    const tenant = await db.tenant.findUniqueOrThrow({ where: { slug: 'orbitora-demo' } });
+    const tenant = await db.tenant.findUniqueOrThrow({ where: { slug: 'cosmospos-demo' } });
     tenantId = tenant.id;
     branchId = (await db.branch.findFirstOrThrow({ where: { tenantId, slug: 'merkez' } })).id;
   });
@@ -65,7 +65,7 @@ describe('Database schema, seed and integrity rules (real PostgreSQL)', () => {
     it('is explicitly marked as demo', async () => {
       const tenant = await db.tenant.findUniqueOrThrow({ where: { id: tenantId } });
       expect(tenant.isDemo).toBe(true);
-      expect(tenant.name).toBe('Orbitora Demo Restaurant');
+      expect(tenant.name).toBe('CosmosPos Demo Restaurant');
     });
 
     it('has two branches with tables, and exactly one active unguessable QR per table', async () => {

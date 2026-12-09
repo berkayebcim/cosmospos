@@ -1,9 +1,9 @@
 /**
  * Issues a one-time invitation or password-reset link for an existing user.
  *
- *   npm run auth:link -w @orbitora/api -- <email> [invitation|password_reset]
+ *   npm run auth:link -w @cosmospos/api -- <email> [invitation|password_reset]
  *
- * ORBITORA has no e-mail provider configured yet (docs/product/OPEN_ISSUES.md),
+ * CosmosPos has no e-mail provider configured yet (docs/product/OPEN_ISSUES.md),
  * so seeded users (platform admin, demo staff) get their first password
  * through a link printed here. Runs as the migration/owner role, is audited,
  * and invalidates earlier unused links of the same type.
@@ -20,7 +20,7 @@ async function main(): Promise<void> {
   const [emailArg, typeArg = 'invitation'] = process.argv.slice(2);
   if (!emailArg || (typeArg !== 'invitation' && typeArg !== 'password_reset')) {
     console.error(
-      'Usage: npm run auth:link -w @orbitora/api -- <email> [invitation|password_reset]',
+      'Usage: npm run auth:link -w @cosmospos/api -- <email> [invitation|password_reset]',
     );
     process.exit(2);
   }

@@ -15,4 +15,4 @@ export function createPrismaClient({ connectionString, log = false }: CreatePris
   });
 }
 
-export type OrbitoraPrismaClient = ReturnType<typeof createPrismaClient>;
+export type CosmosPosPrismaClient = ReturnType<typeof createPrismaClient>;

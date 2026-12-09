@@ -1,10 +1,10 @@
 {
-  "name": "orbitora",
+  "name": "cosmospos",
   "private": true,
   "version": "0.1.0",
-  "description": "ORBITORA — Restaurant Management Platform. A product by Orbit's Code.",
+  "description": "CosmosPos — Restaurant Management Platform. A product by Galaxy's Code.",
   "license": "UNLICENSED",
-  "author": "Orbit's Code",
+  "author": "Galaxy's Code",
   "packageManager": "npm@11.20.0",
   "engines": {
     "node": ">=24.7.0"
@@ -14,8 +14,8 @@
     "apps/*"
   ],
   "scripts": {
-    "build:packages": "npm run build -w @orbitora/types && npm run build -w @orbitora/shared && npm run build -w @orbitora/validation && npm run build -w @orbitora/ui",
-    "build": "npm run build:packages && npm run build -w @orbitora/api -w @orbitora/web",
+    "build:packages": "npm run build -w @cosmospos/types && npm run build -w @cosmospos/shared && npm run build -w @cosmospos/validation && npm run build -w @cosmospos/ui",
+    "build": "npm run build:packages && npm run build -w @cosmospos/api -w @cosmospos/web",
     "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
@@ -26,11 +26,11 @@
     "db:start": "node infra/scripts/dev-db.mjs",
     "db:backup": "node infra/scripts/db-backup.mjs dump",
     "db:drill": "node infra/scripts/db-backup.mjs drill",
-    "db:migrate": "npm run prisma:migrate:dev -w @orbitora/api",
-    "db:deploy": "npm run prisma:migrate:deploy -w @orbitora/api",
-    "db:seed": "npm run prisma:seed -w @orbitora/api",
-    "dev:api": "npm run dev -w @orbitora/api",
-    "dev:web": "npm run dev -w @orbitora/web",
+    "db:migrate": "npm run prisma:migrate:dev -w @cosmospos/api",
+    "db:deploy": "npm run prisma:migrate:deploy -w @cosmospos/api",
+    "db:seed": "npm run prisma:seed -w @cosmospos/api",
+    "dev:api": "npm run dev -w @cosmospos/api",
+    "dev:web": "npm run dev -w @cosmospos/web",
     "docs:permissions": "node infra/scripts/generate-permissions-doc.mjs && prettier --write docs/security/PERMISSIONS.md",
     "brand:check": "node infra/scripts/check-brand.mjs",
     "brand:assets": "node infra/scripts/generate-brand-assets.mjs && prettier --write apps/web/public/brand apps/web/src/app/icon.svg"

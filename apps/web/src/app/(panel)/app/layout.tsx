@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { RestaurantShell } from './restaurant-shell';
 
 export const metadata: Metadata = {
-  title: { default: 'Restoran paneli', template: '%s · ORBITORA' },
+  title: { default: 'Restoran paneli', template: '%s · CosmosPos' },
   robots: { index: false },
 };
 

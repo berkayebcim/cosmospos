@@ -8,7 +8,7 @@ import type {
   CategoryView,
   Paginated,
   ProductSummary,
-} from '@orbitora/types';
+} from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Badge } from '../../../../components/ui/badge';

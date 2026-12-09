@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { z } from 'zod';
-import { calculateLine } from '@orbitora/shared';
-import type { orderLineSchema } from '@orbitora/validation';
+import { calculateLine } from '@cosmospos/shared';
+import type { orderLineSchema } from '@cosmospos/validation';
 import type { Prisma } from '../generated/prisma/client.js';
 import {
   campaignPrice,

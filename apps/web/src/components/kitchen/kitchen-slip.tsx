@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { KitchenTicketView } from '@orbitora/types';
+import type { KitchenTicketView } from '@cosmospos/types';
 import { ORDER_SOURCE_LABELS } from '../../lib/menu-labels';
 
 /**

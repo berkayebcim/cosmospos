@@ -1,11 +1,11 @@
-import type { DeliveryProvider } from '@orbitora/types';
+import type { DeliveryProvider } from '@cosmospos/types';
 
 /**
  * Contract an official platform adapter implements. Each platform (Yemeksepeti /
  * Delivery Hero POS plugin, GetirFood API, Trendyol Yemek API, Migros Yemek) issues
  * its API documentation and credentials only to approved integration partners, so no
- * adapter is installed until ORBIT'S CODE has that access. Until then orders arrive
- * through the signed ORBITORA webhook (from an integrator) or are keyed in by staff,
+ * adapter is installed until Galaxy's Code has that access. Until then orders arrive
+ * through the signed CosmosPos webhook (from an integrator) or are keyed in by staff,
  * and status updates wait in delivery_outbox as `waiting_adapter`.
  */
 export interface DeliveryAdapter {

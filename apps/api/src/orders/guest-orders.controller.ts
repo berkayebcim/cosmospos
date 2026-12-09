@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { guestKeySchema, guestOrderSchema, qrTokenSchema } from '@orbitora/validation';
+import { guestKeySchema, guestOrderSchema, qrTokenSchema } from '@cosmospos/validation';
 import { Public } from '../auth/decorators.js';
 import { ZodPipe } from '../common/zod.js';
 import { RateLimit } from '../rate-limit/rate-limit.guard.js';

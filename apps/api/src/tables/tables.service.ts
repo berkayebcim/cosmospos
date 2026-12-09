@@ -7,8 +7,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import type { DiningAreaView, FloorPlan, TableView } from '@orbitora/types';
-import type { diningAreaSchema, tableLayoutSchema, tableSchema } from '@orbitora/validation';
+import type { DiningAreaView, FloorPlan, TableView } from '@cosmospos/types';
+import type { diningAreaSchema, tableLayoutSchema, tableSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertBranchAccess, assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

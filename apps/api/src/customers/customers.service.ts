@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { z } from 'zod';
-import type { Paginated } from '@orbitora/types';
+import type { Paginated } from '@cosmospos/types';
 import type {
   customerCreateSchema,
   customerQuerySchema,
   customerUpdateSchema,
-} from '@orbitora/validation';
+} from '@cosmospos/validation';
 import { customerStats } from './customer-stats.js';
 import { AuditService } from '../audit/audit.service.js';
 import { tenantOf, type AuthContext } from '../auth/auth-context.js';

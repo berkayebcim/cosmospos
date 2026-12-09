@@ -2,7 +2,7 @@
 
 import { Check, Minus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { PlanView } from '@orbitora/types';
+import type { PlanView } from '@cosmospos/types';
 import { apiBaseUrl } from '../../lib/api';
 import { LIMIT_LABELS, MODULE_LABELS } from '../../lib/billing';
 import { formatMoney } from '../../lib/money';

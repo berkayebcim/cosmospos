@@ -1,10 +1,22 @@
 @import 'tailwindcss';
-@import '@orbitora/ui/tokens.css';
+@import '@cosmospos/ui/tokens.css';
 
-/* Map ORBITORA tokens into Tailwind's theme so utilities follow light/dark. */
+/* Map CosmosPos tokens into Tailwind's theme so utilities follow light/dark. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:not([data-theme='light'] *) {
+      @slot;
+    }
+  }
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+}
+
 @theme inline {
-  --color-navy: var(--orb-deep-navy);
-  --color-emerald: var(--orb-emerald);
+  --color-ink: var(--orb-ink);
+  --color-sidebar: var(--orb-sidebar);
+  --color-sidebar-foreground: var(--orb-sidebar-foreground);
   --color-background: var(--orb-background);
   --color-surface: var(--orb-surface);
   --color-surface-muted: var(--orb-surface-muted);
@@ -17,6 +29,11 @@
   --color-warning: var(--orb-warning);
   --color-danger: var(--orb-danger);
   --color-info: var(--orb-info);
+  --text-color-primary: var(--orb-primary-text);
+  --text-color-success: var(--orb-success-text);
+  --text-color-warning: var(--orb-warning-text);
+  --text-color-danger: var(--orb-danger-text);
+  --text-color-info: var(--orb-info-text);
   --radius-card: var(--orb-radius-md);
   --radius-card-lg: var(--orb-radius-lg);
   --shadow-card: var(--orb-shadow-sm);
@@ -124,18 +141,15 @@ body:has(dialog[open]) {
   }
 }
 
-/* Chart series (validated categorical slots 1–2; dark steps for the dark surface). */
-:root {
-  --orb-series-1: #257de0;
-  --orb-series-2: #f47230;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --orb-series-1: #338ced;
-    --orb-series-2: #e76624;
-  }
-}
-:root[data-theme='dark'] {
-  --orb-series-1: #338ced;
-  --orb-series-2: #e76624;
+/* Night sky behind brand areas; only on dark surfaces. */
+.orb-sky {
+  background-image:
+    radial-gradient(circle at 85% 0%, rgb(91 43 255 / 0.28), transparent 55%),
+    radial-gradient(circle at 0% 115%, rgb(255 120 0 / 0.2), transparent 50%),
+    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(1px 1px at 34% 68%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 58% 14%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 76% 46%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1px 1px at 91% 82%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 22% 90%, rgb(255 179 107 / 0.7), transparent);
 }

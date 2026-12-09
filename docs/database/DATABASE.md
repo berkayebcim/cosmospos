@@ -1,4 +1,4 @@
-# ORBITORA — Veritabanı
+# CosmosPos — Veritabanı
 
 Kaynak gerçeklik: [`apps/api/prisma/schema.prisma`](../../apps/api/prisma/schema.prisma) ve [`apps/api/prisma/migrations`](../../apps/api/prisma/migrations). Bu doküman kararları ve ilişkileri açıklar.
 
@@ -27,13 +27,13 @@ Kaynak gerçeklik: [`apps/api/prisma/schema.prisma`](../../apps/api/prisma/schem
 | Kısmi unique                       | Masa başına tek aktif QR; masa başına tek açık oturum; ürün başına tek varsayılan varyant; ürün başına tek genel reçete; sistem rol anahtarı; kiracı geneli rol ataması                                                            |
 | CHECK                              | Küçük harf e-posta; negatif olmayan fiyat/tutar; vergi 0–10000 bps; ödeme > 0 ve iade ≤ ödeme + bahşiş; fatura toplamı = ara toplam + vergi; reçete miktarı > 0; stok hareketi ≠ 0; vardiya bitişi > başlangıç; modifier min ≤ max |
 
-Tetikleyiciler `ORBITORA_IMMUTABLE:` önekli `raise_exception` hatası üretir; API'nin hata filtresi bunu 409'a çevirir. `TRUNCATE` satır tetikleyicilerini atlar — bu yüzden uygulama rolü `orbitora_app`'e TRUNCATE yetkisi verilmez.
+Tetikleyiciler `COSMOSPOS_IMMUTABLE:` önekli `raise_exception` hatası üretir; API'nin hata filtresi bunu 409'a çevirir. `TRUNCATE` satır tetikleyicilerini atlar — bu yüzden uygulama rolü `cosmospos_app`'e TRUNCATE yetkisi verilmez.
 
 ### 2.1 Satır seviyesi güvenlik (RLS) — `*_row_level_security`
 
-- API, sahip olmayan `orbitora_app` rolüyle bağlanır (`DATABASE_URL`); migration ve seed sahip rolüyle (`DATABASE_MIGRATION_URL`) çalışır.
-- `tenant_id` sütunu olan her tabloda RLS **etkin** (zorlanmamış; sahip rolü etkilenmez) ve tek politika: `orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant()` (hem okuma hem yazma).
-- `orbitora_current_tenant()` = `NULLIF(current_setting('app.tenant_id', true), '')::uuid`. API her kiracı işlemini `PrismaService.withTenant(tenantId, tx => …)` içinde yapar; bu, işlem başına `set_config('app.tenant_id', …, true)` çalıştırır (havuzdaki bağlantıya sızmaz).
+- API, sahip olmayan `cosmospos_app` rolüyle bağlanır (`DATABASE_URL`); migration ve seed sahip rolüyle (`DATABASE_MIGRATION_URL`) çalışır.
+- `tenant_id` sütunu olan her tabloda RLS **etkin** (zorlanmamış; sahip rolü etkilenmez) ve tek politika: `cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant()` (hem okuma hem yazma).
+- `cosmospos_current_tenant()` = `NULLIF(current_setting('app.tenant_id', true), '')::uuid`. API her kiracı işlemini `PrismaService.withTenant(tenantId, tx => …)` içinde yapar; bu, işlem başına `set_config('app.tenant_id', …, true)` çalıştırır (havuzdaki bağlantıya sızmaz).
 - Bağlam yoksa kiracı tabloları **boş** döner (fail-closed). `withSystem` (`app.bypass_rls = on`) yalnızca kimlik doğrulama aramaları ve platform yönetimi içindir.
 - `roles`: sistem rolleri (`tenant_id NULL`) okunabilir, yalnızca sistem bağlamında yazılabilir. `users`, `audit_logs`, `notifications`, `files`: `NULL` kiracılı satırlar yalnızca sistem bağlamında görünür.
 - `tenant_id`'si olmayan alt tablolar (`order_item_modifiers`, `check_items`, `kitchen_ticket_items`, `recipe_items`, `user_roles`, `sessions`, `auth_tokens` …) yalnızca kiracı kapsamlı üst kayıt üzerinden kullanılır.
@@ -57,7 +57,7 @@ Tetikleyiciler `ORBITORA_IMMUTABLE:` önekli `raise_exception` hatası üretir; 
 | CHECK onaylı ⇒ `expires_at`, `decided_at` dolu          | Süresiz onay olamaz                                                                                                                                                          |
 | Kısmi unique (`tenant_id`) `WHERE status = 'requested'` | Kiracı başına tek bekleyen talep                                                                                                                                             |
 | RLS                                                     | Standart kiracı politikası; kiracı yalnızca kendi taleplerini görür                                                                                                          |
-| `tenants` RLS                                           | `orbitora_rls_bypass() OR id = orbitora_current_tenant()` — kiracı bağlamında yalnızca kendi kiracı satırı görünür                                                           |
+| `tenants` RLS                                           | `cosmospos_rls_bypass() OR id = cosmospos_current_tenant()` — kiracı bağlamında yalnızca kendi kiracı satırı görünür                                                         |
 
 ## 3. ERD (çekirdek ilişkiler)
 
@@ -152,7 +152,7 @@ Prompt'taki tablo listesine ek olarak eklenen tablolar ve gerekçeleri: `session
 - Bir masa oturumu (`table_sessions`) → bir ana adisyon (`checks`) → birden fazla sipariş.
 - **Hesap bölme**: kalemler (`check_items`, miktar bazlı) bir alt adisyona (`parent_check_id`) taşınır. Ürün bazlı ve kişi bazlı ödeme bu şekilde yapılır; eşit bölmede tutar `allocate()` (en büyük kalan yöntemi) ile kuruş kaybı olmadan dağıtılır.
 - **Çoklu ödeme**: her tahsilat ayrı `payments` satırıdır (ör. 300 nakit + 400 kart + 300 online = 3 satır).
-- `card_manual`: ayrı bir POS cihazında alınan kartın **kaydıdır**; ORBITORA cihaz entegrasyonu olmadan otomatik tahsil etmiş gibi davranmaz.
+- `card_manual`: ayrı bir POS cihazında alınan kartın **kaydıdır**; CosmosPos cihaz entegrasyonu olmadan otomatik tahsil etmiş gibi davranmaz.
 - İade: `refunds` + `payment_transactions(type=refund)`; orijinal ödeme satırı silinmez, `refunded_minor` güncellenir.
 
 ## 6. Komutlar

@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KitchenBoard, KitchenPendingOrder, KitchenTicketView } from '@orbitora/types';
+import type { KitchenBoard, KitchenPendingOrder, KitchenTicketView } from '@cosmospos/types';
 import { KitchenSlip } from '../../../../components/kitchen/kitchen-slip';
 import { printSlip } from '../../../../components/pos/receipt';
 import {
@@ -41,10 +41,10 @@ import { chime } from '../../../../lib/chime';
 import { errorMessage, qs, useApi } from '../../../../lib/use-api';
 
 const POLL_MS = 5_000;
-const SOUND_KEY = 'orbitora:kds-sound';
-const AUTOPRINT_KEY = 'orbitora:kds-autoprint';
-const STATION_KEY = 'orbitora:kds-station';
-const LARGE_KEY = 'orbitora:kds-large';
+const SOUND_KEY = 'cosmospos:kds-sound';
+const AUTOPRINT_KEY = 'cosmospos:kds-autoprint';
+const STATION_KEY = 'cosmospos:kds-station';
+const LARGE_KEY = 'cosmospos:kds-large';
 
 export default function KitchenPage() {
   const { can, hasModule } = useSession();

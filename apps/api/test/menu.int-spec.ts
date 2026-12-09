@@ -12,7 +12,7 @@ describe('Phase 4 menu management (integration)', () => {
   let app: INestApplication;
   let server: ReturnType<INestApplication['getHttpServer']>;
   const db = createTestPrisma();
-  const storageDir = mkdtempSync(path.join(tmpdir(), 'orbitora-media-'));
+  const storageDir = mkdtempSync(path.join(tmpdir(), 'cosmospos-media-'));
   let a: TenantFixture;
   let b: TenantFixture;
   const t: Record<string, string> = {};

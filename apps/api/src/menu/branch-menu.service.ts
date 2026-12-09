@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { z } from 'zod';
-import type { BranchMenu, BranchMenuProduct } from '@orbitora/types';
-import type { branchProductUpdateSchema } from '@orbitora/validation';
+import type { BranchMenu, BranchMenuProduct } from '@cosmospos/types';
+import type { branchProductUpdateSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { assertBranchAccess, assertCan, tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';

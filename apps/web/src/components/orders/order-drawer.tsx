@@ -2,8 +2,8 @@
 
 import { Check, X } from 'lucide-react';
 import { useState } from 'react';
-import type { OrderDetail } from '@orbitora/types';
-import { canTransitionOrder } from '@orbitora/shared';
+import type { OrderDetail } from '@cosmospos/types';
+import { canTransitionOrder } from '@cosmospos/shared';
 import { useSession } from '../session/session-provider';
 import { Alert } from '../ui/alert';
 import { Badge } from '../ui/badge';

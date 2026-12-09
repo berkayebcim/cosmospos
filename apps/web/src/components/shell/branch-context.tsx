@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { BranchView } from '@orbitora/types';
+import type { BranchView } from '@cosmospos/types';
 import { useApi } from '../../lib/use-api';
 import { useSession } from '../session/session-provider';
 

@@ -6,7 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { z } from 'zod';
-import type { supportAccessDecisionSchema, supportAccessRequestSchema } from '@orbitora/validation';
+import type {
+  supportAccessDecisionSchema,
+  supportAccessRequestSchema,
+} from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import { tenantOf, type AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
@@ -78,7 +81,7 @@ export class SupportAccessService {
           tenantId,
           type: 'system',
           title: 'Destek erişimi talebi',
-          body: `Orbit's Code destek ekibi ${input.durationHours} saatlik salt okunur erişim istiyor: ${input.reason}`,
+          body: `Galaxy's Code destek ekibi ${input.durationHours} saatlik salt okunur erişim istiyor: ${input.reason}`,
           data: {
             kind: 'support_access_requested',
             grantId: grant.id,

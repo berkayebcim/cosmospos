@@ -82,7 +82,7 @@ ALTER TABLE "supplier_transactions" ADD CONSTRAINT "supplier_transactions_method
 
 -- Financial records: never deleted, only voided.
 CREATE TRIGGER supplier_transactions_no_delete BEFORE DELETE ON supplier_transactions
-  FOR EACH ROW EXECUTE FUNCTION orbitora_forbid_delete();
+  FOR EACH ROW EXECUTE FUNCTION cosmospos_forbid_delete();
 
 DO $$
 DECLARE
@@ -91,7 +91,7 @@ BEGIN
   FOREACH t IN ARRAY ARRAY['inventory_nutrition', 'inventory_item_allergens', 'supplier_transactions'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format(
-      'CREATE POLICY tenant_isolation ON %I USING (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant()) WITH CHECK (orbitora_rls_bypass() OR tenant_id = orbitora_current_tenant())',
+      'CREATE POLICY tenant_isolation ON %I USING (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant()) WITH CHECK (cosmospos_rls_bypass() OR tenant_id = cosmospos_current_tenant())',
       t
     );
   END LOOP;

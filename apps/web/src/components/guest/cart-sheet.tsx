@@ -1,7 +1,7 @@
 'use client';
 
 import { Clock, ShoppingBag } from 'lucide-react';
-import type { GuestOrderView } from '@orbitora/types';
+import type { GuestOrderView } from '@cosmospos/types';
 import { ORDER_STATUS_LABELS } from '../../lib/menu-labels';
 import { formatMoney } from '../../lib/money';
 import type { CartLine } from './cart';

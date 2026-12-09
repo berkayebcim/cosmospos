@@ -35,14 +35,14 @@
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Online kart ödemesi ve sandbox **eklenmedi**         | Ödeme kuruluşu seçilmedi; "sahte ödeme" üretilmez. Kasa yalnızca gerçekte alınan nakit / POS cihazı kartını kaydeder |
 | İndirim geri alma karşı kayıtla                      | `check_adjustments` değiştirilemez defter; finansal hareket silinmez                                                 |
-| İade ile para iadesi ayrı                            | ORBITORA parayı taşımaz; kayıt kasiyerin müşteriye aynı yöntemle verdiği iadeyi belgeler                             |
+| İade ile para iadesi ayrı                            | CosmosPos parayı taşımaz; kayıt kasiyerin müşteriye aynı yöntemle verdiği iadeyi belgeler                            |
 | Ödenen adisyon servis bitene kadar masayı kapatmaz   | Masa erken boşalırsa yeni misafir aynı masaya oturtulup karışıklık olur                                              |
 | Gün sonu açık adisyon varken de alınabilir (uyarılı) | Gece yarısını geçen masalar günü kilitlemesin; ödeme, alındığı günün kaydına girer                                   |
 | Kasiyer: indirim, iade ve gün sonu yok               | Yetki ayrımı (USER_ROLES.md); müdür/sahip onayı gerektiren işlemler                                                  |
 
 ## Entegrasyon bekliyor
 
-- **Online ödeme** (QR menüden kartla ödeme): ödeme kuruluşu, sözleşme modeli ve API anahtarları Orbit's Code'dan gelmeli (PAYMENT_INTEGRATION.md).
+- **Online ödeme** (QR menüden kartla ödeme): ödeme kuruluşu, sözleşme modeli ve API anahtarları Galaxy's Code'dan gelmeli (PAYMENT_INTEGRATION.md).
 - **Mali belge** (e-Arşiv fatura / ÖKC / yeni nesil yazar kasa): hukuki ve entegratör kararı gerekir. Şu an yalnızca bilgi fişi basılır.
 - **POS cihazı entegrasyonu:** kart tutarı cihaza otomatik gönderilmez; kasiyer kaydı girer.
 

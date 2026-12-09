@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname, '../..'),
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ['@orbitora/ui'],
+  transpilePackages: ['@cosmospos/ui'],
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

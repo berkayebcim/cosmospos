@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { config as loadEnv } from 'dotenv';
-import { parseApiEnv, type ApiEnv } from '@orbitora/validation';
+import { parseApiEnv, type ApiEnv } from '@cosmospos/validation';
 
 export const API_ENV = Symbol('API_ENV');
 

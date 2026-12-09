@@ -139,7 +139,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/users/invitations`)
         .set(bearer(tokens['a.owner']!))
         .send({
-          email: `cross-${runId()}@test.orbitora.local`,
+          email: `cross-${runId()}@test.cosmospos.local`,
           fullName: 'Cross Tenant',
           assignments: [{ roleId: roleIds.get('waiter'), branchId: b.branches[0]!.id }],
         })
@@ -181,7 +181,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/users/invitations`)
         .set(bearer(tokens['a.bm']!))
         .send({
-          email: `bm-invite-${runId()}@test.orbitora.local`,
+          email: `bm-invite-${runId()}@test.cosmospos.local`,
           fullName: 'Yeni Garson',
           assignments: [{ roleId: roleIds.get('waiter'), branchId: a.branches[0]!.id }],
         })
@@ -191,7 +191,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/users/invitations`)
         .set(bearer(tokens['a.bm']!))
         .send({
-          email: `bm-invite-${runId()}@test.orbitora.local`,
+          email: `bm-invite-${runId()}@test.cosmospos.local`,
           fullName: 'Başka Şube',
           assignments: [{ roleId: roleIds.get('waiter'), branchId: a.branches[1]!.id }],
         })
@@ -200,7 +200,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/users/invitations`)
         .set(bearer(tokens['a.bm']!))
         .send({
-          email: `bm-invite-${runId()}@test.orbitora.local`,
+          email: `bm-invite-${runId()}@test.cosmospos.local`,
           fullName: 'Müdür Adayı',
           assignments: [{ roleId: roleIds.get('manager'), branchId: a.branches[0]!.id }],
         })
@@ -213,7 +213,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/users/invitations`)
         .set(bearer(tokens['a.manager']!))
         .send({
-          email: `mgr-${runId()}@test.orbitora.local`,
+          email: `mgr-${runId()}@test.cosmospos.local`,
           fullName: 'Sahip Adayı',
           assignments: [{ roleId: roleIds.get('owner'), branchId: null }],
         })
@@ -234,7 +234,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/users/invitations`)
         .set(bearer(tokens['a.owner']!))
         .send({
-          email: `plat-${runId()}@test.orbitora.local`,
+          email: `plat-${runId()}@test.cosmospos.local`,
           fullName: 'Platform Adayı',
           assignments: [{ roleId: roleIds.get('platform_admin'), branchId: null }],
         })
@@ -459,7 +459,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
           name: `Platform Test ${id}`,
           slug: `platform-${id}`,
           planCode: 'starter',
-          owner: { email: `owner-${id}@test.orbitora.local`, fullName: 'Yeni Sahip' },
+          owner: { email: `owner-${id}@test.cosmospos.local`, fullName: 'Yeni Sahip' },
           branch: { name: 'Merkez', slug: 'merkez' },
         })
         .expect(201);
@@ -474,7 +474,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/auth/invitations/accept`)
         .send({ token, password: PASSWORD })
         .expect(204);
-      const owner = await login(app, `owner-${id}@test.orbitora.local`);
+      const owner = await login(app, `owner-${id}@test.cosmospos.local`);
       await request(server).get(`${API}/branches`).set(bearer(owner.accessToken)).expect(200);
 
       await request(server)
@@ -486,7 +486,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
       const blocked = await request(server)
         .post(`${API}/auth/login`)
         .set('X-Forwarded-For', freshIp())
-        .send({ email: `owner-${id}@test.orbitora.local`, password: PASSWORD })
+        .send({ email: `owner-${id}@test.cosmospos.local`, password: PASSWORD })
         .expect(403);
       expect(blocked.body.message).toMatch(/askıya/);
 
@@ -494,7 +494,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
         .post(`${API}/platform/tenants/${created.body.tenant.id}/reactivate`)
         .set(bearer(accessToken))
         .expect(200);
-      await login(app, `owner-${id}@test.orbitora.local`);
+      await login(app, `owner-${id}@test.cosmospos.local`);
 
       const list = await request(server)
         .get(`${API}/platform/tenants`)
@@ -512,7 +512,7 @@ describe('Tenant isolation, RBAC and plan limits (integration)', () => {
           name: 'Duplicate',
           slug: `platform-${id}`,
           planCode: 'starter',
-          owner: { email: `dup-${id}@test.orbitora.local`, fullName: 'Dup' },
+          owner: { email: `dup-${id}@test.cosmospos.local`, fullName: 'Dup' },
           branch: { name: 'Merkez', slug: 'merkez' },
         })
         .expect(409);

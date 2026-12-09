@@ -1,4 +1,4 @@
-# ORBITORA — Ekran Envanteri ve Arayüz Kalite Tanımı
+# CosmosPos — Ekran Envanteri ve Arayüz Kalite Tanımı
 
 7 uygulamanın tüm ekranları, kullandıkları veri, tamamlanacakları faz ve ortak bileşenler. Kapsam küçültülmemiştir.
 
@@ -26,10 +26,10 @@
 
 | Grup      | Bileşenler                                                                                                                                                                                                  |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Marka     | Logo (ana, O sembolü, yatay, dikey, açık/koyu), favicon, uygulama ikonu, "Powered by / A product by Orbit's Code" imzası                                                                                    |
+| Marka     | Logo (ana, O sembolü, yatay, dikey, açık/koyu), favicon, uygulama ikonu, "Powered by / A product by Galaxy's Code" imzası                                                                                   |
 | Temel     | Button (primary/secondary/ghost/destructive, boyutlar, yükleniyor), IconButton, Link, Badge, StatusPill (sipariş/ödeme/masa/bilet durumları), Avatar, Tooltip, Kbd                                          |
 | Form      | Input, Textarea, Select, Combobox, Checkbox, Radio, Switch, NumberInput, MoneyInput (kuruş), PercentInput (bps), DatePicker, TimeRangePicker (açılış saatleri), FileUpload (görsel), FormField, FormSection |
-| Yerleşim  | AppShell, Sidebar (koyu lacivert, zümrüt aktif), Topbar (şube seçici, bildirim, kullanıcı menüsü), PageHeader, Breadcrumbs, Tabs, Card, StatCard, Section, EmptyState, ErrorState, Skeleton                 |
+| Yerleşim  | AppShell, Sidebar (beyaz / koyu, turuncu aktif), Topbar (şube seçici, bildirim, kullanıcı menüsü), PageHeader, Breadcrumbs, Tabs, Card, StatCard, Section, EmptyState, ErrorState, Skeleton                 |
 | Veri      | DataTable (TanStack Table), Pagination, FilterBar, SearchInput, DescriptionList, Timeline (durum geçmişi)                                                                                                   |
 | Grafik    | LineChart, BarChart, DonutChart, Sparkline, Heatmap (saatlik yoğunluk)                                                                                                                                      |
 | Katman    | Modal, Drawer, Sheet (mobil), ConfirmDialog (yıkıcı işlemler), DropdownMenu, CommandPalette, Popover, Toast                                                                                                 |
