@@ -1,45 +1,70 @@
 # CosmosPos — Online Sipariş Platformları
 
-> Durum: Kanal yönetimi, ürün eşleştirme, imzalı sipariş girişi (webhook), elle sipariş girişi, kabul/ret, mutfak ve stok akışı, kurye teslimi ve platform ön ödemesinin gelir kaydı **çalışıyor**. **Resmî platform API bağlantıları: entegrasyon bekliyor.** Platformlar sipariş API'lerini yalnızca onaylı entegrasyon ortaklarına açıyor. Bu yüzden tahmine dayalı ya da resmî olmayan bir API çağrısı yazılmadı ve sahte sipariş üretilmiyor.
+> Durum (2026-12-12): **Trendyol Yemek, Getir Yemek ve Yemeksepeti bağlantıları yazıldı**; her birinin resmî belgesine göre davranan yerel bir taklit sunucuya karşı test edildi. **Gerçek platform hesabıyla canlı sipariş denenmedi**: bunun için restoranın platformdan alacağı anahtarlar (ve Yemeksepeti'nde entegrasyon ekibinin eklenti kaydı) gerekir. **Migros Yemek** kamuya açık bir sipariş API'si yayımlamadığı için imzalı webhook ve elle giriş ile çalışır; tahmine dayalı bir API yazılmadı.
+
+## Platformlar
+
+| Platform       | Siparişler nasıl gelir                                  | Restorandan istenen                                                                                      | Belgeler                              |
+| -------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Trendyol Yemek | CosmosPos 30 sn'de bir paketleri çeker                  | Satıcı (cari) ID, API Key, API Secret, işlemi yapan panel kullanıcısının e-postası, restoran (mağaza) ID | <https://developers.tgoapps.com>      |
+| Getir Yemek    | CosmosPos 30 sn'de bir aktif ve iptal siparişleri çeker | App Secret Key, Restaurant Secret Key, restoran ID                                                       | <https://developers.getir.com>        |
+| Yemeksepeti    | Delivery Hero middleware siparişi CosmosPos'a gönderir  | Middleware kullanıcı adı/parola, middleware adresi, ortak JWT anahtarı, vendor (remote) ID               | <https://developers.deliveryhero.com> |
+| Migros Yemek   | İmzalı webhook (entegratör) veya elle giriş             | Mağaza kodu                                                                                              | —                                     |
+
+Kurulum: **Online Siparişler → Platform bağla** → anahtarları girin → **Ayarlar → Bağlantıyı sına**. Test geçen kanal açılır ve sipariş çekilmeye başlar; test geçmeyen kanala istek gönderilmez. Yemeksepeti'nde Ayarlar'da gösterilen **eklenti adresi** (`<API_PUBLIC_URL>/api/v1/webhooks/yemeksepeti/<kanal>`) Yemeksepeti entegrasyon ekibine verilir.
 
 ## Akış
 
 ```
 Platform siparişi
-  ├─ (a) imzalı webhook  POST /api/v1/webhooks/delivery/:channelId   ← entegratör / ileride resmî adaptör
-  └─ (b) elle giriş      POST /api/v1/delivery/channels/:id/orders   ← platform tabletindeki sipariş
+  ├─ Trendyol / Getir: DeliverySyncService.poll (30 sn)
+  ├─ Yemeksepeti:      POST /webhooks/yemeksepeti/:kanal/order/:remoteId (HS512 JWT)
+  ├─ Migros / entegratör: POST /webhooks/delivery/:kanal (HMAC imzalı)
+  └─ elle giriş:       POST /delivery/channels/:id/orders
         ↓
-  Ürün eşleştirme (platform ürün kodu → menü ürünü/varyant), fiyatlar menüden
+  Ürün eşleştirme (platform ürün kodu → menü ürünü/varyant); seçenekler ve notlar mutfak notuna
         ↓
-  orders (source = yemeksepeti | getir | trendyol | migros, channel_id, external_order_id)
-        ↓  kabul (elle ya da otomatik)
-  Mutfak fişleri → stok düşümü (tetik ayarına göre) → hazır
+  orders (source = platform, external_order_id, delivery_info) → kabul → mutfak → hazır
         ↓  "Kuryeye teslim edildi"
-  payments (method = online, provider = platform) → adisyon kapanır → sipariş tamamlandı → gelir raporu
+  ödeme kaydı → adisyon kapanır → sipariş tamamlandı
         ↓
-  delivery_outbox: accept / reject / picked_up bildirimleri platforma iletilmek üzere sırada
+  delivery_outbox → DeliverySyncService.flush (10 sn) → platforma durum bildirimi
 ```
 
-- **Tekrar koruması:** aynı kanal ve aynı platform sipariş numarası bir kez sipariş olur (`(channel_id, external_order_id)` tekil). Webhook tekrar gelirse `duplicate` döner.
-- **Eşleşmeyen ürün:** sipariş hiç yazılmaz (422). Kanalda "son hata" görünür ve `delivery.manage` yetkilerine bildirim gider.
-- **Tutar farkı:** gelir menü fiyatıyla hesaplanır. Platformun müşteriden aldığı tutar (`external_total_minor`) ayrıca saklanır ve kartta gösterilir.
-- **Platform iptali:** `order.cancelled` olayı kuryeye verilmemiş siparişi iptal eder ve stok iade edilir.
-- **Kişisel veri:** müşteri adı, telefon ve adres yalnızca `orders.delivery_info` alanında tutulur, denetim kayıtlarına yazılmaz.
+### Platforma giden bildirimler
 
-## İmzalı webhook biçimi
+| CosmosPos olayı          | Trendyol                               | Getir                             | Yemeksepeti                                |
+| ------------------------ | -------------------------------------- | --------------------------------- | ------------------------------------------ |
+| Kabul                    | `packages/picked` (+ hazırlama süresi) | `verify` / `verify-scheduled`     | `order_accepted` (+ hazır olma zamanı)     |
+| Ret / iptal              | `packages/unsupplied` + neden          | `cancel` + Getir'in verdiği neden | `order_rejected` + neden                   |
+| Mutfakta hazır           | `packages/invoiced`                    | `prepare`                         | `preparation-completed` (platform kuryesi) |
+| Kuryeye verildi          | `manual-shipped` (kendi kurye)         | `handover` (Getir kuryesi)        | `order_picked_up` (kendi kurye / gel-al)   |
+| Müşteriye teslim (düğme) | `manual-delivered`                     | `deliver` (kendi kurye)           | —                                          |
 
-Başlıklar:
+- Bir siparişin bildirimleri sırayla gider: önceki gönderilmeden sonraki gönderilmez.
+- Geçici hatalar (ağ, 5xx, 409, 429) artan aralıklarla (15 sn → 15 dk) 8 kez denenir. Kalıcı hata (yanlış anahtar, geçersiz istek) tekrarlanmaz; kanal "son hata" gösterir ve `delivery.manage` yetkililerine bildirim gider: sipariş platformun kendi ekranından güncellenmelidir.
+- Birden çok API sunucusu çalışsa da aynı bildirim bir kez gider (`FOR UPDATE SKIP LOCKED`).
 
-- `X-CosmosPos-Timestamp: <unix saniye>`
-- `X-CosmosPos-Signature: sha256=<hex HMAC-SHA256(kanal anahtarı, "<timestamp>.<ham gövde>")>`
+### Kurallar
 
-5 dakikadan eski istekler, bilinmeyen kanallar ve yanlış imzalar aynı 401 yanıtını alır (kanal tahmin edilemez). Kapalı kanal 503 döner.
+- **Tekrar koruması:** `(channel_id, external_order_id)` tekil; aynı sipariş ikinci kez gelirse aynı kayıt döner.
+- **Eşleşmeyen ürün:** sipariş yazılmaz. Kanalda "son hata" görünür, bildirim sipariş başına **bir kez** gider (çekme her 30 sn'de tekrar dener). Yemeksepeti'ne `MENU_ACCOUNT_SETTINGS` nedeniyle ret döner.
+- **Platform menüsü:** Trendyol ve Getir'de "Platform menüsünü getir" ürünleri listeler, aynı adlı menü ürünlerini önerir; kayıt kullanıcı onayıyla yapılır.
+- **Tutar:** gelir menü fiyatıyla hesaplanır, platformun müşteriden aldığı tutar ayrıca saklanır.
+- **Kapıda ödeme:** kendi kuryenizle teslimde nakit/kart olarak (`cash` / `card_manual`, yöntemi bilinmiyorsa `other`) kaydedilir; platform kuryesi veya önceden ödenmişse `online` (sağlayıcı = platform).
+- **Platform iptali:** kuryeye verilmemiş sipariş iptal edilir, stok iade edilir.
+- **Güvenlik:** anahtarlar AES-256-GCM ile şifreli; ekrana ve tahta yanıtına hiç dönmez. Yemeksepeti JWT'si yalnızca HS512 ve `service: middleware` ile kabul edilir; yanlış imza, süre, vendor kodu veya kanal aynı 401'i alır. Middleware adresi yalnızca `https://*.restaurant-partners.com` olabilir (SSRF koruması). Platform adresleri koda sabittir; yalnızca testler değiştirir.
+- **Kişisel veri:** müşteri adı, telefon ve adres yalnızca `orders.delivery_info` içinde tutulur, denetim kayıtlarına yazılmaz.
+
+## İmzalı webhook (Migros / entegratör)
+
+Başlıklar: `X-CosmosPos-Timestamp: <unix saniye>`, `X-CosmosPos-Signature: sha256=<hex HMAC-SHA256(kanal anahtarı, "<timestamp>.<ham gövde>")>`. 5 dakikadan eski istekler, bilinmeyen kanallar ve yanlış imzalar aynı 401'i alır; kapalı kanal 503 döner.
 
 ```json
 {
   "event": "order.created",
   "externalOrderId": "123456",
-  "items": [{ "externalCode": "YS-BURGER", "quantity": 2, "note": null }],
+  "items": [{ "externalCode": "MG-BURGER", "quantity": 2, "note": null }],
   "note": "Zil çalışmıyor",
   "totalMinor": 58000,
   "delivery": {
@@ -47,7 +72,8 @@ Başlıklar:
     "phone": null,
     "address": "…",
     "courier": "platform",
-    "paymentNote": null
+    "paymentNote": null,
+    "paymentType": "prepaid"
   }
 }
 ```
@@ -56,28 +82,9 @@ Başlıklar:
 { "event": "order.cancelled", "externalOrderId": "123456", "reason": "Müşteri iptali" }
 ```
 
-Anahtar kanal oluşturulurken **bir kez** gösterilir. Şifreli (AES-256-GCM, kanal kimliğine bağlı) saklanır ve Ayarlar'dan yenilenebilir.
+## Doğrulanmamış noktalar
 
-## Adaptör arayüzü (entegrasyon bekliyor)
-
-`apps/api/src/delivery/adapters.ts` içindeki `DeliveryAdapter`, platforma durum bildirimi (`sendStatus`) gönderir. `DELIVERY_ADAPTERS` bilerek boş bırakıldı. Bir platformun resmî dokümanı ve ortak erişimi alındığında:
-
-1. O platform için `DeliveryAdapter` yazılır (resmî dokümana göre).
-2. Gelen sipariş biçimi `deliveryWebhookOrderSchema` biçimine çevrilir (ör. `POST /webhooks/<platform>`).
-3. Bekleyen `delivery_outbox` kayıtları (`waiting_adapter`) `pending` yapılarak gönderilir.
-
-## Platformlara erişim nasıl alınır
-
-İki katman vardır:
-
-- **Galaxy's Code:** POS/entegrasyon ortağı olarak başvurur. Bu bir kez yapılır ve tüm restoranlar için geçerlidir.
-- **Her restoran:** kendi mağaza kodunu ve (platform istiyorsa) API bilgilerini kendi satıcı panelinden alıp CosmosPos'a girer.
-
-| Platform                    | Ortaklık yolu                                                                                                                                                                                                                                                                         | Restorandan istenen                                                                        | Kaynak                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| Yemeksepeti (Delivery Hero) | Delivery Hero POS Integration Middleware: POS sağlayıcı bir eklenti geliştirir. Asgari gereksinim sipariş webhook'udur, durum bildirimi isteğe bağlıdır. Partner API çağrıları OAuth Bearer token ile yapılır. Sipariş POS'a ancak restoran Vendor App'te kabul ettikten sonra gelir. | Vendor (restoran) kodu                                                                     | developer.yemeksepeti.com, developers.deliveryhero.com/documentation/pos.html |
-| Getir Yemek                 | GetirFood API (developers.getir.com/food). Erişim için Getir ile iletişime geçilir. Siparişler entegratörün sunucusuna gönderilir.                                                                                                                                                    | Restoran kimliği, Getir'in verdiği API bilgileri                                           | developers.getir.com/food                                                     |
-| Trendyol Yemek              | Trendyol geliştirici portalı, "Trendyol Yemek Entegrasyonu" başlığı (doğrulanmadı).                                                                                                                                                                                                   | Satıcı panelindeki "Entegrasyon Bilgileri" (satıcı kimliği, API anahtarı ve gizli anahtar) | developers.trendyol.com                                                       |
-| Migros Yemek                | Kamuya açık entegrasyon dokümanı bulunamadı; Migros ile görüşülmeli.                                                                                                                                                                                                                  | Mağaza kodu                                                                                | —                                                                             |
-
-Bu bilgiler 2026-12 itibarıyla kamuya açık sayfalardan derlendi ve sözleşme şartları doğrulanmadı. Komisyon, API kullanım ücreti ve veri işleme sözleşmesi (KVKK) platformla ayrıca netleştirilmelidir.
+- Platformların canlı ortamında davranış (alan adları, hata kodları, Uber Eats'e taşınan Trendyol restoranlarında bazı uçların 404 dönmesi) gerçek anahtarla denenmeli.
+- Getir'de `deliveryType` 2'nin restoran kuryesi olduğu varsayıldı; ödeme yöntemi yalnızca metin olarak geliyor.
+- Yemeksepeti Türkiye'nin canlı middleware adresi kamuya açık değil; entegrasyon ekibinden alınır.
+- Komisyon, API kullanım ücreti ve veri işleme sözleşmesi (KVKK) her platformla ayrıca netleştirilmelidir.

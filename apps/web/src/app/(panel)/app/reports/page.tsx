@@ -3,6 +3,8 @@
 import {
   BarChart3,
   ChefHat,
+  Download,
+  Printer,
   Receipt,
   ShoppingBag,
   TrendingDown,
@@ -31,6 +33,7 @@ import {
   PAYMENT_METHOD_LABELS,
 } from '../../../../lib/menu-labels';
 import { formatMoney } from '../../../../lib/money';
+import { downloadText, reportCsv } from '../../../../lib/report-export';
 import { qs, useApi } from '../../../../lib/use-api';
 
 type Preset = 'today' | 'week' | 'month' | '30d' | 'year' | 'custom';
@@ -148,19 +151,50 @@ export default function ReportsPage() {
         title="Raporlar"
         description="Gelir, gider ve kâr; günlük, haftalık veya aylık. Gelir, alınan ödemelerden iadeler düşülerek hesaplanır (KDV dahil, bahşiş hariç)."
         actions={
-          can('expense.manage') ? (
-            <Link
-              href="/app/expenses"
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted"
-            >
-              <Receipt className="size-4" aria-hidden /> Giderler
-            </Link>
-          ) : null
+          <div className="flex flex-wrap gap-2 print:hidden">
+            {r ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadText(
+                      `cosmospos-rapor-${r.range.from}-${r.range.to}.csv`,
+                      reportCsv(r, {
+                        branch: branches.find((b) => b.id === branchId)?.name ?? 'Tüm şubeler',
+                        method: (m) => PAYMENT_METHOD_LABELS[m] ?? m,
+                        source: (x) => ORDER_SOURCE_LABELS[x] ?? x,
+                        category: (c) => EXPENSE_CATEGORY_LABELS[c] ?? c,
+                      }),
+                      'text/csv;charset=utf-8',
+                    )
+                  }
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted"
+                >
+                  <Download className="size-4" aria-hidden /> Excel (CSV)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted"
+                >
+                  <Printer className="size-4" aria-hidden /> Yazdır / PDF
+                </button>
+              </>
+            ) : null}
+            {can('expense.manage') ? (
+              <Link
+                href="/app/expenses"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-muted"
+              >
+                <Receipt className="size-4" aria-hidden /> Giderler
+              </Link>
+            ) : null}
+          </div>
         }
       />
 
       <div
-        className="mb-6 flex flex-wrap items-end gap-3"
+        className="mb-6 flex flex-wrap items-end gap-3 print:hidden"
         role="group"
         aria-label="Rapor filtreleri"
       >

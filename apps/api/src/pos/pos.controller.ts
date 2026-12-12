@@ -11,6 +11,7 @@ import {
   paymentCreateSchema,
   paymentListQuerySchema,
   refundCreateSchema,
+  refundResolveSchema,
 } from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequireModule, RequirePermissions } from '../auth/decorators.js';
@@ -104,6 +105,19 @@ export class PosController {
     @ReqMeta() meta: RequestMeta,
   ) {
     return this.pos.pay(auth, id, body, meta);
+  }
+
+  @Post('refunds/:id/resolve')
+  @HttpCode(200)
+  @RequirePermissions('payment.refund')
+  @ApiZodBody(refundResolveSchema)
+  resolveRefund(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ZodPipe(refundResolveSchema)) body: z.infer<typeof refundResolveSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ) {
+    return this.pos.resolveRefund(auth, id, body, meta);
   }
 
   @Post('payments/:id/refunds')

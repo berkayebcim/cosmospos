@@ -38,6 +38,8 @@ export const apiEnvSchema = z
     }),
     /** Public web origin used to build invitation and password reset links. */
     APP_PUBLIC_URL: z.url().default('http://localhost:3000'),
+    /** Public origin of this API: payment providers and delivery platforms call back here. */
+    API_PUBLIC_URL: z.url().default('http://localhost:4000'),
     /** Secure flag on the refresh cookie. Must be true in production (HTTPS). */
     COOKIE_SECURE: booleanString.default(false),
     /** Trust X-Forwarded-For from one proxy hop (load balancer) for client IPs. */
@@ -54,6 +56,16 @@ export const apiEnvSchema = z
     S3_BUCKET: z.string().optional(),
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
+    /**
+     * Outgoing mail over any SMTP provider, e.g. smtps://user:pass@smtp.example.com:465.
+     * Unset: invitation and reset links are shown to the person who creates them instead.
+     */
+    SMTP_URL: z
+      .string()
+      .regex(/^smtps?:\/\//, 'SMTP_URL must start with smtp:// or smtps://')
+      .optional(),
+    /** Sender, e.g. "CosmosPos <no-reply@example.com>"; required with SMTP_URL. */
+    MAIL_FROM: z.string().min(3).optional(),
     SENTRY_DSN: z.string().optional(),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'log', 'debug', 'verbose']).default('log'),
   })
@@ -68,6 +80,9 @@ export const apiEnvSchema = z
         if (!env[key])
           ctx.addIssue({ code: 'custom', message: `${key} is required when STORAGE_DRIVER=s3` });
       }
+    }
+    if (env.SMTP_URL && !env.MAIL_FROM) {
+      ctx.addIssue({ code: 'custom', message: 'MAIL_FROM is required when SMTP_URL is set' });
     }
     if (env.NODE_ENV === 'production') {
       if (!env.COOKIE_SECURE) {

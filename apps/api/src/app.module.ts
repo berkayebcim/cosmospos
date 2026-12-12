@@ -6,6 +6,7 @@ import { AppConfigModule } from './config/config.module.js';
 import type { ApiEnv } from './config/env.js';
 import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MailModule } from './mail/mail.module.js';
 import { MenuModule } from './menu/menu.module.js';
 import { TablesModule } from './tables/tables.module.js';
 import { DeliveryModule } from './delivery/delivery.module.js';
@@ -16,6 +17,7 @@ import { ServiceModule } from './service/service.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { EntitlementsModule } from './tenancy/entitlements.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { PosModule } from './pos/pos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
@@ -26,6 +28,7 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
+        MailModule,
         AppConfigModule.forRoot(env),
         PrismaModule,
         RateLimitModule,
@@ -40,6 +43,7 @@ export class AppModule {
         CampaignsModule,
         KitchenModule,
         ServiceModule,
+        PaymentsModule,
         PosModule,
         InventoryModule,
         ReportsModule,

@@ -19,8 +19,8 @@ const PATHS: Partial<Record<AuthTokenType, string>> = {
  * Single-use tokens. Only the SHA-256 hash is stored. Links carry the token in
  * the URL fragment (#token=...) so it never reaches server or proxy logs.
  *
- * No e-mail provider is configured yet (docs/product/OPEN_ISSUES.md), so links
- * are returned to the administrator who issued them, to share with the user.
+ * Links are returned to the administrator who issued them; when an SMTP server is configured
+ * (MailService) the person also receives them by e-mail.
  */
 @Injectable()
 export class TokenLinkService {
@@ -59,6 +59,7 @@ export class TokenLinkService {
     return {
       url: `${base}${PATHS[input.type]}#token=${token}`,
       expiresAt: expiresAt.toISOString(),
+      emailed: false,
     };
   }
 

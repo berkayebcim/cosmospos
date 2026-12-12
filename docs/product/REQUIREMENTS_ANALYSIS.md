@@ -6,6 +6,8 @@
 
 ## Özet
 
+> Not (2026-12-12): Bu tablo planlama aşamasında oluşturuldu; faz ilerleme raporları (`progress/PHASE-*.md`) daha günceldir. Online ödeme bölümü güncellendi.
+
 | Bölüm                                                         | Gereksinim |     ✅ |     🟡 |     ⬜ |    ❓ |
 | ------------------------------------------------------------- | ---------: | -----: | -----: | -----: | ----: |
 | 01 Marka kimliği                                              |          9 |      2 |      1 |      5 |     1 |
@@ -21,7 +23,7 @@
 | 11 Mutfak (KDS)                                               |          7 |      0 |      5 |      2 |     0 |
 | 12 Garson                                                     |          5 |      0 |      2 |      3 |     0 |
 | 13 Kasa ve POS                                                |         10 |      2 |      6 |      2 |     0 |
-| 14 Online ödeme                                               |          8 |      2 |      2 |      3 |     1 |
+| 14 Online ödeme                                               |          8 |      8 |      0 |      0 |     0 |
 | 15 Sipariş ve adisyon                                         |          7 |      1 |      5 |      1 |     0 |
 | 16 Stok ve reçete                                             |          5 |      1 |      3 |      1 |     0 |
 | 17 Personel ve yetki                                          |          5 |      3 |      2 |      0 |     0 |
@@ -212,16 +214,18 @@ Bölüm 21 (güvenlik) ayrıntısı SECURITY.md durum tablosundadır; 24–28 s�
 
 ## 14 — Online ödeme
 
-| ID    | Gereksinim                           | Faz | Durum                                         |
-| ----- | ------------------------------------ | --- | --------------------------------------------- |
-| OP-01 | Provider adapter mimarisi            | 9   | ⬜ arayüz tasarlandı (PAYMENT_INTEGRATION.md) |
-| OP-02 | 9 adımlı akış, backend toplam        | 9   | ⬜                                            |
-| OP-03 | Kart/CVV saklama yok                 | 1   | ✅ şemada alan yok                            |
-| OP-04 | Webhook imza doğrulama               | 9   | ⬜                                            |
-| OP-05 | Idempotency ve tekrar webhook engeli | 1   | ✅ unique kısıtlar (test)                     |
-| OP-06 | Başarı tarayıcı dönüşüne bağlı değil | 9   | 🟡 tasarım                                    |
-| OP-07 | Anahtar yoksa sandbox                | 9   | ❓ OI-01 (sağlayıcı)                          |
-| OP-08 | SaaS ve yemek ödemeleri ayrı akış    | 1   | 🟡 ayrı tablolar                              |
+| ID    | Gereksinim                           | Faz | Durum                                      |
+| ----- | ------------------------------------ | --- | ------------------------------------------ |
+| OP-01 | Provider adapter mimarisi            | 9   | ✅ iyzico, PayTR (`apps/api/src/payments`) |
+| OP-02 | 9 adımlı akış, backend toplam        | 9   | ✅ test: payments.int-spec                 |
+| OP-03 | Kart/CVV saklama yok                 | 1   | ✅ şemada alan yok                         |
+| OP-04 | Webhook imza doğrulama               | 9   | ✅ PayTR hash, iyzico sorgu ile teyit      |
+| OP-05 | Idempotency ve tekrar webhook engeli | 1   | ✅ unique kısıtlar (test)                  |
+| OP-06 | Başarı tarayıcı dönüşüne bağlı değil | 9   | ✅ sunucu sorgusu + mutabakat              |
+| OP-07 | Anahtar yoksa sandbox                | 9   | ✅ sandbox yalnızca demo işletmede         |
+| OP-08 | SaaS ve yemek ödemeleri ayrı akış    | 1   | ✅ ayrı tablolar ve hesaplar               |
+
+Canlı ödeme gerçek üye işyeri anahtarıyla denenmedi (PAYMENT_INTEGRATION.md).
 
 ## 15 — Sipariş ve adisyon
 
@@ -257,12 +261,12 @@ Bölüm 21 (güvenlik) ayrıntısı SECURITY.md durum tablosundadır; 24–28 s�
 
 ## 18 — Raporlar
 
-| ID    | Gereksinim                                                                                                                                                                            | Faz | Durum |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ----- |
-| RE-01 | 22 rapor (ciro dönemleri, sipariş, sepet, ürün, kategori, saatlik, masa, şube, personel, hazırlama/servis süresi, ödeme yöntemi, iade, iptal, stok tüketimi, fire, maliyet, kârlılık) | 11  | ⬜    |
-| RE-02 | PDF ve Excel dışa aktarma                                                                                                                                                             | 11  | ⬜    |
-| RE-03 | Yalnızca gerçek verilerden                                                                                                                                                            | 11  | ⬜    |
-| RE-04 | Şube saat dilimine göre gün/saat gruplaması                                                                                                                                           | 11  | ⬜    |
+| ID    | Gereksinim                                                                                                                                                                            | Faz | Durum                                                |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------------------------------- |
+| RE-01 | 22 rapor (ciro dönemleri, sipariş, sepet, ürün, kategori, saatlik, masa, şube, personel, hazırlama/servis süresi, ödeme yöntemi, iade, iptal, stok tüketimi, fire, maliyet, kârlılık) | 11  | ⬜                                                   |
+| RE-02 | PDF ve Excel dışa aktarma                                                                                                                                                             | 11  | 🟡 Excel uyumlu CSV ve yazdır/PDF; .xlsx dosyası yok |
+| RE-03 | Yalnızca gerçek verilerden                                                                                                                                                            | 11  | ⬜                                                   |
+| RE-04 | Şube saat dilimine göre gün/saat gruplaması                                                                                                                                           | 11  | ⬜                                                   |
 
 ## 19 — Bildirimler
 

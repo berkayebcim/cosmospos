@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { API_ENV, type ApiEnv } from '../config/env.js';
 import type { z } from 'zod';
 import type { DemoRequestView, Paginated, PlanView } from '@cosmospos/types';
 import type {
@@ -10,6 +11,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import type { DemoRequest } from '../generated/prisma/client.js';
+import { MailService } from '../mail/mail.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
@@ -34,7 +36,9 @@ export class MarketingService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly mail: MailService,
     private readonly subs: SubscriptionsService,
+    @Inject(API_ENV) private readonly env: ApiEnv,
   ) {}
 
   publicPlans(): Promise<PlanView[]> {
@@ -47,7 +51,7 @@ export class MarketingService {
     meta: RequestMeta,
   ): Promise<{ received: true }> {
     if (input.website) return { received: true };
-    await this.prisma.withSystem(async (tx) => {
+    const { row, staff } = await this.prisma.withSystem(async (tx) => {
       const row = await tx.demoRequest.create({
         data: {
           fullName: input.fullName,
@@ -74,7 +78,7 @@ export class MarketingService {
             },
           },
         },
-        select: { id: true },
+        select: { id: true, email: true },
       });
       await this.notifications.notifyUsers(
         tx,
@@ -87,7 +91,23 @@ export class MarketingService {
           data: { href: '/admin/demo-requests' },
         },
       );
+      return { row, staff };
     });
+    const admin = `${this.env.APP_PUBLIC_URL.replace(/\/+$/, '')}/admin/demo-requests`;
+    // Contact details stay in the panel; the mail only says a request is waiting.
+    await Promise.all(
+      staff.map((s) =>
+        this.mail.send({
+          to: s.email,
+          subject: `Yeni demo talebi: ${row.companyName}`,
+          lines: [
+            `${row.companyName} demo talep etti${row.branchCount ? ` (${row.branchCount} şube)` : ''}.`,
+            'Talep sahibinin iletişim bilgileri platform panelindedir.',
+          ],
+          link: { label: 'Talebi aç', url: admin },
+        }),
+      ),
+    );
     return { received: true };
   }
 

@@ -129,7 +129,7 @@ export default function PaymentsPage() {
                       tone={
                         p.status === 'succeeded'
                           ? 'success'
-                          : p.status === 'refunded'
+                          : p.status === 'refunded' || p.status === 'failed'
                             ? 'danger'
                             : 'warning'
                       }

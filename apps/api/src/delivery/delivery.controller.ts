@@ -90,6 +90,21 @@ export class DeliveryController {
     return this.delivery.rotateSecret(auth, id, meta);
   }
 
+  @Post('channels/:id/test')
+  @HttpCode(200)
+  @RequirePermissions('delivery.manage')
+  @RateLimit({ name: 'delivery-test', limit: 10, windowMs: 60_000, by: 'ip' })
+  test(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
+    return this.delivery.testChannel(auth, id);
+  }
+
+  @Get('channels/:id/platform-menu')
+  @RequirePermissions('delivery.manage')
+  @RateLimit({ name: 'delivery-test', limit: 10, windowMs: 60_000, by: 'ip' })
+  platformMenu(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
+    return this.delivery.platformMenu(auth, id);
+  }
+
   @Get('channels/:id/mappings')
   @RequirePermissions('order.view')
   mappings(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
@@ -126,6 +141,17 @@ export class DeliveryController {
     return this.delivery.accept(auth, id);
   }
 
+  @Get('orders/:id/reject-options')
+  rejectOptions(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
+    return this.delivery.rejectOptions(auth, id);
+  }
+
+  @Post('orders/:id/delivered')
+  @HttpCode(200)
+  delivered(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
+    return this.delivery.delivered(auth, id);
+  }
+
   @Post('orders/:id/reject')
   @HttpCode(200)
   @ApiZodBody(deliveryRejectSchema)
@@ -135,7 +161,7 @@ export class DeliveryController {
     @Body(new ZodPipe(deliveryRejectSchema)) body: z.infer<typeof deliveryRejectSchema>,
     @ReqMeta() meta: RequestMeta,
   ) {
-    return this.delivery.reject(auth, id, body.reason, meta);
+    return this.delivery.reject(auth, id, body, meta);
   }
 
   @Post('orders/:id/handoff')

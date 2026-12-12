@@ -30,5 +30,14 @@ export const CHANNEL_STATUS: Record<
 export const SYNC_LABELS: Record<string, string> = {
   accept: 'kabul',
   reject: 'ret',
+  ready: 'hazır',
   picked_up: 'kurye teslimi',
+  delivered: 'teslim edildi',
+};
+
+export const PAYMENT_TYPE_LABELS: Record<string, string> = {
+  prepaid: 'Ödendi',
+  cash: 'Kapıda nakit',
+  card: 'Kapıda kart',
+  on_delivery: 'Kapıda ödeme',
 };

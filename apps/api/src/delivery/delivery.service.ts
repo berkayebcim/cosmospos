@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpException,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
@@ -18,15 +19,18 @@ import type {
   DeliveryInfo,
   DeliveryMappingRow,
   DeliveryProvider,
+  DeliveryRejectOption,
+  PlatformMenuItem,
 } from '@cosmospos/types';
 import type {
   deliveryChannelCreateSchema,
   deliveryChannelUpdateSchema,
   deliveryManualOrderSchema,
   deliveryMappingSaveSchema,
+  deliveryRejectSchema,
   deliveryWebhookOrderSchema,
 } from '@cosmospos/validation';
-import { deliveryWebhookSchema } from '@cosmospos/validation';
+import { DELIVERY_CREDENTIAL_FIELDS, deliveryWebhookSchema } from '@cosmospos/validation';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertBranchAccess,
@@ -45,7 +49,15 @@ import { syncOrderStatus } from '../orders/kitchen-flow.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { EncryptionService } from '../security/encryption.service.js';
-import { DELIVERY_ADAPTERS } from './adapters.js';
+import {
+  DELIVERY_ADAPTERS,
+  PlatformError,
+  type ChannelAccess,
+  type PlatformOrder,
+} from './adapters.js';
+import { enqueueDelivery, platformRef } from './outbox.js';
+import { obj, text } from './platform-http.js';
+import { pluginTokenValid, yemeksepetiOrder } from './yemeksepeti.js';
 
 /** Webhook signatures older than this are rejected (replay protection). */
 const MAX_SKEW_SECONDS = 300;
@@ -63,6 +75,22 @@ const CHANNEL_INCLUDE = {
   branch: { select: { id: true, name: true } },
   _count: { select: { mappings: true } },
 } as const;
+export const pluginPath = (channelId: string) => `/webhooks/yemeksepeti/${channelId}`;
+
+/** A known platform takes exactly its own keys, all of them. */
+function assertCredentials(provider: DeliveryProvider, given: Record<string, string>) {
+  const fields = DELIVERY_CREDENTIAL_FIELDS[provider];
+  if (!fields.length) return;
+  const missing = fields.filter((f) => !given[f.key]);
+  const unknown = Object.keys(given).filter((k) => !fields.some((f) => f.key === k));
+  if (missing.length || unknown.length) {
+    throw new BadRequestException({
+      message: missing.length ? 'API bilgilerinin tamamını girin.' : 'Beklenmeyen API alanı.',
+      details: missing.map((f) => ({ path: `credentials.${f.key}`, message: 'Zorunlu.' })),
+    });
+  }
+}
+
 type ChannelRow = Prisma.DeliveryChannelGetPayload<{ include: typeof CHANNEL_INCLUDE }>;
 
 const BOARD_SELECT = {
@@ -83,7 +111,7 @@ const BOARD_SELECT = {
     where: { status: { notIn: ['cancelled', 'rejected'] } },
     select: { productName: true, variantName: true, quantity: true, status: true },
   },
-  outbox: { where: { status: { not: 'sent' } }, select: { action: true, status: true } },
+  outbox: { select: { action: true, status: true }, orderBy: { createdAt: 'asc' } },
 } satisfies Prisma.OrderSelect;
 type BoardRow = Prisma.OrderGetPayload<{ select: typeof BOARD_SELECT }>;
 
@@ -119,7 +147,9 @@ export class DeliveryService {
       commissionBps: c.commissionBps,
       hasCredentials: c.encryptedCredentials !== null,
       webhookPath: webhookPath(c.id),
+      pluginPath: c.provider === 'yemeksepeti' ? pluginPath(c.id) : null,
       officialAdapter: !!DELIVERY_ADAPTERS[c.provider],
+      prepMinutes: c.prepMinutes,
       mappedProducts: c._count.mappings,
       lastOrderAt: c.lastOrderAt?.toISOString() ?? null,
       lastError: c.lastError,
@@ -130,6 +160,20 @@ export class DeliveryService {
 
   private secretAad = (channelId: string) => `delivery-webhook:${channelId}`;
   private credAad = (channelId: string) => `delivery-credentials:${channelId}`;
+
+  /** Decrypted access to the platform (only for channels with stored keys). */
+  access(c: {
+    id: string;
+    externalStoreId: string;
+    encryptedCredentials: Uint8Array | null;
+  }): ChannelAccess {
+    if (!c.encryptedCredentials) throw new PlatformError('API bilgileri girilmemiş.', true);
+    const plain = this.crypto.decrypt(c.encryptedCredentials, this.credAad(c.id));
+    return {
+      credentials: JSON.parse(plain) as Record<string, string>,
+      externalStoreId: c.externalStoreId,
+    };
+  }
 
   private async channelFor(tx: Tx, auth: AuthContext, id: string, permission: string) {
     const c = await tx.deliveryChannel.findFirst({ where: { id }, include: CHANNEL_INCLUDE });
@@ -159,6 +203,7 @@ export class DeliveryService {
   ): Promise<DeliveryChannelSecret> {
     assertBranchAccess(auth, input.branchId);
     assertCan(auth, 'delivery.manage', input.branchId);
+    if (input.credentials) assertCredentials(input.provider, input.credentials);
     const tenantId = tenantOf(auth);
     const secret = `whsec_${randomBytes(32).toString('base64url')}`;
     const channel = await this.prisma.withTenant(tenantId, async (tx) => {
@@ -178,6 +223,7 @@ export class DeliveryService {
           externalStoreId: input.externalStoreId,
           autoAccept: input.autoAccept,
           commissionBps: input.commissionBps,
+          prepMinutes: input.prepMinutes,
           // Placeholder replaced below once the id (used as AAD) is known.
           encryptedWebhookSecret: new Uint8Array(1),
           createdById: auth.userId,
@@ -230,10 +276,12 @@ export class DeliveryService {
     const tenantId = tenantOf(auth);
     return this.prisma.withTenant(tenantId, async (tx) => {
       const c = await this.channelFor(tx, auth, id, 'delivery.manage');
+      if (input.credentials) assertCredentials(c.provider, input.credentials);
       const data: Prisma.DeliveryChannelUpdateInput = {};
       if (input.externalStoreId !== undefined) data.externalStoreId = input.externalStoreId;
       if (input.autoAccept !== undefined) data.autoAccept = input.autoAccept;
       if (input.commissionBps !== undefined) data.commissionBps = input.commissionBps;
+      if (input.prepMinutes !== undefined) data.prepMinutes = input.prepMinutes;
       if (input.status) {
         data.status = input.status;
         if (input.status === 'active') {
@@ -297,6 +345,157 @@ export class DeliveryService {
       return tx.deliveryChannel.findUniqueOrThrow({ where: { id }, include: CHANNEL_INCLUDE });
     });
     return { channel: this.view(channel), webhookSecret: secret };
+  }
+
+  // --- platform API ------------------------------------------------------------------------
+
+  /** Checks the keys against the platform; a working channel opens for orders. */
+  async testChannel(auth: AuthContext, id: string): Promise<{ ok: boolean; message: string }> {
+    const tenantId = tenantOf(auth);
+    const c = await this.prisma.withTenant(tenantId, (tx) =>
+      this.channelFor(tx, auth, id, 'delivery.manage'),
+    );
+    const adapter = DELIVERY_ADAPTERS[c.provider];
+    if (!adapter) throw new ConflictException('Bu platformun açık bir API’si yok.');
+    if (!c.encryptedCredentials) throw new ConflictException('Önce API bilgilerini girin.');
+    try {
+      await adapter.test(this.access(c));
+    } catch (err) {
+      if (!(err instanceof PlatformError)) throw err;
+      await this.channelError(tenantId, id, err.message);
+      return { ok: false, message: err.message };
+    }
+    await this.prisma.withTenant(tenantId, (tx) =>
+      tx.deliveryChannel.update({
+        where: { id },
+        data: {
+          lastError: null,
+          lastErrorAt: null,
+          ...(c.status === 'disabled' ? {} : { status: 'active' as const }),
+        },
+      }),
+    );
+    return { ok: true, message: `${PROVIDER_NAMES[c.provider]} bağlantısı çalışıyor.` };
+  }
+
+  async platformMenu(auth: AuthContext, id: string): Promise<PlatformMenuItem[]> {
+    const c = await this.prisma.withTenant(tenantOf(auth), (tx) =>
+      this.channelFor(tx, auth, id, 'delivery.manage'),
+    );
+    const adapter = DELIVERY_ADAPTERS[c.provider];
+    if (!adapter?.menu) {
+      throw new ConflictException('Bu platform menüsünü API ile vermiyor; kodları elle girin.');
+    }
+    if (!c.encryptedCredentials) throw new ConflictException('Önce API bilgilerini girin.');
+    try {
+      return await adapter.menu(this.access(c));
+    } catch (err) {
+      if (err instanceof PlatformError) throw new UnprocessableEntityException(err.message);
+      throw err;
+    }
+  }
+
+  async rejectOptions(auth: AuthContext, orderId: string): Promise<DeliveryRejectOption[]> {
+    const o = await this.prisma.withTenant(tenantOf(auth), async (tx) => {
+      const row = await tx.order.findFirst({
+        where: { id: orderId, channelId: { not: null } },
+        select: { branchId: true, externalOrderId: true, deliveryInfo: true, channel: true },
+      });
+      if (!row || !canAccessBranch(auth, row.branchId))
+        throw new NotFoundException('Sipariş bulunamadı.');
+      assertCan(auth, 'order.cancel', row.branchId);
+      return row;
+    });
+    const adapter = DELIVERY_ADAPTERS[o.channel!.provider];
+    if (!adapter || !platformRef(o.deliveryInfo) || !o.channel!.encryptedCredentials) return [];
+    try {
+      return await adapter.rejectOptions(this.access(o.channel!), o.externalOrderId!);
+    } catch (err) {
+      if (err instanceof PlatformError) throw new UnprocessableEntityException(err.message);
+      throw err;
+    }
+  }
+
+  /** Verifies a call of the Yemeksepeti middleware; the same 401 for every mistake. */
+  private async yemeksepetiChannel(
+    channelId: string,
+    remoteId: string,
+    authorization: string | undefined,
+  ) {
+    const c = await this.prisma.withSystem((tx) =>
+      tx.deliveryChannel.findFirst({ where: { id: channelId, provider: 'yemeksepeti' } }),
+    );
+    const secret = c?.encryptedCredentials ? this.access(c).credentials.pluginSecret : undefined;
+    if (
+      !c ||
+      !secret ||
+      c.externalStoreId !== remoteId ||
+      !pluginTokenValid(secret, authorization)
+    ) {
+      throw new UnauthorizedException('İmza doğrulanamadı.');
+    }
+    return c;
+  }
+
+  async yemeksepetiOrder(
+    channelId: string,
+    remoteId: string,
+    authorization: string | undefined,
+    body: unknown,
+  ): Promise<string> {
+    const c = await this.yemeksepetiChannel(channelId, remoteId, authorization);
+    const refuse = (reason: string, message: string) => new HttpException({ reason, message }, 400);
+    if (c.status !== 'active') throw refuse('CLOSED', 'Restoran sipariş almıyor.');
+    const order = yemeksepetiOrder(obj(body));
+    if (!order) throw refuse('TECHNICAL_PROBLEM', 'Unexpected order payload');
+    try {
+      return (await this.ingest(c.tenantId, c.id, order)).orderId;
+    } catch (err) {
+      if (!(err instanceof HttpException) || err.getStatus() >= 500) throw err;
+      const unmapped = err instanceof UnprocessableEntityException;
+      throw refuse(unmapped ? 'MENU_ACCOUNT_SETTINGS' : 'ITEM_UNAVAILABLE', err.message);
+    }
+  }
+
+  async yemeksepetiStatus(
+    channelId: string,
+    remoteId: string,
+    remoteOrderId: string,
+    authorization: string | undefined,
+    body: unknown,
+  ): Promise<void> {
+    const c = await this.yemeksepetiChannel(channelId, remoteId, authorization);
+    const b = obj(body);
+    if (text(b.status) !== 'ORDER_CANCELLED') return; // informational
+    const order = /^[0-9a-f-]{36}$/.test(remoteOrderId)
+      ? await this.prisma.withTenant(c.tenantId, (tx) =>
+          tx.order.findFirst({
+            where: { id: remoteOrderId, channelId: c.id },
+            select: { externalOrderId: true },
+          }),
+        )
+      : null;
+    if (!order) throw new NotFoundException('Order not found');
+    await this.platformCancel(
+      c.tenantId,
+      c.id,
+      order.externalOrderId!,
+      text(b.message).slice(0, 280) || null,
+    );
+  }
+
+  /** The restaurant's own courier delivered an order of a connected platform. */
+  async delivered(auth: AuthContext, orderId: string): Promise<DeliveryBoardOrder> {
+    const tenantId = tenantOf(auth);
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const o = await this.lockChannelOrder(tx, auth, orderId, 'order.update');
+      const row = await this.boardOrder(tx, orderId);
+      if (!row.canMarkDelivered || o.status !== 'completed') {
+        throw new ConflictException('Bu sipariş için teslim bildirimi gerekmiyor.');
+      }
+      await enqueueDelivery(tx, orderId, 'delivered');
+      return this.boardOrder(tx, orderId);
+    });
   }
 
   // --- product mapping -------------------------------------------------------------------
@@ -438,7 +637,7 @@ export class DeliveryService {
     return this.ingest(channel.tenantId, channel.id, body.data);
   }
 
-  private async channelError(tenantId: string, channelId: string, message: string) {
+  async channelError(tenantId: string, channelId: string, message: string) {
     await this.prisma.withTenant(tenantId, (tx) =>
       tx.deliveryChannel.update({
         where: { id: channelId },
@@ -451,7 +650,7 @@ export class DeliveryService {
   async ingest(
     tenantId: string,
     channelId: string,
-    order: z.infer<typeof deliveryWebhookOrderSchema>,
+    order: z.infer<typeof deliveryWebhookOrderSchema> | PlatformOrder,
   ): Promise<{ status: 'created' | 'duplicate'; orderId: string }> {
     try {
       return await this.prisma.withTenant(tenantId, async (tx) => {
@@ -501,6 +700,9 @@ export class DeliveryService {
         await this.channelError(tenantId, channelId, res.message ?? 'Sipariş alınamadı.');
         await this.prisma.withTenant(tenantId, async (tx) => {
           const c = await tx.deliveryChannel.findUniqueOrThrow({ where: { id: channelId } });
+          const title = `${PROVIDER_NAMES[c.provider]} siparişi alınamadı (${order.externalOrderId.slice(0, 60)})`;
+          // The same order is tried again on every poll: ring the bell once.
+          if (await tx.notification.findFirst({ where: { tenantId, title } })) return;
           await this.notifications.notifyUsers(
             tx,
             await this.notifications.tenantUsersWith(tx, tenantId, 'delivery.manage'),
@@ -508,7 +710,7 @@ export class DeliveryService {
               tenantId,
               branchId: c.branchId,
               type: 'system',
-              title: `${PROVIDER_NAMES[c.provider]} siparişi alınamadı (${order.externalOrderId})`,
+              title,
               body: res.message ?? null,
               data: { href: '/app/delivery' },
             },
@@ -557,7 +759,7 @@ export class DeliveryService {
       where: { id: channel.id },
       data: { lastOrderAt: new Date() },
     });
-    if (channel.autoAccept) await this.enqueue(tx, channel.tenantId, channel.id, orderId, 'accept');
+    if (channel.autoAccept) await enqueueDelivery(tx, orderId, 'accept');
     return orderId;
   }
 
@@ -601,31 +803,6 @@ export class DeliveryService {
 
   // --- status handling -------------------------------------------------------------------
 
-  private async enqueue(
-    tx: Tx,
-    tenantId: string,
-    channelId: string,
-    orderId: string,
-    action: string,
-  ) {
-    const c = await tx.deliveryChannel.findUniqueOrThrow({
-      where: { id: channelId },
-      select: { provider: true },
-    });
-    await tx.deliveryOutbox.upsert({
-      where: { orderId_action: { orderId, action } },
-      create: {
-        tenantId,
-        channelId,
-        orderId,
-        action,
-        // Without an official adapter the update waits; it is sent once one is installed.
-        status: DELIVERY_ADAPTERS[c.provider] ? 'pending' : 'waiting_adapter',
-      },
-      update: {},
-    });
-  }
-
   private async lockChannelOrder(tx: Tx, auth: AuthContext, orderId: string, permission: string) {
     await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
     const o = await tx.order.findFirst({
@@ -649,9 +826,9 @@ export class DeliveryService {
   async accept(auth: AuthContext, orderId: string): Promise<DeliveryBoardOrder> {
     const tenantId = tenantOf(auth);
     return this.prisma.withTenant(tenantId, async (tx) => {
-      const o = await this.lockChannelOrder(tx, auth, orderId, 'order.update');
+      await this.lockChannelOrder(tx, auth, orderId, 'order.update');
       await this.orders.acceptInTx(tx, tenantId, orderId, auth.userId);
-      await this.enqueue(tx, tenantId, o.channelId, orderId, 'accept');
+      await enqueueDelivery(tx, orderId, 'accept');
       return this.boardOrder(tx, orderId);
     });
   }
@@ -659,17 +836,21 @@ export class DeliveryService {
   async reject(
     auth: AuthContext,
     orderId: string,
-    reason: string,
+    input: z.infer<typeof deliveryRejectSchema>,
     meta: RequestMeta,
   ): Promise<DeliveryBoardOrder> {
     const tenantId = tenantOf(auth);
+    const { reason } = input;
     return this.prisma.withTenant(tenantId, async (tx) => {
       const o = await this.lockChannelOrder(tx, auth, orderId, 'order.cancel');
       const to =
         o.status === 'pending_acceptance' || o.status === 'placed' ? 'rejected' : 'cancelled';
       await this.orders.stopInTx(tx, tenantId, orderId, to, auth.userId, reason);
       await this.voidEmptyCheck(tx, o.checkId);
-      await this.enqueue(tx, tenantId, o.channelId, orderId, 'reject');
+      await enqueueDelivery(tx, orderId, 'reject', {
+        reason: input.reason,
+        ...(input.reasonId ? { reasonId: input.reasonId } : {}),
+      });
       await this.audit.record(tx, {
         tenantId,
         branchId: o.branchId,
@@ -685,7 +866,7 @@ export class DeliveryService {
   }
 
   /** The platform cancelled the order (e.g. customer cancellation). */
-  private async platformCancel(
+  async platformCancel(
     tenantId: string,
     channelId: string,
     externalOrderId: string,
@@ -751,6 +932,19 @@ export class DeliveryService {
         select: { id: true, totalMinor: true, paidMinor: true, currency: true },
       });
       const due = check.totalMinor - check.paidMinor;
+      const info = (
+        await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { deliveryInfo: true } })
+      ).deliveryInfo as DeliveryInfo | null;
+      // Our own courier brings the money back; otherwise the platform pays us.
+      const atDoor = info?.courier === 'platform' ? null : info?.paymentType;
+      const method =
+        atDoor === 'cash'
+          ? ('cash' as const)
+          : atDoor === 'card'
+            ? ('card_manual' as const)
+            : atDoor === 'on_delivery'
+              ? ('other' as const)
+              : ('online' as const);
       const now = new Date();
       if (due > 0) {
         const payment = await tx.payment.create({
@@ -759,7 +953,7 @@ export class DeliveryService {
             branchId: o.branchId,
             checkId: check.id,
             orderId,
-            method: 'online',
+            method,
             status: 'succeeded',
             amountMinor: due,
             currency: check.currency,
@@ -773,7 +967,7 @@ export class DeliveryService {
             metadata: {
               channelId: channel.id,
               externalOrderId: o.externalOrderId,
-              note: 'Platform ön ödemesi',
+              note: method === 'online' ? 'Platform ön ödemesi' : 'Kapıda ödeme',
             },
           },
           select: { id: true },
@@ -809,7 +1003,7 @@ export class DeliveryService {
         where: { id: orderId },
         data: { status: 'completed', completedAt: now, paymentStatus: 'paid' },
       });
-      await this.enqueue(tx, tenantId, channel.id, orderId, 'picked_up');
+      await enqueueDelivery(tx, orderId, 'picked_up');
       await this.audit.record(tx, {
         tenantId,
         branchId: o.branchId,
@@ -827,6 +1021,8 @@ export class DeliveryService {
   // --- board -----------------------------------------------------------------------------
 
   private toBoard(o: BoardRow): DeliveryBoardOrder {
+    const ref = platformRef(o.deliveryInfo);
+    const d = o.deliveryInfo as DeliveryInfo | null;
     return {
       id: o.id,
       orderNumber: o.orderNumber,
@@ -837,7 +1033,18 @@ export class DeliveryService {
       totalMinor: o.totalMinor,
       externalTotalMinor: o.externalTotalMinor,
       customerNote: o.customerNote,
-      delivery: (o.deliveryInfo as DeliveryInfo | null) ?? null,
+      // Field by field: the platform reference next to these stays on the server.
+      delivery: d
+        ? {
+            customerName: d.customerName,
+            phone: d.phone,
+            address: d.address,
+            courier: d.courier,
+            paymentNote: d.paymentNote,
+            displayCode: d.displayCode ?? null,
+            paymentType: d.paymentType ?? null,
+          }
+        : null,
       items: o.items.map((i) => ({
         name: i.productName,
         variant: i.variantName,
@@ -847,7 +1054,13 @@ export class DeliveryService {
       createdAt: o.createdAt.toISOString(),
       acceptedAt: o.acceptedAt?.toISOString() ?? null,
       readyAt: o.readyAt?.toISOString() ?? null,
-      pendingSync: o.outbox,
+      pendingSync: o.outbox.filter((x) => x.status !== 'sent'),
+      connected: ref !== null,
+      canMarkDelivered:
+        o.status === 'completed' &&
+        (o.source === 'trendyol' || o.source === 'getir') &&
+        (ref?.ownCourier === true || (o.source === 'trendyol' && ref?.pickup === true)) &&
+        !o.outbox.some((x) => x.action === 'delivered'),
     };
   }
 

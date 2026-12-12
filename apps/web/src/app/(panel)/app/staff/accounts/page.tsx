@@ -277,7 +277,12 @@ export default function AccountsPage() {
         size="md"
       >
         {link ? (
-          <OneTimeLink title={link.title} url={link.link.url} expiresAt={link.link.expiresAt} />
+          <OneTimeLink
+            title={link.title}
+            url={link.link.url}
+            expiresAt={link.link.expiresAt}
+            emailed={link.link.emailed}
+          />
         ) : null}
       </Modal>
       <ConfirmDialog

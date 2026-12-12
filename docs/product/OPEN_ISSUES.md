@@ -17,6 +17,12 @@ Tür: **Ç** çelişki · **E** eksik · **B** belirsiz
 | OI-06 | E   | Mali belge: adisyon/ön bilgi fişi ile e-Arşiv/ÖKC ilişkisi                          | Kasa çıktılarının adı ve yasal niteliği                 | Ürün çıktıları "Bilgi fişi — mali değeri yoktur" ibaresi taşır; e-Arşiv entegrasyonu kapsam dışı | Mali müşavir          | 9                  |
 | OI-07 | E   | KVKK: veri sorumlusu bilgileri, saklama süreleri, silme talepleri                   | Müşteri modülü, log saklama                             | Finansal kayıtlar silinmez; kişisel alanlar anonimleştirilir (bkz. OI-34)                        | Hukuk                 | 3 (müşteriler), 14 |
 
+> **Güncelleme (2026-12-12)**
+>
+> - OI-01: iyzico ve PayTR bağlantısı yazıldı; her restoran kendi üye işyeri hesabını bağlar ([PAYMENT_INTEGRATION.md](../PAYMENT_INTEGRATION.md)). Canlı anahtarla deneme, restoranın sağlayıcıyla sözleşmesinden sonra yapılmalı.
+> - OI-04: SMTP ile e-posta eklendi (`SMTP_URL`, `MAIL_FROM`): davet, şifre sıfırlama ve demo talebi bildirimi. SMTP sağlayıcısının seçimi ve KVKK aydınlatma metni hâlâ Galaxy's Code + Hukuk'ta.
+> - Yemek platformları: Trendyol Yemek, Getir Yemek ve Yemeksepeti bağlantıları yazıldı ([DELIVERY_INTEGRATION.md](../DELIVERY_INTEGRATION.md)); Migros Yemek'in açık API'si yok.
+
 ## B. İş kuralı çelişkileri ve belirsizlikleri
 
 | ID    | Tür | Konu                                                                                            | Önerilen karar                                                                                                                                                                                                                                                                                                                                                                                                  | Karar sahibi                     |

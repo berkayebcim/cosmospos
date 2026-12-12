@@ -315,6 +315,7 @@ export default function TenantDetailPage() {
             title="İşletme sahibinin davet bağlantısı"
             url={link.url}
             expiresAt={link.expiresAt}
+            emailed={link.emailed}
           />
         ) : null}
       </Modal>

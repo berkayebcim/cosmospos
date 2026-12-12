@@ -11,7 +11,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CheckDetail, PaymentView } from '@cosmospos/types';
+import type { CheckDetail, PaymentView, RefundView } from '@cosmospos/types';
 import { useSession } from '../session/session-provider';
 import { Alert } from '../ui/alert';
 import { Badge } from '../ui/badge';
@@ -19,10 +19,11 @@ import { Button } from '../ui/button';
 import { Segmented } from '../ui/data';
 import { FormField, Input, Textarea } from '../ui/form';
 import { ConfirmDialog, Modal, useToast } from '../ui/overlay';
-import { api } from '../../lib/auth-client';
+import { api, ApiError } from '../../lib/auth-client';
 import {
   CHECK_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
+  PAYMENT_PROVIDER_LABELS,
   PAYMENT_STATUS_LABELS,
 } from '../../lib/menu-labels';
 import { formatMoney, formatPercentBps, inputToMinor, minorToInput } from '../../lib/money';
@@ -45,6 +46,15 @@ function cashSuggestions(amount: number): number[] {
     .sort((a, b) => a - b)
     .slice(0, 5);
 }
+
+const byCardProvider = (p: PaymentView) => p.provider === 'iyzico' || p.provider === 'paytr';
+/** What can still be given back; a refund waiting for the provider keeps its amount. */
+const refundable = (p: PaymentView) =>
+  p.status === 'succeeded' || p.status === 'partially_refunded'
+    ? p.amountMinor -
+      p.refundedMinor -
+      p.refunds.reduce((n, r) => n + (r.status === 'pending' ? r.amountMinor : 0), 0)
+    : 0;
 
 export function CheckPanel({
   check,
@@ -139,15 +149,23 @@ export function CheckPanel({
   const [refundAmount, setRefundAmount] = useState('');
   const [busy, setBusy] = useState(false);
   const refundKey = useRef<string | null>(null);
+  const [resolving, setResolving] = useState<RefundView | null>(null);
 
-  const act = async (path: string, body: unknown, success: string, close: () => void) => {
+  const act = async (
+    path: string,
+    body: unknown,
+    success: string | ((next: CheckDetail) => string),
+    close: () => void,
+  ) => {
     setBusy(true);
     try {
       const next = await api<CheckDetail>(path, { method: 'POST', body });
-      toast.success(success);
+      toast.success(typeof success === 'string' ? success : success(next));
       close();
       onChange(next);
     } catch (err) {
+      // The server answered: a retry is a new refund. After a lost connection it is the same one.
+      if (err instanceof ApiError) refundKey.current = null;
       toast.error(errorMessage(err));
     } finally {
       setBusy(false);
@@ -481,20 +499,29 @@ export function CheckPanel({
                           })
                         : ''}
                       {p.collectedBy ? ` · ${p.collectedBy}` : ''}
+                      {p.provider ? ` · ${PAYMENT_PROVIDER_LABELS[p.provider] ?? p.provider}` : ''}
                       {p.reference ? ` · ${p.reference}` : ''}
                       {p.changeMinor ? ` · para üstü ${m(p.changeMinor)}` : ''}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge tone={p.status === 'succeeded' ? 'success' : 'warning'}>
+                    <Badge
+                      tone={
+                        p.status === 'succeeded'
+                          ? 'success'
+                          : p.status === 'failed'
+                            ? 'danger'
+                            : 'warning'
+                      }
+                    >
                       {PAYMENT_STATUS_LABELS[p.status]}
                     </Badge>
-                    {can('payment.refund', branchId) && p.amountMinor > p.refundedMinor ? (
+                    {can('payment.refund', branchId) && refundable(p) > 0 ? (
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          setRefundAmount(minorToInput(p.amountMinor - p.refundedMinor));
+                          setRefundAmount(minorToInput(refundable(p)));
                           setReason('');
                           refundKey.current = null;
                           setRefunding(p);
@@ -507,9 +534,31 @@ export function CheckPanel({
                   </div>
                 </div>
                 {p.refunds.map((r) => (
-                  <div key={r.id} className="mt-1 text-xs text-danger">
-                    İade {m(r.amountMinor)} · {r.reason}
-                    {r.requestedBy ? ` · ${r.requestedBy}` : ''}
+                  <div
+                    key={r.id}
+                    className="mt-1 flex flex-wrap items-center gap-2 text-xs text-danger"
+                  >
+                    <span>
+                      {r.status === 'pending'
+                        ? 'İade sonucu bekleniyor'
+                        : r.status === 'failed'
+                          ? 'İade yapılamadı'
+                          : 'İade'}{' '}
+                      {m(r.amountMinor)} · {r.reason}
+                      {r.requestedBy ? ` · ${r.requestedBy}` : ''}
+                    </span>
+                    {r.status === 'pending' && can('payment.refund', branchId) ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setReason('');
+                          setResolving(r);
+                        }}
+                      >
+                        Sonuçlandır
+                      </Button>
+                    ) : null}
                   </div>
                 ))}
               </li>
@@ -645,10 +694,12 @@ export function CheckPanel({
         title="İade"
         description={
           refunding
-            ? `${PAYMENT_METHOD_LABELS[refunding.method]} ödemesinden en fazla ${m(refunding.amountMinor - refunding.refundedMinor)} iade edilebilir. Parayı müşteriye aynı yöntemle (nakit / POS cihazından) geri verin.`
+            ? byCardProvider(refunding)
+              ? `En fazla ${m(refundable(refunding))} iade edilebilir. Tutar ${PAYMENT_PROVIDER_LABELS[refunding.provider!]} üzerinden müşterinin kartına geri gönderilir; bu işlem geri alınamaz.`
+              : `${PAYMENT_METHOD_LABELS[refunding.method]} ödemesinden en fazla ${m(refundable(refunding))} iade edilebilir. Parayı müşteriye aynı yöntemle (nakit / POS cihazından) geri verin.`
             : undefined
         }
-        confirmLabel="İadeyi kaydet"
+        confirmLabel={refunding && byCardProvider(refunding) ? 'Karta iade et' : 'İadeyi kaydet'}
         loading={busy}
         onConfirm={() => {
           if (!refunding) return;
@@ -660,7 +711,12 @@ export function CheckPanel({
               amountMinor: inputToMinor(refundAmount) ?? 0,
               reason: reason.trim(),
             },
-            'İade kaydedildi.',
+            (next) =>
+              next.payments
+                .find((p) => p.id === refunding.id)
+                ?.refunds.some((r) => r.status === 'pending')
+                ? 'Ödeme kuruluşu henüz yanıt vermedi; iadeyi sonuçlandırmanız gerekecek.'
+                : 'İade kaydedildi.',
             () => setRefunding(null),
           );
         }}
@@ -684,6 +740,56 @@ export function CheckPanel({
           </FormField>
         </div>
       </ConfirmDialog>
+
+      <Modal
+        open={resolving !== null}
+        onClose={() => setResolving(null)}
+        title="İade gerçekleşti mi?"
+        footer={
+          <>
+            {(
+              [
+                ['failed', 'Hayır, yapılmadı'],
+                ['succeeded', 'Evet, iade edildi'],
+              ] as const
+            ).map(([outcome, label]) => (
+              <Button
+                key={outcome}
+                variant={outcome === 'succeeded' ? 'primary' : 'secondary'}
+                loading={busy}
+                onClick={() =>
+                  resolving &&
+                  void act(
+                    `/refunds/${resolving.id}/resolve`,
+                    { outcome, note: reason.trim() },
+                    'İade sonuçlandırıldı.',
+                    () => setResolving(null),
+                  )
+                }
+              >
+                {label}
+              </Button>
+            ))}
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted">
+            Ödeme kuruluşundan yanıt alınamadı. Kuruluşun panelinde{' '}
+            {resolving ? m(resolving.amountMinor) : ''} tutarındaki iadeyi kontrol edip sonucu
+            işaretleyin.
+          </p>
+          <FormField label="Not" required>
+            <Textarea
+              rows={2}
+              maxLength={280}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="ör. Panelde iade görünüyor"
+            />
+          </FormField>
+        </div>
+      </Modal>
     </div>
   );
 }

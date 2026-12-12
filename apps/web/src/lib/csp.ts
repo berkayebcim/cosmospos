@@ -4,7 +4,11 @@
  */
 export function contentSecurityPolicy(
   nonce: string,
-  { dev, apiUrl }: { dev: boolean; apiUrl: string | undefined },
+  {
+    dev,
+    apiUrl,
+    paymentFrame = false,
+  }: { dev: boolean; apiUrl: string | undefined; paymentFrame?: boolean },
 ): string {
   const api = apiUrl && URL.canParse(apiUrl) ? ` ${new URL(apiUrl).origin}` : '';
   return [
@@ -14,6 +18,9 @@ export function contentSecurityPolicy(
     `img-src 'self' data: blob:${api}`,
     "font-src 'self' data:",
     `connect-src 'self'${api}${dev ? ' ws:' : ''}`,
+    // PayTR's frame moves on to the cardholder's bank for 3-D Secure, so the payment
+    // page cannot name every host. No other page may embed anything.
+    ...(paymentFrame ? ['frame-src https:'] : []),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

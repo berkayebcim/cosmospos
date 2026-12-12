@@ -15,8 +15,11 @@ export interface DeliveryChannelView {
   hasCredentials: boolean;
   /** Path of the signed CosmosPos webhook for this channel (relative to the API base). */
   webhookPath: string;
-  /** Whether an official adapter for the platform's own API is installed. */
+  /** Plugin address to register with Yemeksepeti (Delivery Hero), relative to the API base. */
+  pluginPath: string | null;
+  /** Whether CosmosPos speaks this platform's own API. */
   officialAdapter: boolean;
+  prepMinutes: number;
   mappedProducts: number;
   lastOrderAt: string | null;
   lastError: string | null;
@@ -43,6 +46,21 @@ export interface DeliveryInfo {
   /** 'platform' = the platform's courier, 'restaurant' = own courier. */
   courier: 'platform' | 'restaurant' | null;
   paymentNote: string | null;
+  /** Short order number shown on the platform's own screen. */
+  displayCode: string | null;
+  /** How the guest pays: 'on_delivery' = at the door, method unknown. */
+  paymentType: 'prepaid' | 'cash' | 'card' | 'on_delivery' | null;
+}
+
+/** A product on the platform's menu, offered for mapping. */
+export interface PlatformMenuItem {
+  code: string;
+  name: string;
+}
+
+export interface DeliveryRejectOption {
+  id: string;
+  label: string;
 }
 
 export interface DeliveryBoardOrder {
@@ -62,6 +80,10 @@ export interface DeliveryBoardOrder {
   readyAt: string | null;
   /** Status updates not yet delivered to the platform. */
   pendingSync: { action: string; status: DeliveryOutboxStatus }[];
+  /** Arrived through the platform's API: status changes are sent back automatically. */
+  connected: boolean;
+  /** Own courier: staff still have to report the delivery to the platform. */
+  canMarkDelivered: boolean;
 }
 
 export interface DeliveryBoard {

@@ -4,6 +4,48 @@ import { orderLineSchema } from './orders';
 
 export const DELIVERY_PROVIDERS = ['yemeksepeti', 'getir', 'trendyol', 'migros'] as const;
 
+/**
+ * Keys each platform issues to the restaurant. Migros Yemek has no public API, so its
+ * channel keeps free-form fields for an integrator.
+ */
+export const DELIVERY_CREDENTIAL_FIELDS: Record<
+  (typeof DELIVERY_PROVIDERS)[number],
+  { key: string; label: string; secret: boolean; hint?: string }[]
+> = {
+  trendyol: [
+    { key: 'supplierId', label: 'Satıcı (Cari) ID', secret: false },
+    { key: 'apiKey', label: 'API Key', secret: false },
+    { key: 'apiSecret', label: 'API Secret', secret: true },
+    {
+      key: 'executorUser',
+      label: 'Panel kullanıcısının e-postası',
+      secret: false,
+      hint: 'Trendyol her işlemde bir kullanıcı e-postası ister.',
+    },
+  ],
+  getir: [
+    { key: 'appSecretKey', label: 'App Secret Key', secret: true },
+    { key: 'restaurantSecretKey', label: 'Restaurant Secret Key', secret: true },
+  ],
+  yemeksepeti: [
+    { key: 'username', label: 'Middleware kullanıcı adı', secret: false },
+    { key: 'password', label: 'Middleware parolası', secret: true },
+    {
+      key: 'middlewareUrl',
+      label: 'Middleware adresi',
+      secret: false,
+      hint: 'Yemeksepeti entegrasyon ekibinin verdiği https://….restaurant-partners.com adresi.',
+    },
+    {
+      key: 'pluginSecret',
+      label: 'Ortak gizli anahtar (JWT secret)',
+      secret: true,
+      hint: 'Yemeksepeti’nin siparişleri imzalarken kullandığı anahtar.',
+    },
+  ],
+  migros: [],
+};
+
 const optText = (max: number) =>
   z
     .string()
@@ -24,6 +66,7 @@ export const deliveryChannelCreateSchema = z.object({
   autoAccept: z.boolean().default(false),
   commissionBps: z.number().int().min(0).max(10000).default(0),
   credentials: credentials.optional(),
+  prepMinutes: z.number().int().min(5).max(180).optional(),
 });
 
 export const deliveryChannelUpdateSchema = z.object({
@@ -33,6 +76,7 @@ export const deliveryChannelUpdateSchema = z.object({
   status: z.enum(['active', 'disabled']).optional(),
   /** null removes stored credentials. */
   credentials: credentials.nullable().optional(),
+  prepMinutes: z.number().int().min(5).max(180).optional(),
 });
 
 export const deliveryMappingSaveSchema = z.object({
@@ -61,6 +105,11 @@ const deliveryInfo = z
       .nullish()
       .transform((v) => v ?? null),
     paymentNote: optText(120),
+    displayCode: optText(40),
+    paymentType: z
+      .enum(['prepaid', 'cash', 'card', 'on_delivery'])
+      .nullish()
+      .transform((v) => v ?? null),
   })
   .nullish()
   .transform((v) => v ?? null);
@@ -121,4 +170,6 @@ export const deliveryManualOrderSchema = z.object({
 
 export const deliveryRejectSchema = z.object({
   reason: z.string().trim().min(3).max(280),
+  /** One of the platform's own reasons (reject-options). */
+  reasonId: z.string().trim().min(1).max(60).nullish(),
 });

@@ -110,6 +110,16 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   other: 'Diğer',
 };
 
+/** Provider of an online payment (unknown ones show nothing). */
+export const PAYMENT_PROVIDER_LABELS: Record<string, string> = {
+  iyzico: 'iyzico',
+  paytr: 'PayTR',
+  yemeksepeti: 'Yemeksepeti',
+  getir: 'Getir Yemek',
+  trendyol: 'Trendyol Yemek',
+  migros: 'Migros Yemek',
+};
+
 export const PAYMENT_STATUS_LABELS: Record<string, string> = {
   pending: 'Bekliyor',
   succeeded: 'Alındı',

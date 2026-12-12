@@ -20,6 +20,7 @@ import type {
   dayCloseSchema,
   paymentCreateSchema,
   refundCreateSchema,
+  refundResolveSchema,
 } from '@cosmospos/validation';
 import { customerStats } from '../customers/customer-stats.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -34,6 +35,8 @@ import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { onCheckPaid } from '../inventory/stock-flow.js';
 import { recalcCheck, settleSession } from '../orders/checks.js';
+import { PaymentsService } from '../payments/payments.service.js';
+import { applyRefund, isCardProvider } from '../payments/refunds.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { dayRange } from './day-range.js';
 
@@ -91,6 +94,7 @@ export class PosService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly online: PaymentsService,
   ) {}
 
   async list(
@@ -426,7 +430,7 @@ export class PosService {
     meta: RequestMeta,
   ): Promise<CheckDetail> {
     const tenantId = tenantOf(auth);
-    return this.prisma.withTenant(tenantId, async (tx) => {
+    const { checkId, pendingRefundId } = await this.prisma.withTenant(tenantId, async (tx) => {
       await tx.$queryRaw`SELECT id FROM payments WHERE id = ${paymentId}::uuid FOR UPDATE`;
       const payment = await tx.payment.findFirst({
         where: { id: paymentId },
@@ -438,6 +442,7 @@ export class PosService {
           amountMinor: true,
           refundedMinor: true,
           method: true,
+          provider: true,
         },
       });
       if (!payment || !canAccessBranch(auth, payment.branchId))
@@ -451,12 +456,18 @@ export class PosService {
       if (dup) {
         if (dup.paymentId !== paymentId)
           throw new ConflictException('Bu işlem anahtarı başka bir iade için kullanılmış.');
-        return this.load(tx, payment.checkId);
+        return { checkId: payment.checkId, pendingRefundId: null };
       }
       if (!['succeeded', 'partially_refunded'].includes(payment.status)) {
         throw new ConflictException('Bu ödeme iade edilemez.');
       }
-      const refundable = payment.amountMinor - payment.refundedMinor;
+      // A refund still waiting for the provider keeps its amount reserved.
+      const waiting = await tx.refund.aggregate({
+        where: { paymentId, status: 'pending' },
+        _sum: { amountMinor: true },
+      });
+      const refundable =
+        payment.amountMinor - payment.refundedMinor - (waiting._sum.amountMinor ?? 0);
       if (input.amountMinor > refundable) {
         throw new ConflictException({
           message: 'İade tutarı, iade edilebilir tutardan fazla.',
@@ -465,42 +476,24 @@ export class PosService {
           ],
         });
       }
-      const now = new Date();
       const refund = await tx.refund.create({
         data: {
           tenantId,
           paymentId,
           amountMinor: input.amountMinor,
           reason: input.reason,
-          status: 'succeeded',
+          status: 'pending',
           idempotencyKey: input.idempotencyKey,
           requestedById: auth.userId,
           approvedById: auth.userId,
-          completedAt: now,
         },
         select: { id: true },
       });
-      const refunded = payment.refundedMinor + input.amountMinor;
-      await tx.payment.update({
-        where: { id: paymentId },
-        data: {
-          refundedMinor: refunded,
-          status: refunded >= payment.amountMinor ? 'refunded' : 'partially_refunded',
-        },
-      });
-      await tx.paymentTransaction.create({
-        data: {
-          tenantId,
-          paymentId,
-          type: 'refund',
-          status: 'succeeded',
-          amountMinor: input.amountMinor,
-        },
-      });
-      await tx.check.update({
-        where: { id: payment.checkId },
-        data: { refundedMinor: { increment: input.amountMinor } },
-      });
+      // Card payments go back through the provider, outside this transaction.
+      if (isCardProvider(payment.provider)) {
+        return { checkId: payment.checkId, pendingRefundId: refund.id };
+      }
+      await applyRefund(tx, { tenantId, refundId: refund.id, reference: null });
       await this.audit.record(tx, {
         tenantId,
         branchId: payment.branchId,
@@ -514,6 +507,50 @@ export class PosService {
           method: payment.method,
           reason: input.reason,
         },
+        meta,
+      });
+      return { checkId: payment.checkId, pendingRefundId: null };
+    });
+    if (pendingRefundId) await this.online.executeRefund(tenantId, pendingRefundId, meta);
+    return this.prisma.withTenant(tenantId, (tx) => this.load(tx, checkId));
+  }
+
+  /** Staff checked the provider's panel and settles a refund whose outcome is unknown. */
+  async resolveRefund(
+    auth: AuthContext,
+    refundId: string,
+    input: z.infer<typeof refundResolveSchema>,
+    meta: RequestMeta,
+  ): Promise<CheckDetail> {
+    const tenantId = tenantOf(auth);
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const found = await tx.refund.findFirst({
+        where: { id: refundId },
+        select: { payment: { select: { id: true, branchId: true, checkId: true } } },
+      });
+      if (!found || !canAccessBranch(auth, found.payment.branchId))
+        throw new NotFoundException('İade bulunamadı.');
+      const { payment } = found;
+      assertCan(auth, 'payment.refund', payment.branchId);
+      await tx.$queryRaw`SELECT id FROM payments WHERE id = ${payment.id}::uuid FOR UPDATE`;
+      const refund = await tx.refund.findUniqueOrThrow({ where: { id: refundId } });
+      if (refund.status !== 'pending') throw new ConflictException('Bu iade zaten sonuçlanmış.');
+      // The provider call itself may still be running.
+      if (Date.now() - refund.createdAt.getTime() < 60_000)
+        throw new ConflictException('İade hâlâ işleniyor; bir dakika sonra tekrar deneyin.');
+      if (input.outcome === 'succeeded') {
+        await applyRefund(tx, { tenantId, refundId, reference: null });
+      } else {
+        await tx.refund.update({ where: { id: refundId }, data: { status: 'failed' } });
+      }
+      await this.audit.record(tx, {
+        tenantId,
+        branchId: payment.branchId,
+        actorUserId: auth.userId,
+        action: 'payment.refund_resolved',
+        entityType: 'payment',
+        entityId: payment.id,
+        after: { refundId, outcome: input.outcome, note: input.note },
         meta,
       });
       return this.load(tx, payment.checkId);
@@ -862,6 +899,7 @@ export class PosService {
             id: true,
             method: true,
             status: true,
+            provider: true,
             amountMinor: true,
             tipMinor: true,
             refundedMinor: true,
@@ -873,6 +911,7 @@ export class PosService {
               select: {
                 id: true,
                 amountMinor: true,
+                status: true,
                 reason: true,
                 requestedById: true,
                 createdAt: true,
@@ -970,6 +1009,7 @@ export class PosService {
           id: p.id,
           method: p.method,
           status: p.status,
+          provider: p.provider,
           amountMinor: p.amountMinor,
           tipMinor: p.tipMinor,
           refundedMinor: p.refundedMinor,
@@ -982,6 +1022,7 @@ export class PosService {
             id: r.id,
             amountMinor: r.amountMinor,
             reason: r.reason,
+            status: r.status,
             requestedBy: name(r.requestedById),
             createdAt: r.createdAt.toISOString(),
           })),

@@ -15,6 +15,7 @@ import type {
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthContext } from '../auth/auth-context.js';
 import { SessionService } from '../auth/session.service.js';
+import { MailService } from '../mail/mail.service.js';
 import { TokenLinkService } from '../auth/token-link.service.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -67,6 +68,7 @@ export class PlatformService {
     private readonly audit: AuditService,
     private readonly links: TokenLinkService,
     private readonly sessions: SessionService,
+    private readonly mail: MailService,
   ) {}
 
   plans() {
@@ -184,14 +186,14 @@ export class PlatformService {
     });
   }
 
-  /** New invitation link for an owner who has not accepted yet (no email provider: OI-04). */
+  /** New invitation link for an owner who has not accepted yet (also e-mailed when SMTP is set). */
   async reissueOwnerInvitation(
     auth: AuthContext,
     tenantId: string,
     userId: string,
     meta: RequestMeta,
   ) {
-    return this.prisma.withSystem(async (tx) => {
+    const { invitation, email } = await this.prisma.withSystem(async (tx) => {
       const owner = await tx.user.findFirst({
         where: {
           id: userId,
@@ -216,8 +218,15 @@ export class PlatformService {
         entityId: owner.id,
         meta,
       });
-      return invitation;
+      return { invitation, email: owner.email };
     });
+    invitation.emailed = await this.mail.tokenLink(
+      email,
+      'invitation',
+      invitation.url,
+      invitation.expiresAt,
+    );
+    return invitation;
   }
 
   async metrics() {
@@ -293,7 +302,7 @@ export class PlatformService {
     meta: RequestMeta,
   ) {
     try {
-      return await this.prisma.withSystem(async (tx) => {
+      const created = await this.prisma.withSystem(async (tx) => {
         const plan = await tx.plan.findFirst({ where: { code: input.planCode, isActive: true } });
         if (!plan) throw new BadRequestException('Geçersiz paket.');
         const ownerRole = await tx.role.findFirstOrThrow({
@@ -355,6 +364,13 @@ export class PlatformService {
           invitation,
         };
       });
+      created.invitation.emailed = await this.mail.tokenLink(
+        created.owner.email,
+        'invitation',
+        created.invitation.url,
+        created.invitation.expiresAt,
+      );
+      return created;
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         throw new ConflictException('Bu işletme kısa adı veya e-posta adresi zaten kullanılıyor.');

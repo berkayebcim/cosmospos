@@ -1,5 +1,6 @@
 import { canTransitionOrder, canTransitionTicket } from '@cosmospos/shared';
 import type { KitchenTicketStatus, OrderStatus } from '@cosmospos/types';
+import { enqueueDelivery } from '../delivery/outbox.js';
 import type { Tx } from '../prisma/prisma.service.js';
 
 /** Standard stations created for a branch that has none (same set as the demo seed). */
@@ -130,6 +131,7 @@ export async function syncOrderStatus(
         ...(current === 'served' ? { servedAt: new Date() } : {}),
       },
     });
+    if (target === 'ready') await enqueueDelivery(tx, orderId, 'ready');
   }
   return current;
 }

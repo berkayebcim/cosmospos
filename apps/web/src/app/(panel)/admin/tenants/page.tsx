@@ -242,6 +242,7 @@ function CreateTenantModal({ onClose, onCreated }: { onClose: () => void; onCrea
           title="İşletme sahibinin davet bağlantısı"
           url={result.invitation.url}
           expiresAt={result.invitation.expiresAt}
+          emailed={result.invitation.emailed}
         />
       </Modal>
     );

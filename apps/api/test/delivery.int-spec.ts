@@ -37,7 +37,7 @@ describe('Delivery platform channels (integration)', () => {
   const order = (externalOrderId: string, extra: object = {}) => ({
     event: 'order.created',
     externalOrderId,
-    items: [{ externalCode: 'YS-BURGER', quantity: 2 }],
+    items: [{ externalCode: 'MG-BURGER', quantity: 2 }],
     totalMinor: 58000,
     delivery: {
       customerName: 'Test Müşteri',
@@ -90,7 +90,7 @@ describe('Delivery platform channels (integration)', () => {
     await request(server)
       .post(`${API}/delivery/channels`)
       .set(as('a.waiter'))
-      .send({ branchId: branch, provider: 'yemeksepeti', externalStoreId: 'X' })
+      .send({ branchId: branch, provider: 'migros', externalStoreId: 'X' })
       .expect(403);
   });
 
@@ -100,7 +100,7 @@ describe('Delivery platform channels (integration)', () => {
       .set(as('a.owner'))
       .send({
         branchId: branch,
-        provider: 'yemeksepeti',
+        provider: 'migros',
         externalStoreId: 'ys-store-1',
         credentials: { clientId: 'test-id', clientSecret: 'test-secret-value' },
       })
@@ -121,7 +121,7 @@ describe('Delivery platform channels (integration)', () => {
     await request(server)
       .post(`${API}/delivery/channels`)
       .set(as('a.owner'))
-      .send({ branchId: branch, provider: 'yemeksepeti', externalStoreId: 'dup' })
+      .send({ branchId: branch, provider: 'migros', externalStoreId: 'dup' })
       .expect(409);
   });
 
@@ -139,9 +139,9 @@ describe('Delivery platform channels (integration)', () => {
 
   it('refuses orders with unmapped products and records the channel error', async () => {
     const res = await hook(order('E-1')).expect(422);
-    expect(res.body.message).toContain('YS-BURGER');
+    expect(res.body.message).toContain('MG-BURGER');
     const row = await db.deliveryChannel.findUniqueOrThrow({ where: { id: ids.channel } });
-    expect(row.lastError).toContain('YS-BURGER');
+    expect(row.lastError).toContain('MG-BURGER');
     expect(await db.order.count({ where: { channelId: ids.channel } })).toBe(0);
   });
 
@@ -149,7 +149,7 @@ describe('Delivery platform channels (integration)', () => {
     await request(server)
       .put(`${API}/delivery/channels/${ids.channel}/mappings`)
       .set(as('a.owner'))
-      .send({ rows: [{ externalCode: 'YS-BURGER', productId: ids.burger }] })
+      .send({ rows: [{ externalCode: 'MG-BURGER', productId: ids.burger }] })
       .expect(200);
     const first = await hook(order('E-1')).expect(200);
     expect(first.body.status).toBe('created');
@@ -158,7 +158,7 @@ describe('Delivery platform channels (integration)', () => {
     ids.order = first.body.orderId;
     const o = await db.order.findUniqueOrThrow({ where: { id: ids.order } });
     expect(o).toMatchObject({
-      source: 'yemeksepeti',
+      source: 'migros',
       status: 'pending_acceptance',
       totalMinor: 60000, // our menu price
       externalTotalMinor: 58000, // what the platform charged
@@ -198,7 +198,7 @@ describe('Delivery platform channels (integration)', () => {
     const pay = await db.payment.findFirstOrThrow({ where: { orderId: ids.order } });
     expect(pay).toMatchObject({
       method: 'online',
-      provider: 'yemeksepeti',
+      provider: 'migros',
       amountMinor: 60000,
       status: 'succeeded',
     });

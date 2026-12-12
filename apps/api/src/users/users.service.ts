@@ -21,6 +21,7 @@ import {
   type AuthContext,
 } from '../auth/auth-context.js';
 import { SessionService } from '../auth/session.service.js';
+import { MailService } from '../mail/mail.service.js';
 import { TokenLinkService } from '../auth/token-link.service.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -54,6 +55,7 @@ export class UsersService {
     private readonly entitlements: EntitlementsService,
     private readonly links: TokenLinkService,
     private readonly sessions: SessionService,
+    private readonly mail: MailService,
   ) {}
 
   private view(user: {
@@ -214,7 +216,7 @@ export class UsersService {
   async invite(auth: AuthContext, input: z.infer<typeof inviteUserSchema>, meta: RequestMeta) {
     const tenantId = tenantOf(auth);
     const assignments = this.dedupe(input.assignments);
-    return this.prisma.withTenant(tenantId, async (tx) => {
+    const result = await this.prisma.withTenant(tenantId, async (tx) => {
       for (const a of assignments) await this.assertGrantable(tx, auth, tenantId, a);
 
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`users:${tenantId}`}))`;
@@ -258,6 +260,14 @@ export class UsersService {
       });
       return { user: this.view(saved), invitation };
     });
+    const { url, expiresAt } = result.invitation;
+    result.invitation.emailed = await this.mail.tokenLink(
+      result.user.email,
+      'invitation',
+      url,
+      expiresAt,
+    );
+    return result;
   }
 
   async update(
@@ -337,7 +347,7 @@ export class UsersService {
     meta: RequestMeta,
   ): Promise<TokenLinkResponse> {
     const tenantId = tenantOf(auth);
-    return this.prisma.withTenant(tenantId, async (tx) => {
+    const { link, email } = await this.prisma.withTenant(tenantId, async (tx) => {
       const user = await this.loadManageable(tx, auth, userId);
       if (type === 'invitation' && user.status !== 'invited') {
         throw new BadRequestException('Kullanıcı daveti zaten kabul etmiş.');
@@ -357,7 +367,9 @@ export class UsersService {
         entityId: userId,
         meta,
       });
-      return link;
+      return { link, email: user.email };
     });
+    link.emailed = await this.mail.tokenLink(email, type, link.url, link.expiresAt);
+    return link;
   }
 }

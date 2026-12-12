@@ -82,6 +82,13 @@ export interface TokenLinkResponse {
   /** Full link to share with the user. Shown once; only its hash is stored. */
   url: string;
   expiresAt: string;
+  /** The link was also e-mailed to the person (an SMTP server is configured). */
+  emailed: boolean;
+}
+
+/** What the sign-in screen may offer. */
+export interface AuthOptions {
+  passwordResetByEmail: boolean;
 }
 
 export interface InvitationInfo {

@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, ShoppingBag } from 'lucide-react';
+import { Clock, CreditCard, ShoppingBag } from 'lucide-react';
 import type { GuestOrderView } from '@cosmospos/types';
 import { ORDER_STATUS_LABELS } from '../../lib/menu-labels';
 import { formatMoney } from '../../lib/money';
@@ -140,14 +140,31 @@ export function OrdersSheet({
   orders,
   currency,
   onClose,
+  onPay,
 }: {
   orders: GuestOrderView[];
   currency: string;
   onClose: () => void;
+  /** Null while the restaurant takes no online payments or nothing is owed. */
+  onPay: (() => void) | null;
 }) {
   const fmt = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' });
   return (
-    <Sheet labelledBy="orders-title" onClose={onClose}>
+    <Sheet
+      labelledBy="orders-title"
+      onClose={onClose}
+      footer={
+        onPay ? (
+          <button
+            type="button"
+            onClick={onPay}
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105"
+          >
+            <CreditCard className="size-5" aria-hidden /> Kartla öde
+          </button>
+        ) : undefined
+      }
+    >
       <div className="p-5">
         <h2 id="orders-title" className="pr-10 text-xl font-semibold">
           Siparişlerim

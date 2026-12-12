@@ -2,9 +2,11 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import type {
+  AuthOptions,
   InvitationInfo,
   LoginResponse,
   MeResponse,
@@ -28,6 +30,7 @@ import {
 } from '../security/totp.js';
 import type { AuthContext } from './auth-context.js';
 import { SessionService, type IssuedSession } from './session.service.js';
+import { MailService } from '../mail/mail.service.js';
 import { MFA_CHALLENGE_TTL_MS, TokenLinkService } from './token-link.service.js';
 
 export const MAX_FAILED_LOGINS = 5;
@@ -53,6 +56,8 @@ function tenantBlocked(tenant: { status: string; deletedAt: Date | null } | null
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly sessions: SessionService,
@@ -60,6 +65,7 @@ export class AuthService {
     private readonly audit: AuditService,
     private readonly encryption: EncryptionService,
     private readonly entitlements: EntitlementsService,
+    private readonly mail: MailService,
   ) {}
 
   // ---------------------------------------------------------------- login ---
@@ -573,6 +579,45 @@ export class AuthService {
         meta,
       });
     });
+  }
+
+  /**
+   * Self-service reset link by e-mail. The answer is the same whether or not the address
+   * exists, and the mail goes out in the background so timing does not tell either.
+   */
+  forgotPassword(email: string, meta: RequestMeta): Promise<void> {
+    if (!this.mail.enabled) return Promise.resolve();
+    const run = async () => {
+      const link = await this.prisma.withSystem(async (tx) => {
+        const user = await tx.user.findUnique({ where: { email }, include: { tenant: true } });
+        if (!user || user.status !== 'active' || user.deletedAt) return null;
+        if (user.tenant && (user.tenant.status === 'suspended' || user.tenant.deletedAt)) {
+          return null;
+        }
+        const issued = await this.links.issueLink(tx, { userId: user.id, type: 'password_reset' });
+        await this.audit.record(tx, {
+          tenantId: user.tenantId,
+          actorUserId: user.id,
+          action: 'auth.password_reset_requested',
+          entityType: 'user',
+          entityId: user.id,
+          meta,
+        });
+        return issued;
+      });
+      if (link) await this.mail.tokenLink(email, 'password_reset', link.url, link.expiresAt);
+    };
+    this.pending = run().catch((err: unknown) => {
+      this.logger.error(err);
+    });
+    return Promise.resolve();
+  }
+
+  /** Background work of forgotPassword (tests wait for it). */
+  pending: Promise<void> = Promise.resolve();
+
+  options(): AuthOptions {
+    return { passwordResetByEmail: this.mail.enabled };
   }
 
   async resetPassword(

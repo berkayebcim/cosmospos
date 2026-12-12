@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         '/account',
         '/accept-invite',
         '/reset-password',
+        '/forgot-password',
       ],
     },
   };

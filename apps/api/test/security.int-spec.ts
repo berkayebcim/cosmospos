@@ -9,7 +9,7 @@ const PUBLIC = [
   /^\/health(\/live)?$/,
   /^\/public\//,
   /^\/files\//,
-  /^\/auth\/(login|refresh|logout|mfa\/(verify|enroll\/start|enroll\/confirm)|invitations?\/|password|link)/,
+  /^\/auth\/(login|refresh|logout|mfa\/(verify|enroll\/start|enroll\/confirm)|invitations?\/|password|link|options$)/,
   /^\/(webhooks|integrations\/webhooks|delivery\/webhooks)\//,
 ];
 

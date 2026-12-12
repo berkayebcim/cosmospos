@@ -53,6 +53,7 @@ export interface RefundView {
   id: string;
   amountMinor: number;
   reason: string;
+  status: 'pending' | 'succeeded' | 'failed';
   requestedBy: string | null;
   createdAt: string;
 }
@@ -61,6 +62,8 @@ export interface PaymentView {
   id: string;
   method: PosPaymentMethod;
   status: PaymentStatusView;
+  /** 'iyzico' | 'paytr' for a guest's card payment, the platform for delivery orders. */
+  provider: string | null;
   amountMinor: number;
   tipMinor: number;
   refundedMinor: number;

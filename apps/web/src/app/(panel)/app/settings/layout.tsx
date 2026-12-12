@@ -19,7 +19,10 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
             ? [{ href: '/app/settings/roles', label: 'Roller ve yetkiler' }]
             : []),
           ...(can('tenant.settings.manage')
-            ? [{ href: '/app/settings/support-access', label: 'Destek erişimi' }]
+            ? [
+                { href: '/app/settings/payments', label: 'Online ödeme' },
+                { href: '/app/settings/support-access', label: 'Destek erişimi' },
+              ]
             : []),
           ...(can('audit.view')
             ? [{ href: '/app/settings/audit-logs', label: 'Denetim kayıtları' }]

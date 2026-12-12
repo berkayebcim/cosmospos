@@ -9,10 +9,13 @@ export function OneTimeLink({
   url,
   expiresAt,
   title,
+  emailed = false,
 }: {
   url: string;
   expiresAt: string;
   title: string;
+  /** The link also went to the person by e-mail. */
+  emailed?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -23,7 +26,10 @@ export function OneTimeLink({
   return (
     <div className="space-y-3">
       <Alert tone="success" title={title}>
-        Bağlantıyı kişiye güvenli bir kanaldan iletin. Bağlantı yalnızca bir kez kullanılabilir ve{' '}
+        {emailed
+          ? 'Bağlantı kişinin e-posta adresine gönderildi; ulaşmazsa aşağıdakini güvenli bir kanaldan iletin.'
+          : 'Bağlantıyı kişiye güvenli bir kanaldan iletin.'}{' '}
+        Bağlantı yalnızca bir kez kullanılabilir ve{' '}
         {new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }).format(
           new Date(expiresAt),
         )}{' '}

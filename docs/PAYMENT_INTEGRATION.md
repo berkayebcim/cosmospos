@@ -1,52 +1,62 @@
 # CosmosPos — Ödeme Entegrasyonu
 
-> Durum: Kasa tahsilatları (nakit, POS cihazı kart kaydı, diğer), iade ve gün sonu Faz 9'da teslim edildi. **Online ödeme: entegrasyon bekliyor** — ödeme kuruluşu seçilmedi. Sahte ödeme üretmemek için sandbox adaptörü de eklenmedi; aşağıdaki adaptör arayüzü, kuruluş seçildiğinde uygulanacak tasarımdır.
+> Durum (2026-12-12): Kasa tahsilatları, iade ve gün sonu çalışıyor. **Online ödeme iyzico ve PayTR ile yazıldı** ve her iki sağlayıcının resmî belgelerine göre imzaları doğrulayan yerel bir taklit sunucuya karşı test edildi. **Gerçek bir iyzico/PayTR hesabıyla canlı ödeme denenmedi**: bunun için restoranın kendi üye işyeri hesabı ve anahtarları gerekir.
 
 ## İki ayrı finansal akış
 
-| Akış                    | Tablolar                                                        | Para kimden kime                                            |
-| ----------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- |
-| Misafir yemek ödemeleri | `payments`, `payment_transactions`, `refunds`, `webhook_events` | Misafir → restoran (restoranın kendi ödeme kuruluşu hesabı) |
-| SaaS abonelik           | `subscriptions`, `subscription_invoices`                        | Restoran → Galaxy's Code                                    |
+| Akış                    | Tablolar                                                                            | Para kimden kime                                          |
+| ----------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Misafir yemek ödemeleri | `payments`, `payment_transactions`, `refunds`, `webhook_events`, `payment_accounts` | Misafir → restoran (restoranın kendi iyzico/PayTR hesabı) |
+| SaaS abonelik           | `subscriptions`, `subscription_invoices`                                            | Restoran → Galaxy's Code (tahsilat hâlâ elle, bkz. OI-02) |
 
-## Adaptör arayüzü (entegrasyon bekliyor)
+Para hiçbir zaman Galaxy's Code hesabından geçmez: her restoran kendi sağlayıcı hesabını bağlar.
 
-```ts
-interface PaymentProvider {
-  readonly code: string; // 'sandbox', ileride ör. 'iyzico'
-  initiate(
-    input: InitiatePaymentInput,
-  ): Promise<{ redirectUrl: string; providerPaymentId: string }>;
-  verifyWebhookSignature(rawBody: Buffer, headers: Record<string, string>): boolean;
-  parseWebhook(rawBody: Buffer): ProviderEvent; // eventId, providerPaymentId, status, amountMinor
-  refund(
-    input: RefundInput,
-  ): Promise<{ providerRefundId: string; status: 'pending' | 'succeeded' | 'failed' }>;
-}
-```
+## Restoran nasıl kurar
 
-## Online ödeme akışı
+1. iyzico veya PayTR ile üye işyeri sözleşmesi yapar (CosmosPos bunu restoran adına yapamaz).
+2. Panelde **Ayarlar → Online ödeme** ekranına sağlayıcının verdiği anahtarları girer:
+   - iyzico: API anahtarı, gizli anahtar, ortam (sandbox/canlı).
+   - PayTR: Mağaza no (merchant_id), merchant_key, merchant_salt, test modu.
+3. **Bağlantıyı sına** düğmesi 1 TL'lik bir ödeme sayfası açtırarak anahtarları doğrular (para çekilmez). Test geçmeden hesap etkinleştirilemez.
+4. PayTR panelinde **Bildirim URL** olarak `<API_PUBLIC_URL>/api/v1/public/payments/paytr/callback` girilir. iyzico için ek ayar gerekmez (dönüş ve bildirim adresi her ödemede gönderilir).
 
-1. Sipariş/adisyon oluşur; **tutarı backend hesaplar** (istemci tutarına güvenilmez).
-2. `payments` satırı `pending`, `idempotency_key` ile oluşturulur.
-3. `initiate` → kullanıcı sağlayıcının güvenli ödeme sayfasına yönlendirilir (kart verisi CosmosPos'a hiç gelmez).
-4. Webhook gelir → ham gövde üzerinden **imza doğrulanır**.
-5. `webhook_events (provider, event_id)` unique → tekrar eden webhook bir kez işlenir.
-6. Tek transaction içinde: `payment_transactions` kaydı, `payments.status`, adisyon `paid_minor`, sipariş `payment_status`.
-7. Bildirim gönderilir.
-8. Tarayıcı dönüş sayfası yalnızca durumu **okur**; ödemeyi başarılı saymaz.
+Kurallar:
 
-## Kasa tahsilatları
+- Anahtarlar AES-256-GCM ile, hesap kimliğine bağlı olarak şifreli saklanır; bir daha gösterilmez.
+- Sandbox/test anahtarları yalnızca demo işletmelerde etkinleştirilebilir; gerçek işletmede sahte ödeme oluşamaz.
+- Canlı mod için `API_PUBLIC_URL` `https://` olmalıdır (sağlayıcılar sonucu bu adrese bildirir).
 
-- `cash`: kasada alınan nakit.
-- `card_manual`: ayrı bir POS cihazında çekilen kartın kaydı. Cihaz entegrasyonu yokken CosmosPos "tahsil edildi" demez; kasiyerin kaydıdır ve gün sonunda mutabakata girer.
-- Çoklu/kısmi ödeme: her tender ayrı `payments` satırı.
+## Misafir ödeme akışı
+
+1. Misafir QR menüde **Öde**'ye basar; ödenecek tutarı **sunucu** adisyondan hesaplar (istemciden gelen tutara güvenilmez).
+2. `payments` satırı `pending` olarak, idempotency anahtarıyla oluşturulur. Başka bir misafirin bekleyen ödemesi tutarı 10 dakika boyunca ayırır (aynı hesabı iki kişinin ödemesi engellenir).
+3. iyzico **Checkout Form** veya PayTR **iFrame API** ile sağlayıcının güvenli sayfası açılır. Kart bilgisi CosmosPos'a hiç gelmez, saklanmaz.
+4. Sonuç yalnızca sunucu tarafında kabul edilir:
+   - iyzico: dönüş isteği ve webhook gelince ödeme `checkoutform/auth/ecom/detail` ile sorgulanır; tutar, para birimi ve sipariş kimliği eşleşmezse ödeme sayılmaz.
+   - PayTR: bildirim `hash` alanı (HMAC-SHA256, merchant_key + merchant_salt) doğrulanır; yanlış imza reddedilir. Tutar karşılaştırılır.
+5. Tek transaction içinde `payment_transactions`, `payments.status`, adisyon `paid_minor` ve sipariş ödeme durumu güncellenir; personele bildirim gider.
+6. Tarayıcının döndüğü `/odeme/<id>` sayfası durumu yalnızca **okur**.
+7. Her dakika çalışan mutabakat: sonucu gelmemiş ödemeleri sağlayıcıya sorar, 45 dakikayı geçenleri zaman aşımına düşürür.
+8. Geç veya fazla gelen ödeme silinmez: kaydedilir ve personele bildirilir (iade kararı kasadadır).
 
 ## İade
 
-- Yalnızca `payment.refund` izni olan roller (Sahip, Müdür, Şube Müdürü).
-- `refunds` + `payment_transactions(type=refund)`; `payments.refunded_minor` artar; orijinal kayıt silinmez (DB trigger'ı ile engellenir). İade toplamı ödeme + bahşişi aşamaz (CHECK).
+- Yalnızca `payment.refund` izni olan roller.
+- Kartla alınmış online ödemenin iadesi sağlayıcıya gönderilir (iyzico aynı gün ise iptal, sonra iade; PayTR iade API'si). Sağlayıcı yanıt vermezse iade `pending` kalır ve kasada **Sonuçlandır** ile tekrar sorulur.
+- `refunds` + `payment_transactions(type=refund)`; orijinal kayıt silinmez (DB trigger'ı). İade toplamı ödemeyi aşamaz (CHECK).
 
-## Seçim için gerekenler (Galaxy's Code'dan)
+## Bilinen sınırlar
 
-Ödeme kuruluşu (TCMB lisanslı), alt üye işyeri/pazaryeri modeli (restoran başına ayrı hesap mı, platform modeli mi), komisyon yapısı, sandbox ve canlı API anahtarları, webhook imza yöntemi.
+- iyzico alıcı için T.C. kimlik no ister; CosmosPos misafirden kimlik toplamaz ve iyzico'nun kendi e-ticaret eklentilerindeki gibi `11111111111` gönderir. Restoran bunu iyzico ile teyit etmelidir.
+- Taksit, saklı kart, 3D'siz ödeme ve pazaryeri (alt üye işyeri) modeli yok.
+- PayTR iFrame'i 3-D Secure için bankanın sayfasına yönlenir; bu yüzden yalnızca `/odeme/*` sayfalarında CSP `frame-src https:` açılır.
+
+## Kasa tahsilatları
+
+- `cash`: kasada alınan nakit. `card_manual`: ayrı POS cihazında çekilen kartın kasiyer kaydı.
+- Online sipariş platformlarında kapıda ödeme, kendi kuryenizle teslimde nakit/kart olarak kaydedilir (bkz. [DELIVERY_INTEGRATION.md](DELIVERY_INTEGRATION.md)).
+
+## Kaynaklar
+
+- iyzico: <https://docs.iyzico.com> (Checkout Form, ödeme sorgulama, iptal/iade)
+- PayTR: <https://dev.paytr.com> (iFrame API 1. ve 2. adım, durum sorgu, iade API)

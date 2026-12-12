@@ -23,10 +23,12 @@ import {
   mfaEnrollConfirmSchema,
   mfaEnrollStartSchema,
   mfaVerifySchema,
+  forgotPasswordSchema,
   resetPasswordSchema,
   tokenInspectSchema,
 } from '@cosmospos/validation';
 import type {
+  AuthOptions,
   AuthenticatedResponse,
   InvitationInfo,
   LoginResponse,
@@ -279,6 +281,27 @@ export class AuthController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<void> {
     return this.auth.acceptInvitation(body, meta);
+  }
+
+  @Public()
+  @Get('options')
+  options(): AuthOptions {
+    return this.auth.options();
+  }
+
+  @Public()
+  @Post('password/forgot')
+  @HttpCode(204)
+  @RateLimit(
+    { name: 'password-forgot', limit: 5, windowMs: 15 * MINUTE, by: 'ip-email' },
+    { name: 'token-links', limit: 20, windowMs: MINUTE, by: 'ip' },
+  )
+  @ApiZodBody(forgotPasswordSchema)
+  forgotPassword(
+    @Body(new ZodPipe(forgotPasswordSchema)) body: z.infer<typeof forgotPasswordSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<void> {
+    return this.auth.forgotPassword(body.email, meta);
   }
 
   @Public()

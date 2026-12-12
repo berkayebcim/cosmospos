@@ -26,6 +26,10 @@ export function Receipt({ check }: { check: CheckDetail }) {
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
   const m = (v: number) => formatMoney(v, check.currency);
+  // Online payments that were started but never completed are not money received.
+  const taken = check.payments.filter((p) =>
+    ['succeeded', 'partially_refunded', 'refunded'].includes(p.status),
+  );
   return createPortal(
     <div className="orb-print p-6 font-mono text-[12px] leading-snug text-black">
       <div className="mx-auto max-w-[80mm]">
@@ -71,8 +75,8 @@ export function Receipt({ check }: { check: CheckDetail }) {
             <span>{m(t.taxMinor)}</span>
           </div>
         ))}
-        {check.payments.length ? <hr className="my-2 border-dashed border-black" /> : null}
-        {check.payments.map((p) => (
+        {taken.length ? <hr className="my-2 border-dashed border-black" /> : null}
+        {taken.map((p) => (
           <div key={p.id} className="flex justify-between">
             <span>{PAYMENT_METHOD_LABELS[p.method]}</span>
             <span>{m(p.amountMinor)}</span>

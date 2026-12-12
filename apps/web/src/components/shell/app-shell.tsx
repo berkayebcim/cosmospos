@@ -55,7 +55,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="min-h-dvh lg:pl-64 print:pl-0">
       <a
         href="#main"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -63,7 +63,7 @@ export function AppShell({
         İçeriğe geç
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-[var(--orb-sidebar)] text-[var(--orb-sidebar-foreground)] border-r border-border lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col print:hidden! bg-[var(--orb-sidebar)] text-[var(--orb-sidebar-foreground)] border-r border-border lg:flex">
         {sidebar}
       </aside>
 
@@ -88,7 +88,7 @@ export function AppShell({
         </div>
       </dialog>
 
-      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur-md">
+      <header className="sticky top-0 z-20 print:hidden border-b border-border bg-background/85 backdrop-blur-md">
         <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
           <IconButton label="Menüyü aç" onClick={() => setMobileOpen(true)} className="lg:hidden">
             <Menu className="size-5" aria-hidden />

@@ -9,7 +9,7 @@ import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 export interface NewNotification {
   tenantId: string | null;
   branchId?: string | null;
-  type: 'system' | 'subscription_expiring' | 'stock_low';
+  type: 'system' | 'subscription_expiring' | 'stock_low' | 'payment_succeeded' | 'payment_failed';
   title: string;
   body?: string | null;
   data?: Prisma.InputJsonValue;

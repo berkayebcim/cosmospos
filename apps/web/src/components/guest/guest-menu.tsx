@@ -2,7 +2,12 @@
 
 import { ClipboardList, ImageIcon, Info, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GuestOrderView, PublicMenu, PublicProduct } from '@cosmospos/types';
+import type {
+  GuestOrderView,
+  GuestPaymentOptions,
+  PublicMenu,
+  PublicProduct,
+} from '@cosmospos/types';
 import { apiBaseUrl } from '../../lib/api';
 import { mediaSrc } from '../../lib/media';
 import { formatMoney } from '../../lib/money';
@@ -11,6 +16,7 @@ import { Spinner } from '../ui/spinner';
 import { guestKey, useCart } from './cart';
 import { CallButtons } from './call-buttons';
 import { CartSheet, OrdersSheet } from './cart-sheet';
+import { fetchPaymentOptions, PaySheet } from './pay-sheet';
 import { ProductSheet } from './product-sheet';
 
 type LoadState =
@@ -183,7 +189,8 @@ export function GuestMenu({ token }: { token: string }) {
   const close = useCallback(() => setOpen(null), []);
   const toast = useToast();
   const cart = useCart(token, menu);
-  const [sheet, setSheet] = useState<'cart' | 'orders' | null>(null);
+  const [sheet, setSheet] = useState<'cart' | 'orders' | 'pay' | null>(null);
+  const [payment, setPayment] = useState<GuestPaymentOptions | null>(null);
   const [orderNote, setOrderNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -198,6 +205,12 @@ export function GuestMenu({ token }: { token: string }) {
       if (next.kind === 'ready') setState(next);
     });
   }, [sheet, token]);
+
+  // What may be paid changes with every order and payment at the table: ask when it is shown.
+  useEffect(() => {
+    if (sheet !== 'orders' || orders.length === 0) return;
+    void fetchPaymentOptions(token).then(setPayment);
+  }, [sheet, orders, token]);
 
   const loadOrders = useCallback(async () => {
     const base = apiBaseUrl();
@@ -497,8 +510,16 @@ export function GuestMenu({ token }: { token: string }) {
           onClose={() => setSheet(null)}
         />
       ) : null}
+      {sheet === 'pay' && payment?.checks.length ? (
+        <PaySheet token={token} options={payment} onClose={() => setSheet('orders')} />
+      ) : null}
       {sheet === 'orders' ? (
-        <OrdersSheet orders={orders} currency={currency} onClose={() => setSheet(null)} />
+        <OrdersSheet
+          orders={orders}
+          currency={currency}
+          onClose={() => setSheet(null)}
+          onPay={payment?.enabled && payment.checks.length > 0 ? () => setSheet('pay') : null}
+        />
       ) : null}
     </div>
   );

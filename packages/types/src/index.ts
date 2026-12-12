@@ -8,6 +8,7 @@ export * from './orders';
 export * from './kitchen';
 export * from './service';
 export * from './pos';
+export * from './payments';
 export * from './inventory';
 export * from './reports';
 export * from './subscription';

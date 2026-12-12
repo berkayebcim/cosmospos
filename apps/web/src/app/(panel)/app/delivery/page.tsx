@@ -10,8 +10,11 @@ import type {
   DeliveryChannelView,
   DeliveryMappingRow,
   DeliveryProvider,
+  DeliveryRejectOption,
+  PlatformMenuItem,
   ProductDetail,
 } from '@cosmospos/types';
+import { DELIVERY_CREDENTIAL_FIELDS } from '@cosmospos/validation';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
 import { Alert } from '../../../../components/ui/alert';
@@ -31,6 +34,7 @@ import { api } from '../../../../lib/auth-client';
 import { apiBaseUrl } from '../../../../lib/api';
 import {
   CHANNEL_STATUS,
+  PAYMENT_TYPE_LABELS,
   PROVIDER_HINTS,
   PROVIDER_LABELS,
   PROVIDERS,
@@ -99,12 +103,12 @@ export default function DeliveryPage() {
       />
 
       <div className="mb-5">
-        <Alert tone="info" title="Resmî platform bağlantısı">
-          Platformlar sipariş API&apos;lerini yalnızca onaylı entegrasyon ortaklarına açar.
-          CosmosPos&apos;nın ortaklık onayı gelene kadar siparişler; imzalı webhook (entegratör
-          üzerinden) veya platform tabletindeki siparişin buraya elle girilmesiyle alınır. Kabul,
-          ret ve kurye teslimi bildirimleri resmî bağlantı açıldığında platforma otomatik iletilmek
-          üzere sırada tutulur.
+        <Alert tone="info" title="Platform bağlantısı nasıl çalışır?">
+          Trendyol Yemek, Getir Yemek ve Yemeksepeti, platformun size verdiği API anahtarlarıyla
+          bağlanır: siparişler kendiliğinden gelir; kabul, ret, hazır ve teslim bilgileri platforma
+          otomatik iletilir. Anahtarları platformun restoran panelinden veya entegrasyon ekibinden
+          alırsınız. Anahtar girilene kadar ve açık API&apos;si olmayan Migros Yemek için
+          siparişleri elle girebilir ya da imzalı webhook ile alabilirsiniz.
         </Alert>
       </div>
 
@@ -190,15 +194,17 @@ export default function DeliveryPage() {
                   >
                     <span>
                       <span className="font-medium">
-                        {PROVIDER_LABELS[o.provider]} #{o.externalOrderId}
+                        {PROVIDER_LABELS[o.provider]} #
+                        {o.delivery?.displayCode ?? o.externalOrderId}
                       </span>
                       <span className="text-muted"> · Sipariş {o.orderNumber}</span>
                     </span>
                     <span className="flex items-center gap-3">
                       <span className="tabular-nums">{formatMoney(o.totalMinor)}</span>
+                      {o.canMarkDelivered ? <DeliveredButton order={o} onDone={reload} /> : null}
                       <Badge tone={o.status === 'completed' ? 'success' : 'neutral'}>
                         {o.status === 'completed'
-                          ? 'Teslim edildi'
+                          ? 'Kuryeye verildi'
                           : o.status === 'rejected'
                             ? 'Reddedildi'
                             : 'İptal'}
@@ -296,8 +302,16 @@ function ChannelCard({
         </dd>
         <dt className="text-muted">Otomatik kabul</dt>
         <dd className="text-right">{c.autoAccept ? 'Açık' : 'Kapalı'}</dd>
-        <dt className="text-muted">Resmî bağlantı</dt>
-        <dd className="text-right">{c.officialAdapter ? 'Aktif' : 'Ortaklık onayı bekliyor'}</dd>
+        <dt className="text-muted">Platform API’si</dt>
+        <dd className="text-right">
+          {!c.officialAdapter
+            ? 'Açık API yok'
+            : !c.hasCredentials
+              ? 'Anahtar girilmedi'
+              : c.status === 'active'
+                ? 'Bağlı'
+                : 'Test edilmedi'}
+        </dd>
       </dl>
       {c.lastError ? (
         <p className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">
@@ -334,11 +348,37 @@ function ChannelCard({
   );
 }
 
+/** Own courier: the platform learns about the delivery from us. */
+function DeliveredButton({ order, onDone }: { order: DeliveryBoardOrder; onDone: () => void }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const done = async () => {
+    setBusy(true);
+    try {
+      await api(`/delivery/orders/${order.id}/delivered`, { method: 'POST' });
+      onDone();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button size="sm" variant="secondary" loading={busy} onClick={done}>
+      Müşteriye teslim edildi
+    </Button>
+  );
+}
+
 function OrderCard({ order: o, onChange }: { order: DeliveryBoardOrder; onChange: () => void }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
+  const [reasonId, setReasonId] = useState('');
+  const options = useApi<DeliveryRejectOption[]>(
+    rejecting && o.connected ? `/delivery/orders/${o.id}/reject-options` : null,
+  );
   const act = async (path: string, body?: object) => {
     setBusy(true);
     try {
@@ -357,7 +397,10 @@ function OrderCard({ order: o, onChange }: { order: DeliveryBoardOrder; onChange
       <header className="flex items-start justify-between gap-2">
         <div>
           <div className="font-semibold">
-            {PROVIDER_LABELS[o.provider]} <span className="text-muted">#{o.externalOrderId}</span>
+            {PROVIDER_LABELS[o.provider]}{' '}
+            <span className="break-all text-muted">
+              #{o.delivery?.displayCode ?? o.externalOrderId}
+            </span>
           </div>
           <div className="text-xs text-muted">
             Sipariş {o.orderNumber} · {time(o.createdAt)}
@@ -392,12 +435,18 @@ function OrderCard({ order: o, onChange }: { order: DeliveryBoardOrder; onChange
           {o.delivery.courier
             ? ` · ${o.delivery.courier === 'platform' ? 'Platform kuryesi' : 'Kendi kuryeniz'}`
             : ''}
+          {o.delivery.paymentType ? ` · ${PAYMENT_TYPE_LABELS[o.delivery.paymentType]}` : ''}
         </p>
       ) : null}
       {o.pendingSync.length ? (
         <p className="mt-2 text-xs text-muted">
-          Platforma iletilecek:{' '}
-          {o.pendingSync.map((s) => SYNC_LABELS[s.action] ?? s.action).join(', ')}
+          {o.connected ? 'Platforma iletiliyor' : 'Platformun ekranından da güncelleyin'}:{' '}
+          {o.pendingSync
+            .map(
+              (x) =>
+                `${SYNC_LABELS[x.action] ?? x.action}${x.status === 'failed' ? ' (iletilemedi)' : ''}`,
+            )
+            .join(', ')}
         </p>
       ) : null}
       <div className="mt-3 flex flex-wrap gap-2">
@@ -445,8 +494,22 @@ function OrderCard({ order: o, onChange }: { order: DeliveryBoardOrder; onChange
         description="Mutfak fişleri durdurulur; stoktan düşülen malzemeler geri alınır. Kayıt silinmez."
         confirmLabel={NEW.includes(o.status) ? 'Reddet' : 'İptal et'}
         loading={busy}
-        onConfirm={() => act('reject', { reason: reason.trim() })}
+        onConfirm={() => act('reject', { reason: reason.trim(), reasonId: reasonId || null })}
       >
+        {options.error ? (
+          <p className="mb-3 text-sm text-danger">{options.error.message}</p>
+        ) : options.data?.length ? (
+          <FormField label="Platforma bildirilecek neden" required>
+            <Select value={reasonId} onChange={(e) => setReasonId(e.target.value)}>
+              <option value="">Seçin</option>
+              {options.data.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.label}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        ) : null}
         <FormField label="Gerekçe" required>
           <Textarea
             rows={2}
@@ -461,63 +524,48 @@ function OrderCard({ order: o, onChange }: { order: DeliveryBoardOrder; onChange
   );
 }
 
-/** Credential fields the owner copies from the platform's own seller panel. */
-function CredentialRows({
-  rows,
+type Creds = Record<string, string>;
+
+/** The keys each platform issues; an integrator's free-form keys where there is no API. */
+function CredentialFields({
+  provider,
+  values,
+  errors,
   onChange,
 }: {
-  rows: { key: string; value: string }[];
-  onChange: (rows: { key: string; value: string }[]) => void;
+  provider: DeliveryProvider;
+  values: Creds;
+  errors: Record<string, string>;
+  onChange: (v: Creds) => void;
 }) {
   return (
-    <div className="grid gap-2">
-      {rows.map((r, i) => (
-        <div key={i} className="flex gap-2">
-          <Input
-            aria-label="Alan adı"
-            placeholder="ör. clientId"
-            value={r.key}
-            onChange={(e) =>
-              onChange(rows.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)))
-            }
-          />
-          <Input
-            aria-label="Değer"
-            type="password"
-            autoComplete="off"
-            placeholder="değer"
-            value={r.value}
-            onChange={(e) =>
-              onChange(rows.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))
-            }
-          />
-          <Button
-            variant="ghost"
-            aria-label="Alanı kaldır"
-            icon={<Trash2 className="size-4" aria-hidden />}
-            onClick={() => onChange(rows.filter((_, j) => j !== i))}
-          />
-        </div>
-      ))}
+    <div className="grid gap-3 rounded-xl border border-border p-4">
       <div>
-        <Button
-          size="sm"
-          variant="secondary"
-          icon={<Plus className="size-4" aria-hidden />}
-          onClick={() => onChange([...rows, { key: '', value: '' }])}
-        >
-          Alan ekle
-        </Button>
+        <h3 className="font-medium">API bilgileri</h3>
+        <p className="mt-1 text-sm text-muted">
+          Platformun size verdiği anahtarlar. Şifreli saklanır, bir daha gösterilmez.
+        </p>
       </div>
+      {DELIVERY_CREDENTIAL_FIELDS[provider].map((f) => (
+        <FormField key={f.key} label={f.label} hint={f.hint} error={errors[`credentials.${f.key}`]}>
+          <Input
+            type={f.secret ? 'password' : 'text'}
+            autoComplete="off"
+            maxLength={500}
+            value={values[f.key] ?? ''}
+            onChange={(e) => onChange({ ...values, [f.key]: e.target.value })}
+          />
+        </FormField>
+      ))}
     </div>
   );
 }
 
-const toCredentials = (rows: { key: string; value: string }[]) => {
-  const filled = rows.filter((r) => r.key.trim() && r.value.trim());
-  return filled.length
-    ? Object.fromEntries(filled.map((r) => [r.key.trim(), r.value.trim()]))
-    : undefined;
+const toCredentials = (values: Creds) => {
+  const filled = Object.entries(values)
+    .map(([k, v]) => [k, v.trim()] as const)
+    .filter(([, v]) => v);
+  return filled.length ? Object.fromEntries(filled) : undefined;
 };
 
 function CreateChannelModal({
@@ -539,7 +587,7 @@ function CreateChannelModal({
     autoAccept: false,
     commission: '',
   });
-  const [creds, setCreds] = useState<{ key: string; value: string }[]>([]);
+  const [creds, setCreds] = useState<Creds>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -587,7 +635,10 @@ function CreateChannelModal({
         <FormField label="Platform" required error={errors.provider}>
           <Select
             value={form.provider}
-            onChange={(e) => setForm({ ...form, provider: e.target.value as DeliveryProvider })}
+            onChange={(e) => {
+              setForm({ ...form, provider: e.target.value as DeliveryProvider });
+              setCreds({});
+            }}
           >
             {PROVIDERS.map((p) => (
               <option key={p} value={p}>
@@ -641,15 +692,16 @@ function CreateChannelModal({
             description="Açıksa gelen sipariş onay beklemeden mutfağa düşer."
           />
         </div>
-        <div className="sm:col-span-2">
-          <FormField
-            label="API bilgileri"
-            optional
-            hint="Platformun size verdiği kimlik bilgileri. Şifreli saklanır, bir daha gösterilmez. Resmî bağlantı açıldığında kullanılır."
-          >
-            <CredentialRows rows={creds} onChange={setCreds} />
-          </FormField>
-        </div>
+        {DELIVERY_CREDENTIAL_FIELDS[form.provider].length ? (
+          <div className="sm:col-span-2">
+            <CredentialFields
+              provider={form.provider}
+              values={creds}
+              errors={errors}
+              onChange={setCreds}
+            />
+          </div>
+        ) : null}
       </div>
     </Modal>
   );
@@ -698,9 +750,10 @@ function SettingsDrawer({
     externalStoreId: channel.externalStoreId,
     autoAccept: channel.autoAccept,
     commission: String(channel.commissionBps / 100),
-    status: channel.status === 'disabled' ? 'disabled' : 'active',
+    prepMinutes: String(channel.prepMinutes),
+    open: channel.status !== 'disabled',
   });
-  const [creds, setCreds] = useState<{ key: string; value: string }[]>([]);
+  const [creds, setCreds] = useState<Creds>({});
   const [clearCreds, setClearCreds] = useState(false);
   const [busy, setBusy] = useState(false);
   const [rotating, setRotating] = useState(false);
@@ -716,7 +769,11 @@ function SettingsDrawer({
           externalStoreId: form.externalStoreId,
           autoAccept: form.autoAccept,
           commissionBps: Math.round(Number(form.commission.replace(',', '.') || 0) * 100),
-          status: form.status,
+          prepMinutes: Number(form.prepMinutes),
+          // Saving must not open a channel whose keys were never tested.
+          ...(form.open !== (channel.status !== 'disabled')
+            ? { status: form.open ? 'active' : 'disabled' }
+            : {}),
           ...(credentials !== undefined ? { credentials } : {}),
         },
       });
@@ -728,6 +785,23 @@ function SettingsDrawer({
       toast.error(errorMessage(err));
     } finally {
       setBusy(false);
+    }
+  };
+  const [testing, setTesting] = useState(false);
+  const test = async () => {
+    setTesting(true);
+    try {
+      const r = await api<{ ok: boolean; message: string }>(
+        `/delivery/channels/${channel.id}/test`,
+        { method: 'POST' },
+      );
+      if (r.ok) toast.success(r.message);
+      else toast.error(r.message);
+      onSaved();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setTesting(false);
     }
   };
   const rotate = async () => {
@@ -763,8 +837,8 @@ function SettingsDrawer({
     >
       <div className="grid gap-4">
         <Switch
-          checked={form.status === 'active'}
-          onChange={(v) => setForm({ ...form, status: v ? 'active' : 'disabled' })}
+          checked={form.open}
+          onChange={(v) => setForm({ ...form, open: v })}
           label="Sipariş alımı açık"
           description="Kapalıyken bu kanaldan gelen siparişler reddedilir."
         />
@@ -792,15 +866,49 @@ function SettingsDrawer({
           />
         </FormField>
         <FormField
-          label="API bilgileri"
-          hint={
-            channel.hasCredentials
-              ? 'Kayıtlı bilgiler var. Yeni alan girerseniz tamamı değiştirilir.'
-              : 'Kayıtlı bilgi yok.'
-          }
+          label="Hazırlama süresi (dakika)"
+          hint="Sipariş kabul edilirken platforma bildirilir."
+          error={errors.prepMinutes}
         >
-          <CredentialRows rows={creds} onChange={setCreds} />
+          <Input
+            inputMode="numeric"
+            value={form.prepMinutes}
+            onChange={(e) => setForm({ ...form, prepMinutes: e.target.value })}
+          />
         </FormField>
+        {channel.pluginPath ? (
+          <FormField
+            label="Eklenti adresi (plugin base URL)"
+            hint="Yemeksepeti entegrasyon ekibine bu adresi verin; siparişler buraya gönderilir."
+          >
+            <CopyField
+              label="Eklenti adresi"
+              value={`${apiBaseUrl() ?? ''}${channel.pluginPath}`}
+            />
+          </FormField>
+        ) : null}
+        {DELIVERY_CREDENTIAL_FIELDS[channel.provider].length ? (
+          <>
+            <CredentialFields
+              provider={channel.provider}
+              values={creds}
+              errors={errors}
+              onChange={setCreds}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted">
+                {channel.hasCredentials
+                  ? 'Kayıtlı anahtar var. Yenisini girerseniz tamamı değişir.'
+                  : 'Kayıtlı anahtar yok.'}
+              </p>
+              {channel.hasCredentials ? (
+                <Button size="sm" variant="secondary" loading={testing} onClick={test}>
+                  Bağlantıyı sına
+                </Button>
+              ) : null}
+            </div>
+          </>
+        ) : null}
         {channel.hasCredentials ? (
           <Switch
             checked={clearCreds}
@@ -901,6 +1009,30 @@ function MappingDrawer({
       productId: m.product.id,
       variantId: m.variant?.id ?? '',
     }));
+  const [loadingMenu, setLoadingMenu] = useState(false);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const loadMenu = async () => {
+    setLoadingMenu(true);
+    try {
+      const items = await api<PlatformMenuItem[]>(`/delivery/channels/${channel.id}/platform-menu`);
+      setNames(Object.fromEntries(items.map((i) => [i.code, i.name])));
+      // Same name on both sides → suggested; staff still review and save.
+      const norm = (x: string) => x.trim().toLocaleLowerCase('tr');
+      const added = items
+        .filter((i) => !current.some((r) => r.externalCode === i.code))
+        .map((i) => ({
+          externalCode: i.code,
+          productId: products.find((p) => norm(p.name) === norm(i.name))?.id ?? '',
+          variantId: '',
+        }));
+      setRows([...current, ...added]);
+      toast.success(`${added.length} ürün eklendi. Eşleştirip kaydedin.`);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setLoadingMenu(false);
+    }
+  };
   const update = (i: number, patch: Partial<MapRow>) =>
     setRows(current.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const save = async () => {
@@ -911,7 +1043,8 @@ function MappingDrawer({
         method: 'PUT',
         body: {
           rows: current
-            .filter((r) => r.externalCode.trim() || r.productId)
+            // Platform products nobody mapped yet are left out.
+            .filter((r) => r.productId || (r.externalCode.trim() && !names[r.externalCode]))
             .map((r) => ({
               externalCode: r.externalCode.trim(),
               productId: r.productId,
@@ -954,6 +1087,13 @@ function MappingDrawer({
         <LoadingRows rows={4} />
       ) : (
         <div className="grid gap-3">
+          {manage && channel.hasCredentials && ['trendyol', 'getir'].includes(channel.provider) ? (
+            <div>
+              <Button size="sm" variant="secondary" loading={loadingMenu} onClick={loadMenu}>
+                Platform menüsünü getir
+              </Button>
+            </div>
+          ) : null}
           {current.length === 0 ? (
             <p className="text-sm text-muted">Henüz eşleştirme yok.</p>
           ) : null}
@@ -965,6 +1105,9 @@ function MappingDrawer({
               errors[`rows.${i}.externalCode`];
             return (
               <div key={i} className="grid gap-2 rounded-xl border border-border p-3">
+                {names[r.externalCode] ? (
+                  <p className="text-sm font-medium">{names[r.externalCode]}</p>
+                ) : null}
                 <div className="flex gap-2">
                   <Input
                     aria-label="Platform ürün kodu"

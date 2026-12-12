@@ -4,6 +4,20 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Online ödeme, yemek platformları ve e-posta (2026-12-12)
+
+#### Eklendi
+
+- **Online ödeme (iyzico, PayTR):** misafir QR menüden hesabı kartla öder. Her restoran kendi üye işyeri anahtarlarını Ayarlar → Online ödeme'ye girer; anahtarlar şifreli saklanır, etkinleştirmeden önce bağlantı sınanır. Sonuç yalnızca sunucuda, sağlayıcıya sorularak veya imza doğrulanarak kabul edilir; kart bilgisi CosmosPos'a gelmez. Kasada kartla alınmış online ödemenin iadesi sağlayıcıya gönderilir.
+- **Trendyol Yemek, Getir Yemek, Yemeksepeti bağlantıları:** siparişler kendiliğinden gelir (Trendyol/Getir 30 sn'de bir çekilir, Yemeksepeti Delivery Hero eklentisiyle gönderir); kabul, ret (platformun neden listesiyle), hazır, kuryeye teslim ve müşteriye teslim bilgileri platforma sırayla, yeniden denenerek iletilir. Platform başına anahtar alanları, bağlantı testi, hazırlama süresi ve platform menüsünden ürün eşleştirme.
+- Kapıda ödemeli platform siparişleri kendi kuryenizle teslimde nakit/kart olarak kaydedilir.
+- **E-posta (SMTP):** davet ve şifre sıfırlama bağlantıları kişiye e-postayla da gider; giriş ekranında "Şifremi unuttum"; demo talepleri platform ekibine e-postayla bildirilir. SMTP ayarlanmazsa davranış eskisi gibidir.
+- Raporlar: Excel'de açılan CSV indirme ve yazdır/PDF.
+
+#### Düzeltildi
+
+- Eşleşmeyen ürünlü platform siparişi her denemede yeni bildirim üretiyordu; artık sipariş başına bir kez.
+
 ### Analiz ve planlama (2026-12-08)
 
 - Gereksinim izlenebilirlik analizi, açık konular (39), kullanıcı rolleri ve ekran erişimi, ekran envanteri ve arayüz kalite tanımı eklendi; yol haritası faz ayrıntıları ve karar takvimiyle genişletildi.

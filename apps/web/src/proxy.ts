@@ -7,6 +7,7 @@ export function proxy(request: NextRequest) {
   const csp = contentSecurityPolicy(nonce, {
     dev: process.env.NODE_ENV === 'development',
     apiUrl: process.env.NEXT_PUBLIC_API_URL,
+    paymentFrame: request.nextUrl.pathname.startsWith('/odeme/'),
   });
   const headers = new Headers(request.headers);
   headers.set('x-nonce', nonce);

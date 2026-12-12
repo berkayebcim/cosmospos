@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type {
+  AuthOptions,
   AuthenticatedResponse,
   LoginResponse,
   MfaEnrollmentComplete,
@@ -37,6 +39,13 @@ export function LoginFlow() {
   const [useRecovery, setUseRecovery] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [byEmail, setByEmail] = useState(false);
+
+  useEffect(() => {
+    api<AuthOptions>('/auth/options', { auth: false })
+      .then((o) => setByEmail(o.passwordResetByEmail))
+      .catch(() => setByEmail(false));
+  }, []);
 
   const finish = () => {
     router.replace(safeNextPath(new URLSearchParams(window.location.search).get('next')));
@@ -265,9 +274,17 @@ export function LoginFlow() {
         <Button type="submit" block size="lg" loading={busy} disabled={!email || !password}>
           Giriş yap
         </Button>
-        <p className="text-center text-sm text-muted">
-          Şifrenizi mi unuttunuz? İşletme yöneticinizden yeni bir sıfırlama bağlantısı isteyin.
-        </p>
+        {byEmail ? (
+          <p className="text-center text-sm">
+            <Link href="/forgot-password" className="font-medium text-primary hover:underline">
+              Şifremi unuttum
+            </Link>
+          </p>
+        ) : (
+          <p className="text-center text-sm text-muted">
+            Şifrenizi mi unuttunuz? İşletme yöneticinizden yeni bir sıfırlama bağlantısı isteyin.
+          </p>
+        )}
       </form>
     </>
   );

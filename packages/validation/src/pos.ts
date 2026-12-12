@@ -50,6 +50,12 @@ export const refundCreateSchema = z.object({
   reason,
 });
 
+/** Staff settles a refund whose result the payment provider never confirmed. */
+export const refundResolveSchema = z.object({
+  outcome: z.enum(['succeeded', 'failed']),
+  note: reason,
+});
+
 const businessDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarih YYYY-AA-GG biçiminde olmalı.');
 
 export const dayQuerySchema = z.object({ date: businessDate });
