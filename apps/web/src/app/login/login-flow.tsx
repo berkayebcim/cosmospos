@@ -258,7 +258,7 @@ export function LoginFlow() {
   return (
     <>
       <AuthHeading
-        title="Tekrar hoş geldiniz"
+        title="Hoş geldiniz"
         subtitle="Yönetici, kasiyer, garson ve mutfak ekibi buradan giriş yapar."
       />
       <form className="space-y-5" onSubmit={submitCredentials} noValidate>
