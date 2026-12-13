@@ -13,6 +13,6 @@ export const callActionSchema = z.object({
 
 export const guestCallSchema = z.object({
   guestKey: guestKeySchema,
-  reason: z.enum(['waiter', 'bill', 'other']),
+  reason: z.enum(['waiter', 'bill', 'pay_card', 'pay_cash', 'other']),
   note: z.string().trim().max(280).optional().nullable(),
 });

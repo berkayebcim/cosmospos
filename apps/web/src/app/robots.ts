@@ -10,6 +10,8 @@ export default function robots(): MetadataRoute.Robots {
         '/app',
         '/admin',
         '/q/',
+        '/garson',
+        '/mutfak',
         '/login',
         '/account',
         '/accept-invite',

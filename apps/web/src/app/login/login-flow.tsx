@@ -29,7 +29,35 @@ type Step =
 const message = (err: unknown) =>
   err instanceof ApiError ? err.message : 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.';
 
-export function LoginFlow() {
+export type LoginPortal = 'management' | 'waiter' | 'kitchen';
+
+const PORTAL_COPY: Record<LoginPortal, { title: string; subtitle: string; home: string }> = {
+  management: {
+    title: 'Yönetim girişi',
+    subtitle: 'İşletme sahibi, müdür ve kasiyer hesaplarıyla giriş yapın.',
+    home: '/app',
+  },
+  waiter: {
+    title: 'Garson girişi',
+    subtitle: 'Masalar, siparişler ve servis çağrıları için giriş yapın.',
+    home: '/garson',
+  },
+  kitchen: {
+    title: 'Mutfak girişi',
+    subtitle: 'Mutfak fişleri ve sipariş hazırlığı için giriş yapın.',
+    home: '/mutfak',
+  },
+};
+
+/** Login links shown under each form, to the two other logins. */
+const PORTAL_LINKS: { portal: LoginPortal; label: string; href: string }[] = [
+  { portal: 'management', label: 'Yönetim girişi', href: '/login' },
+  { portal: 'waiter', label: 'Garson girişi', href: '/garson/giris' },
+  { portal: 'kitchen', label: 'Mutfak girişi', href: '/mutfak/giris' },
+];
+
+export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
+  const copy = PORTAL_COPY[portal];
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: 'credentials' });
   const [email, setEmail] = useState('');
@@ -48,6 +76,10 @@ export function LoginFlow() {
   }, []);
 
   const finish = () => {
+    if (portal !== 'management') {
+      router.replace(copy.home);
+      return;
+    }
     router.replace(safeNextPath(new URLSearchParams(window.location.search).get('next')));
   };
 
@@ -70,7 +102,7 @@ export function LoginFlow() {
         method: 'POST',
         auth: false,
         withCookie: true,
-        body: { email, password },
+        body: { email, password, portal },
       });
       setPassword('');
       if (res.status === 'authenticated') {
@@ -97,8 +129,8 @@ export function LoginFlow() {
         auth: false,
         withCookie: true,
         body: useRecovery
-          ? { challengeToken, recoveryCode: recovery }
-          : { challengeToken, code: value },
+          ? { challengeToken, recoveryCode: recovery, portal }
+          : { challengeToken, code: value, portal },
       });
       setSession(res);
       finish();
@@ -110,7 +142,7 @@ export function LoginFlow() {
         method: 'POST',
         auth: false,
         withCookie: true,
-        body: { challengeToken, code: value },
+        body: { challengeToken, code: value, portal },
       });
       setSession(res);
       setStep({ kind: 'recovery-codes', codes: res.recoveryCodes });
@@ -245,10 +277,7 @@ export function LoginFlow() {
 
   return (
     <>
-      <AuthHeading
-        title="Tekrar hoş geldiniz"
-        subtitle="Restoran panelinize erişmek için giriş yapın."
-      />
+      <AuthHeading title={copy.title} subtitle={copy.subtitle} />
       <form className="space-y-5" onSubmit={submitCredentials} noValidate>
         {error ? <Alert tone="danger">{error}</Alert> : null}
         <Field
@@ -285,6 +314,23 @@ export function LoginFlow() {
             Şifrenizi mi unuttunuz? İşletme yöneticinizden yeni bir sıfırlama bağlantısı isteyin.
           </p>
         )}
+        <nav
+          aria-label="Diğer girişler"
+          className="flex items-center justify-center gap-2 border-t border-border pt-5 text-sm"
+        >
+          {PORTAL_LINKS.filter((l) => l.portal !== portal).map((l, i) => (
+            <span key={l.href} className="flex items-center gap-2">
+              {i > 0 ? (
+                <span className="text-muted" aria-hidden>
+                  ·
+                </span>
+              ) : null}
+              <Link href={l.href} className="font-medium text-primary hover:underline">
+                {l.label}
+              </Link>
+            </span>
+          ))}
+        </nav>
       </form>
     </>
   );

@@ -30,6 +30,17 @@ interface SessionValue {
 
 const SessionContext = createContext<SessionValue | null>(null);
 
+/** Which app the provider guards: the panels, or a staff-only screen. */
+export type SessionArea = 'platform' | 'restaurant' | 'waiter' | 'kitchen';
+
+const LOGIN_PATH: Record<SessionArea, string> = {
+  platform: '/login',
+  restaurant: '/login',
+  waiter: '/garson/giris',
+  kitchen: '/mutfak/giris',
+};
+const STAFF_HOME = { waiter: '/garson', kitchen: '/mutfak' } as const;
+
 export function useSession(): SessionValue {
   const ctx = useContext(SessionContext);
   if (!ctx) throw new Error('useSession must be used inside SessionProvider');
@@ -41,26 +52,33 @@ export function useSession(): SessionValue {
  * user to /login when there is no session, and to the right panel when the
  * account belongs to the other one (platform vs. restaurant).
  */
-export function SessionProvider({
-  area,
-  children,
-}: {
-  area: 'platform' | 'restaurant';
-  children: ReactNode;
-}) {
+export function SessionProvider({ area, children }: { area: SessionArea; children: ReactNode }) {
   const router = useRouter();
   const [me, setMe] = useState<MeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const toLogin = useCallback(() => {
+    if (area === 'waiter' || area === 'kitchen') {
+      router.replace(LOGIN_PATH[area]);
+      return;
+    }
     router.replace(
       `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
     );
-  }, [router]);
+  }, [router, area]);
 
   const load = useCallback(async () => {
     try {
       const m = await api<MeResponse>('/auth/me');
+      // A waiter or kitchen session only ever sees its own screen.
+      if (m.portal !== 'management' && area !== m.portal) {
+        router.replace(STAFF_HOME[m.portal]);
+        return;
+      }
+      if ((area === 'waiter' || area === 'kitchen') && m.portal === 'management') {
+        router.replace(LOGIN_PATH[area]);
+        return;
+      }
       if (area === 'restaurant' && m.isPlatformAdmin) {
         router.replace('/admin');
         return;
@@ -107,10 +125,10 @@ export function SessionProvider({
       reload: load,
       signOut: async () => {
         await logout();
-        router.replace('/login');
+        router.replace(LOGIN_PATH[area]);
       },
     };
-  }, [me, load, router]);
+  }, [me, load, router, area]);
 
   if (error) {
     return (

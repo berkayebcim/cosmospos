@@ -257,12 +257,11 @@ describe('Online payments: iyzico and PayTR (integration)', () => {
 
   it('keeps online payment off and unadvertised until a merchant account is active', async () => {
     const g = await order(0);
-    expect((await options(0, g.guestKey).expect(200)).body).toEqual({
-      enabled: false,
-      provider: null,
-      sandbox: false,
-      checks: [],
-    });
+    const opts = (await options(0, g.guestKey).expect(200)).body;
+    expect(opts).toMatchObject({ enabled: false, provider: null, sandbox: false });
+    // The open bill is still shown, so the guest can choose to pay at the table.
+    expect(opts.checks).toHaveLength(1);
+    expect(opts.checks[0].remainingMinor).toBeGreaterThan(0);
     await start(0, g, 30000).expect(409);
   });
 

@@ -248,6 +248,10 @@ enum ServiceDeliveryStatus {
 enum WaiterCallReason {
   waiter
   bill
+  /// Guest pays by card at the table: bring the card terminal.
+  pay_card
+  /// Guest pays in cash at the table.
+  pay_cash
   other
 }
 
@@ -589,7 +593,6 @@ model Branch {
   sequences        BranchSequence[]
   expenses         Expense[]
   deliveryChannels DeliveryChannel[]
-  displayScreens   DisplayScreen[]
   campaigns        Campaign[]
 
   @@unique([tenantId, slug])
@@ -665,6 +668,8 @@ model Session {
   expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
   revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
   revokedReason    String?   @map("revoked_reason") @db.VarChar(64)
+  /// management | waiter | kitchen: staff sessions are limited to their screen.
+  portal           String    @default("management") @db.VarChar(16)
   replacedById     String?   @map("replaced_by_id") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(3)
@@ -2123,36 +2128,6 @@ model SupplierTransaction {
 
   @@index([tenantId, supplierId, occurredOn])
   @@map("supplier_transactions")
-}
-
-enum DisplayMode {
-  order_status
-  menu_board
-}
-
-/// Screen in the restaurant (TV / tablet) opened by a secret link: live order status board
-/// or rotating digital menu. Shows order numbers only — never names or amounts per guest.
-model DisplayScreen {
-  id           String      @id @default(uuid(7)) @db.Uuid
-  tenantId     String      @map("tenant_id") @db.Uuid
-  branchId     String      @map("branch_id") @db.Uuid
-  name         String      @db.VarChar(80)
-  mode         DisplayMode
-  token        String      @unique @db.VarChar(64)
-  isActive     Boolean     @default(true) @map("is_active")
-  /// Menu board: announcement line; status board: footer note.
-  message      String?     @db.VarChar(280)
-  slideSeconds Int         @default(12) @map("slide_seconds")
-  /// Menu board: categories to show (empty = all).
-  categoryIds  String[]    @default([]) @map("category_ids") @db.Uuid
-  lastSeenAt   DateTime?   @map("last_seen_at") @db.Timestamptz(3)
-  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
-
-  @@index([tenantId, branchId])
-  @@map("display_screens")
 }
 
 enum CampaignKind {

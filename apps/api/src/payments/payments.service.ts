@@ -149,7 +149,15 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   async guestOptions(qr: ResolvedQr, guestKey: string): Promise<GuestPaymentOptions> {
     return this.prisma.withTenant(qr.tenantId, async (tx) => {
       const account = await this.accounts.active(tx, qr.tenantId);
-      if (!account) return { enabled: false, provider: null, sandbox: false, checks: [] };
+      // The open bill is shown either way: guests may pay it at the table.
+      if (!account) {
+        return {
+          enabled: false,
+          provider: null,
+          sandbox: false,
+          checks: await this.guestChecks(tx, qr, guestKey),
+        };
+      }
       return {
         enabled: true,
         provider: account.provider as PaymentProviderKey,

@@ -1,26 +1,6 @@
 import { z } from 'zod';
 import { idSchema } from './common';
 
-// --- salon screens ---------------------------------------------------------------------
-
-export const DISPLAY_MODES = ['order_status', 'menu_board'] as const;
-
-export const displayScreenSchema = z.object({
-  name: z.string().trim().min(2).max(80),
-  mode: z.enum(DISPLAY_MODES),
-  message: z
-    .string()
-    .trim()
-    .max(280)
-    .nullish()
-    .transform((v) => (v ? v : null)),
-  slideSeconds: z.number().int().min(5).max(120).default(12),
-  categoryIds: z.array(idSchema).max(100).default([]),
-  isActive: z.boolean().default(true),
-});
-
-export const displayTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{22,64}$/);
-
 // --- campaigns -------------------------------------------------------------------------
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/, 'Saat SS:DD biçiminde olmalı.');

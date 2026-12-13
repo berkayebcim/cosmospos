@@ -146,7 +146,7 @@ export function ProductSheet({
       )}
       <div className="space-y-6 p-5">
         <div>
-          <h2 id="product-sheet-title" className="pr-10 text-xl font-semibold">
+          <h2 id="product-sheet-title" className="guest-display pr-10 text-[26px] font-semibold">
             {product.name}
           </h2>
           <p className="mt-1 text-lg font-semibold text-primary tabular-nums">

@@ -11,7 +11,7 @@
 | Yemeksepeti    | Delivery Hero middleware siparişi CosmosPos'a gönderir  | Middleware kullanıcı adı/parola, middleware adresi, ortak JWT anahtarı, vendor (remote) ID               | <https://developers.deliveryhero.com> |
 | Migros Yemek   | İmzalı webhook (entegratör) veya elle giriş             | Mağaza kodu                                                                                              | —                                     |
 
-Kurulum: **Online Siparişler → Platform bağla** → anahtarları girin → **Ayarlar → Bağlantıyı sına**. Test geçen kanal açılır ve sipariş çekilmeye başlar; test geçmeyen kanala istek gönderilmez. Yemeksepeti'nde Ayarlar'da gösterilen **eklenti adresi** (`<API_PUBLIC_URL>/api/v1/webhooks/yemeksepeti/<kanal>`) Yemeksepeti entegrasyon ekibine verilir.
+Kurulum: **Entegrasyonlar → Yemek platformları → Platform bağla** → anahtarları girin → **Bağlantı ayarları → Bağlantıyı sına**. Test geçen kanal açılır ve sipariş çekilmeye başlar; test geçmeyen kanala istek gönderilmez. Yemeksepeti'nde bağlantı ayarlarında gösterilen **eklenti adresi** (`<API_PUBLIC_URL>/api/v1/webhooks/yemeksepeti/<kanal>`) Yemeksepeti entegrasyon ekibine verilir.
 
 ## Akış
 

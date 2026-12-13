@@ -1,4 +1,5 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import type { StaffPortal } from '@cosmospos/shared';
 
 /** Authenticated principal resolved from the access token AND the database on every request. */
 export interface AuthContext {
@@ -7,6 +8,8 @@ export interface AuthContext {
   /** NULL for platform administrators. */
   tenantId: string | null;
   sessionId: string;
+  /** Login the session came from; staff portals narrow the permissions below. */
+  portal: StaffPortal;
   isPlatformAdmin: boolean;
   /** Union of permissions across all role assignments. */
   permissions: ReadonlySet<string>;

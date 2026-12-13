@@ -63,7 +63,7 @@ export function CartSheet({
       }
     >
       <div className="p-5">
-        <h2 id="cart-title" className="pr-10 text-xl font-semibold">
+        <h2 id="cart-title" className="guest-display pr-10 text-[26px] font-semibold">
           {title}
         </h2>
         {lines.length === 0 ? (
@@ -145,7 +145,7 @@ export function OrdersSheet({
   orders: GuestOrderView[];
   currency: string;
   onClose: () => void;
-  /** Null while the restaurant takes no online payments or nothing is owed. */
+  /** Opens the bill and payment step. */
   onPay: (() => void) | null;
 }) {
   const fmt = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -158,15 +158,15 @@ export function OrdersSheet({
           <button
             type="button"
             onClick={onPay}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#24170f] px-5 font-semibold text-[#f6e7d0] transition hover:brightness-110"
           >
-            <CreditCard className="size-5" aria-hidden /> Kartla öde
+            <CreditCard className="size-5" aria-hidden /> Hesap ve Ödeme
           </button>
         ) : undefined
       }
     >
       <div className="p-5">
-        <h2 id="orders-title" className="pr-10 text-xl font-semibold">
+        <h2 id="orders-title" className="guest-display pr-10 text-[26px] font-semibold">
           Siparişlerim
         </h2>
         <p className="mt-1 text-sm text-muted">

@@ -1,9 +1,11 @@
 'use client';
 
 import {
+  Banknote,
   BellRing,
   Check,
   ConciergeBell,
+  CreditCard,
   HandPlatter,
   LayoutGrid,
   Plus,
@@ -45,6 +47,8 @@ const SOUND_KEY = 'cosmospos:waiter-sound';
 const CALL_LABELS: Record<WaiterCallView['reason'], string> = {
   waiter: 'Garson çağırıyor',
   bill: 'Hesap istiyor',
+  pay_card: 'Masada kartla ödeyecek · POS cihazını götürün',
+  pay_cash: 'Nakit ödeyecek',
   other: 'Yardım istiyor',
 };
 
@@ -605,7 +609,14 @@ function CallCard({
   onAction: (id: string, action: 'acknowledge' | 'resolve') => void;
   compact?: boolean;
 }) {
-  const Icon = call.reason === 'bill' ? Receipt : ConciergeBell;
+  const Icon =
+    call.reason === 'pay_card'
+      ? CreditCard
+      : call.reason === 'pay_cash'
+        ? Banknote
+        : call.reason === 'bill'
+          ? Receipt
+          : ConciergeBell;
   return (
     <li
       className={`rounded-card-lg border p-4 ${

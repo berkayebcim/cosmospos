@@ -110,20 +110,31 @@ export function refreshCookieFrom(res: request.Response): string | undefined {
   return value ? value : undefined;
 }
 
+/**
+ * Signs a test user in. Staff-only accounts (waiter, kitchen) cannot open the
+ * management panel, so without an explicit portal the helper uses the login a
+ * real person in that role would use: management first, then waiter, kitchen.
+ */
 export async function login(
   app: INestApplication,
   email: string,
   password = PASSWORD,
+  portal?: 'management' | 'waiter' | 'kitchen',
 ): Promise<{ accessToken: string; refreshToken: string }> {
-  const res = await request(app.getHttpServer())
-    .post(`${API}/auth/login`)
-    .set('X-Forwarded-For', freshIp())
-    .send({ email, password })
-    .expect(200);
-  if (res.body.status !== 'authenticated') {
-    throw new Error(`Expected direct login, got ${res.body.status}`);
+  const tries = portal ? [portal] : (['management', 'waiter', 'kitchen'] as const);
+  for (const p of tries) {
+    const res = await request(app.getHttpServer())
+      .post(`${API}/auth/login`)
+      .set('X-Forwarded-For', freshIp())
+      .send({ email, password, portal: p });
+    if (res.status === 403 && !portal) continue;
+    if (res.status !== 200) throw new Error(`Login failed (${res.status}): ${res.text}`);
+    if (res.body.status !== 'authenticated') {
+      throw new Error(`Expected direct login, got ${res.body.status}`);
+    }
+    return { accessToken: res.body.accessToken, refreshToken: refreshCookieFrom(res)! };
   }
-  return { accessToken: res.body.accessToken, refreshToken: refreshCookieFrom(res)! };
+  throw new Error(`No login accepts ${email}`);
 }
 
 /** Completes the mandatory MFA enrollment for a fresh platform admin. */

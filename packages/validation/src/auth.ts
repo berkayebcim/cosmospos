@@ -8,8 +8,12 @@ import {
   timezoneSchema,
 } from './common';
 
+/** Which login a session comes from: management panel, waiter or kitchen screen. */
+export const portalSchema = z.enum(['management', 'waiter', 'kitchen']).default('management');
+
 export const loginSchema = z.object({
   email: emailSchema,
+  portal: portalSchema,
   // Login accepts any non-empty password: policy is enforced when it is set.
   password: z.string().min(1).max(128),
 });
@@ -29,6 +33,7 @@ export const mfaVerifySchema = z
     challengeToken: opaqueTokenSchema,
     code: totpCodeSchema.optional(),
     recoveryCode: recoveryCodeSchema.optional(),
+    portal: portalSchema,
   })
   .refine((v) => Boolean(v.code) !== Boolean(v.recoveryCode), {
     message: 'Doğrulama kodu veya kurtarma kodundan yalnızca biri gönderilmelidir',
@@ -38,6 +43,7 @@ export const mfaEnrollStartSchema = z.object({ challengeToken: opaqueTokenSchema
 export const mfaEnrollConfirmSchema = z.object({
   challengeToken: opaqueTokenSchema,
   code: totpCodeSchema,
+  portal: portalSchema,
 });
 export const mfaActivateSchema = z.object({ code: totpCodeSchema });
 export const mfaDisableSchema = z.object({

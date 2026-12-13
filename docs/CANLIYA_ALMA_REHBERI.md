@@ -16,10 +16,10 @@ Anahtarlar elinize geçtiğinde panele girmeniz yeterlidir; gerisini sistem yapa
 | --- | ------------------------------------------ | ------------------------ | -------------------- | ------------------------------------- |
 | 1   | Domain ve sunucu (HTTPS)                   | Galaxy's Code            | 1 gün                | Ödeme ve platform bildirimleri ulaşır |
 | 2   | E-posta (SMTP) hesabı                      | Galaxy's Code            | 1 saat               | Davet / şifre sıfırlama e-postaları   |
-| 3   | iyzico **veya** PayTR üye işyeri başvurusu | Her restoran             | Kuruluşa bağlı       | Ayarlar → Online ödeme                |
-| 4   | Trendyol Yemek API bilgileri               | Her restoran             | Aynı gün             | Online Siparişler → Ayarlar           |
-| 5   | Getir Yemek anahtarları                    | Her restoran             | Getir'e bağlı        | Online Siparişler → Ayarlar           |
-| 6   | Yemeksepeti entegrasyon kaydı              | Galaxy's Code + restoran | Yemeksepeti'ne bağlı | Online Siparişler → Ayarlar           |
+| 3   | iyzico **veya** PayTR üye işyeri başvurusu | Her restoran             | Kuruluşa bağlı       | Entegrasyonlar → Online ödeme         |
+| 4   | Trendyol Yemek API bilgileri               | Her restoran             | Aynı gün             | Entegrasyonlar → Yemek platformları   |
+| 5   | Getir Yemek anahtarları                    | Her restoran             | Getir'e bağlı        | Entegrasyonlar → Yemek platformları   |
+| 6   | Yemeksepeti entegrasyon kaydı              | Galaxy's Code + restoran | Yemeksepeti'ne bağlı | Entegrasyonlar → Yemek platformları   |
 
 ### 1. Domain ve HTTPS
 
@@ -33,7 +33,7 @@ Herhangi bir SMTP sağlayıcısı olur. `.env`: `SMTP_URL=smtps://kullanici:paro
 
 ### 3. Online ödeme (biri yeterli)
 
-**iyzico** — <https://www.iyzico.com> üzerinden üye işyeri başvurusu. Hazır olsun: vergi levhası, imza sirküleri, IBAN, internet sitesi adresi. Onaydan sonra: iyzico İşyeri Paneli → Ayarlar → Firma Ayarları → API Anahtarları → **API anahtarı** ve **güvenlik anahtarı** → CosmosPos'ta Ayarlar → Online ödeme → iyzico.
+**iyzico** — <https://www.iyzico.com> üzerinden üye işyeri başvurusu. Hazır olsun: vergi levhası, imza sirküleri, IBAN, internet sitesi adresi. Onaydan sonra: iyzico İşyeri Paneli → Ayarlar → Firma Ayarları → API Anahtarları → **API anahtarı** ve **güvenlik anahtarı** → CosmosPos'ta Entegrasyonlar → Online ödeme → iyzico.
 
 - iyzico'ya sorulacak: misafirden T.C. kimlik numarası alınmadığı için sabit `11111111111` gönderilmesi uygun mu?
 

@@ -13,7 +13,7 @@ import type {
   MfaEnrollmentStart,
   SessionView,
 } from '@cosmospos/types';
-import { BRAND } from '@cosmospos/shared';
+import { BRAND, isStaffOnly, PORTAL_ENTRY_PERMISSION, type StaffPortal } from '@cosmospos/shared';
 import { AuditService } from '../audit/audit.service.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { EntitlementsService } from '../tenancy/entitlements.service.js';
@@ -70,7 +70,12 @@ export class AuthService {
 
   // ---------------------------------------------------------------- login ---
 
-  async login(email: string, password: string, meta: RequestMeta): Promise<LoginResult> {
+  async login(
+    email: string,
+    password: string,
+    meta: RequestMeta,
+    portal: StaffPortal = 'management',
+  ): Promise<LoginResult> {
     const user = await this.prisma.withSystem((tx) =>
       tx.user.findUnique({ where: { email }, include: { tenant: true } }),
     );
@@ -153,6 +158,7 @@ export class AuthService {
         },
       });
 
+      await this.assertPortal(tx, user, portal);
       const mfaRequired = user.mfaEnabledAt !== null || user.tenantId === null;
       if (mfaRequired) {
         const { token } = await this.links.issue(tx, {
@@ -167,7 +173,7 @@ export class AuthService {
           },
         };
       }
-      const issued = await this.completeLogin(tx, user, meta, 'password');
+      const issued = await this.completeLogin(tx, user, meta, 'password', portal);
       return { response: issued.response, refreshToken: issued.refreshToken };
     });
   }
@@ -177,19 +183,60 @@ export class AuthService {
     user: { id: string; tenantId: string | null },
     meta: RequestMeta,
     method: string,
+    portal: StaffPortal,
   ): Promise<IssuedSession> {
+    await this.assertPortal(tx, user, portal);
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-    const issued = await this.sessions.issue(tx, user, meta);
+    const issued = await this.sessions.issue(tx, user, meta, undefined, portal);
     await this.audit.record(tx, {
       tenantId: user.tenantId,
       actorUserId: user.id,
       action: 'auth.login',
       entityType: 'session',
       entityId: issued.sessionId,
-      after: { method },
+      after: { method, portal },
       meta,
     });
     return issued;
+  }
+
+  /**
+   * Staff logins are separate: the waiter and kitchen screens need the matching
+   * permission, and accounts that only hold staff permissions cannot open the
+   * management panel. Checked after the password, so nothing leaks before it.
+   */
+  private async assertPortal(
+    tx: Tx,
+    user: { id: string; tenantId: string | null },
+    portal: StaffPortal,
+  ): Promise<void> {
+    if (portal !== 'management' && user.tenantId === null) {
+      throw new ForbiddenException('Platform yöneticileri yalnızca yönetim girişini kullanır.');
+    }
+    if (user.tenantId === null) return;
+    const roles = await tx.userRole.findMany({
+      where: { userId: user.id },
+      select: {
+        role: { select: { permissions: { select: { permission: { select: { key: true } } } } } },
+      },
+    });
+    const perms = new Set(roles.flatMap((r) => r.role.permissions.map((p) => p.permission.key)));
+    if (portal === 'management') {
+      if (isStaffOnly(perms)) {
+        const where = perms.has(PORTAL_ENTRY_PERMISSION.waiter) ? 'garson' : 'mutfak';
+        throw new ForbiddenException(
+          `Bu hesap ${where} hesabıdır. Lütfen ${where} girişini kullanın.`,
+        );
+      }
+      return;
+    }
+    if (!perms.has(PORTAL_ENTRY_PERMISSION[portal])) {
+      throw new ForbiddenException(
+        portal === 'waiter'
+          ? 'Bu hesabın garson ekranı yetkisi yok.'
+          : 'Bu hesabın mutfak ekranı yetkisi yok.',
+      );
+    }
   }
 
   // ------------------------------------------------------------------ MFA ---
@@ -209,7 +256,7 @@ export class AuthService {
   }
 
   async verifyMfa(
-    input: { challengeToken: string; code?: string; recoveryCode?: string },
+    input: { challengeToken: string; code?: string; recoveryCode?: string; portal?: StaffPortal },
     meta: RequestMeta,
   ): Promise<IssuedSession> {
     const outcome = await this.prisma.withSystem(async (tx) => {
@@ -237,6 +284,7 @@ export class AuthService {
         user,
         meta,
         input.code ? 'password+totp' : 'password+recovery_code',
+        input.portal ?? 'management',
       );
       return { kind: 'ok' as const, issued };
     });
@@ -269,6 +317,7 @@ export class AuthService {
     challengeToken: string,
     code: string,
     meta: RequestMeta,
+    portal: StaffPortal = 'management',
   ): Promise<{ issued: IssuedSession; recoveryCodes: string[] }> {
     const outcome = await this.prisma.withSystem(async (tx) => {
       const challenge = await this.loadChallenge(tx, challengeToken);
@@ -278,7 +327,13 @@ export class AuthService {
       const recoveryCodes = await this.activateMfa(tx, challenge.user, code, meta);
       if (!recoveryCodes) return { kind: 'wrong' as const, challengeId: challenge.id };
       if (!(await this.links.consume(tx, challenge.id))) return { kind: 'invalid' as const };
-      const issued = await this.completeLogin(tx, challenge.user, meta, 'password+totp_enrollment');
+      const issued = await this.completeLogin(
+        tx,
+        challenge.user,
+        meta,
+        'password+totp_enrollment',
+        portal,
+      );
       return { kind: 'ok' as const, issued, recoveryCodes };
     });
     if (outcome.kind === 'ok')
@@ -417,7 +472,13 @@ export class AuthService {
         data: { revokedAt: new Date(), revokedReason: 'rotated', lastUsedAt: new Date() },
       });
       if (rotated.count !== 1) return { kind: 'invalid' };
-      const issued = await this.sessions.issue(tx, user, meta, session.familyId);
+      const issued = await this.sessions.issue(
+        tx,
+        user,
+        meta,
+        session.familyId,
+        session.portal as StaffPortal,
+      );
       await tx.session.update({
         where: { id: session.id },
         data: { replacedById: issued.sessionId },
@@ -717,6 +778,7 @@ export class AuthService {
           }
         : null,
       isPlatformAdmin: auth.isPlatformAdmin,
+      portal: auth.portal,
       permissions: [...auth.permissions].sort(),
       branchScope: auth.branchScope === 'all' ? 'all' : [...auth.branchScope],
       assignments: user.userRoles.map((ur) => ({

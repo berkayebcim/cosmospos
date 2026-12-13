@@ -53,3 +53,8 @@ export function Button({
     </button>
   );
 }
+
+/** Button look for links (navigation must stay a real link). */
+export function buttonClass(variant: Variant = 'primary', size: Size = 'md'): string {
+  return `inline-flex cursor-pointer select-none items-center justify-center font-medium transition duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${VARIANTS[variant]} ${SIZES[size]}`;
+}

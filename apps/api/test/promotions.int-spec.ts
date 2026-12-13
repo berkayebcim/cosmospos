@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { API, bearer, createTenant, login, type TenantFixture } from './fixtures.js';
 import { createTestApp, createTestPrisma } from './helpers.js';
 
-describe('Campaigns and salon screens (integration)', () => {
+describe('Campaigns (integration)', () => {
   let app: INestApplication;
   let server: ReturnType<INestApplication['getHttpServer']>;
   const db = createTestPrisma();
@@ -155,62 +155,5 @@ describe('Campaigns and salon screens (integration)', () => {
       })
       .expect(200);
     expect((await sell(ids.latte!)).items[0]!.unitPriceMinor).toBe(10000);
-  });
-
-  it('serves salon screens by secret link', async () => {
-    await request(server)
-      .post(`${API}/branches/${branch}/displays`)
-      .set(as('a.cashier'))
-      .send({ name: 'TV', mode: 'order_status' })
-      .expect(403);
-    const board = await request(server)
-      .post(`${API}/branches/${branch}/displays`)
-      .set(as('a.owner'))
-      .send({ name: 'Tezgâh TV', mode: 'order_status' })
-      .expect(201);
-    const menuTv = await request(server)
-      .post(`${API}/branches/${branch}/displays`)
-      .set(as('a.owner'))
-      .send({
-        name: 'Menü TV',
-        mode: 'menu_board',
-        categoryIds: [ids.cat],
-        message: 'Hoş geldiniz',
-      })
-      .expect(201);
-    await request(server).get(`${API}/branches/${branch}/displays`).set(as('b.owner')).expect(404);
-
-    const o1 = await sell(ids.latte!);
-    const o2 = await sell(ids.latte!);
-    await db.order.update({ where: { id: o2.id }, data: { status: 'ready', readyAt: new Date() } });
-    await db.order.update({ where: { id: o1.id }, data: { status: 'preparing' } });
-
-    const pub = await request(server).get(`${API}/public/displays/${board.body.token}`).expect(200);
-    expect(pub.body.mode).toBe('order_status');
-    expect(pub.body.ready.map((o: { number: number }) => o.number)).toContain(o2.orderNumber);
-    expect(pub.body.preparing.map((o: { number: number }) => o.number)).toContain(o1.orderNumber);
-    expect(JSON.stringify(pub.body)).not.toContain('Latte'); // numbers only
-
-    const mtv = await request(server)
-      .get(`${API}/public/displays/${menuTv.body.token}`)
-      .expect(200);
-    expect(mtv.body).toMatchObject({ mode: 'menu_board', message: 'Hoş geldiniz' });
-    expect(mtv.body.categories[0].items.map((i: { name: string }) => i.name).sort()).toEqual([
-      'Latte',
-      'Çay',
-    ]);
-
-    const rotated = await request(server)
-      .post(`${API}/branches/${branch}/displays/${board.body.id}/rotate`)
-      .set(as('a.owner'))
-      .expect(200);
-    await request(server).get(`${API}/public/displays/${board.body.token}`).expect(404);
-    await request(server).get(`${API}/public/displays/${rotated.body.token}`).expect(200);
-    await request(server)
-      .patch(`${API}/branches/${branch}/displays/${menuTv.body.id}`)
-      .set(as('a.owner'))
-      .send({ name: 'Menü TV', mode: 'menu_board', isActive: false })
-      .expect(200);
-    await request(server).get(`${API}/public/displays/${menuTv.body.token}`).expect(404);
   });
 });

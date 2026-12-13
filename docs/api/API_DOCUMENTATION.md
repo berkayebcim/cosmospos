@@ -30,7 +30,7 @@ Tüm hatalar aynı biçimdedir (`packages/types/src/api.ts` → `ApiErrorBody`):
 
 ## Kimlik doğrulama akışı
 
-1. `POST /auth/login` → `{ status: "authenticated", accessToken, expiresIn }` + `orb_rt` refresh cookie; ya da 2FA gerekiyorsa `{ status: "mfa_required" | "mfa_enrollment_required", challengeToken }` (5 dk, 5 deneme).
+1. `POST /auth/login` (`portal`: `management` varsayılan, `waiter` garson girişi, `kitchen` mutfak girişi; garson/mutfak hesabı yönetim girişine alınmaz, garson/mutfak oturumunun yetkileri yalnız o ekranınkilerle sınırlanır) → `{ status: "authenticated", accessToken, expiresIn }` + `orb_rt` refresh cookie; ya da 2FA gerekiyorsa `{ status: "mfa_required" | "mfa_enrollment_required", challengeToken }` (5 dk, 5 deneme).
 2. `mfa_required` → `POST /auth/mfa/verify` (`code` veya `recoveryCode`). `mfa_enrollment_required` (platform yöneticisi, ilk giriş) → `POST /auth/mfa/enroll/start` → QR/anahtar → `POST /auth/mfa/enroll/confirm` → oturum + 10 kurtarma kodu (bir kez gösterilir).
 3. Access token süresi dolunca `POST /auth/refresh` (cookie + `X-Requested-With: cosmospos` başlığı, `credentials: include`). Her çağrı refresh token'ı döndürür.
 4. `POST /auth/logout` (cookie) / `POST /auth/logout-all` (bearer).
@@ -48,20 +48,20 @@ Web ve API aynı **site** altında olmalıdır (ör. `app.ornek.com` + `api.orne
 
 ### Kimlik (`/auth`)
 
-| Yöntem       | Yol                                                          | Yetki                         | Açıklama                                                    |
-| ------------ | ------------------------------------------------------------ | ----------------------------- | ----------------------------------------------------------- |
-| POST         | `/auth/login`                                                | 🔓 (hesap+IP 10/dk, IP 30/dk) | E-posta + parola                                            |
-| POST         | `/auth/mfa/verify`                                           | 🔓                            | 2FA kodu veya kurtarma kodu ile girişi tamamlar             |
-| POST         | `/auth/mfa/enroll/start`, `/auth/mfa/enroll/confirm`         | 🔓 (challenge)                | Zorunlu 2FA kurulumu                                        |
-| POST         | `/auth/refresh`                                              | 🔓 cookie + CSRF başlığı      | Yeni access token, refresh rotasyonu                        |
-| POST         | `/auth/logout`                                               | 🔓 cookie + CSRF başlığı      | Bu oturumu kapatır                                          |
-| POST         | `/auth/logout-all`                                           | oturum                        | Tüm oturumları kapatır                                      |
-| GET          | `/auth/me`                                                   | oturum                        | Kullanıcı, kiracı, izinler, şube kapsamı, rol atamaları     |
-| GET / DELETE | `/auth/sessions`, `/auth/sessions/:id`                       | oturum                        | Açık oturumlar / birini sonlandır                           |
-| POST         | `/auth/password/change`                                      | oturum                        | Mevcut parola ile değiştirir; diğer oturumları kapatır      |
-| POST         | `/auth/mfa/setup`, `/auth/mfa/activate`, `/auth/mfa/disable` | oturum                        | İsteğe bağlı 2FA (platform yöneticisi kapatamaz)            |
-| POST         | `/auth/invitations/inspect`, `/auth/invitations/accept`      | 🔓 token                      | Davet bilgisi / parola belirleyip hesabı etkinleştirir      |
-| POST         | `/auth/password/reset`                                       | 🔓 token                      | Sıfırlama bağlantısıyla yeni parola; tüm oturumları kapatır |
+| Yöntem       | Yol                                                          | Yetki                         | Açıklama                                                        |
+| ------------ | ------------------------------------------------------------ | ----------------------------- | --------------------------------------------------------------- |
+| POST         | `/auth/login`                                                | 🔓 (hesap+IP 10/dk, IP 30/dk) | E-posta + parola + `portal` (`management`, `waiter`, `kitchen`) |
+| POST         | `/auth/mfa/verify`                                           | 🔓                            | 2FA kodu veya kurtarma kodu ile girişi tamamlar                 |
+| POST         | `/auth/mfa/enroll/start`, `/auth/mfa/enroll/confirm`         | 🔓 (challenge)                | Zorunlu 2FA kurulumu                                            |
+| POST         | `/auth/refresh`                                              | 🔓 cookie + CSRF başlığı      | Yeni access token, refresh rotasyonu                            |
+| POST         | `/auth/logout`                                               | 🔓 cookie + CSRF başlığı      | Bu oturumu kapatır                                              |
+| POST         | `/auth/logout-all`                                           | oturum                        | Tüm oturumları kapatır                                          |
+| GET          | `/auth/me`                                                   | oturum                        | Kullanıcı, kiracı, izinler, şube kapsamı, rol atamaları         |
+| GET / DELETE | `/auth/sessions`, `/auth/sessions/:id`                       | oturum                        | Açık oturumlar / birini sonlandır                               |
+| POST         | `/auth/password/change`                                      | oturum                        | Mevcut parola ile değiştirir; diğer oturumları kapatır          |
+| POST         | `/auth/mfa/setup`, `/auth/mfa/activate`, `/auth/mfa/disable` | oturum                        | İsteğe bağlı 2FA (platform yöneticisi kapatamaz)                |
+| POST         | `/auth/invitations/inspect`, `/auth/invitations/accept`      | 🔓 token                      | Davet bilgisi / parola belirleyip hesabı etkinleştirir          |
+| POST         | `/auth/password/reset`                                       | 🔓 token                      | Sıfırlama bağlantısıyla yeni parola; tüm oturumları kapatır     |
 
 ### İşletme yönetimi
 
@@ -218,14 +218,14 @@ Tüm yazma işlemleri denetim kaydına yazılır. Adisyon ödenip masadaki tüm 
 
 ### Garson ve servis (Faz 8)
 
-| Yöntem | Yol                              | İzin                          | Açıklama                                                                                                                                              |
-| ------ | -------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/branches/:branchId/service`    | `service.view` (şube kapsamı) | Masalar (durum, açık oturum, sipariş sayısı, hesap tutarı, hazır ürün ve çağrı sayısı), servis bekleyen ürünler, açık çağrılar                        |
-| GET    | `/branches/:branchId/order-menu` | `order.create` (o şube)       | Garson/kasa için şube menüsü (şube fiyatı, varyant, ekstra, çıkarılabilir malzeme); QR menüyle aynı yapı, masa bilgisi yok                            |
-| POST   | `/service/deliveries/actions`    | `service.process`             | `{action: "pickup"\|"serve", ids}` (en fazla 50). Hepsi aynı adıma uygun olmalı, yoksa toplu işlem 409 ile reddedilir; sipariş ve masa durumu ilerler |
-| POST   | `/service/calls/:id/actions`     | `service.process`             | `{action: "acknowledge"\|"resolve"}`; tekrar 409                                                                                                      |
-| POST   | `/public/qr/:token/calls`        | herkese açık, IP başına 6/dk  | `{guestKey, reason: "waiter"\|"bill"\|"other", note?}`. Aynı masa ve nedenle açık çağrı varsa yenisi açılmaz, mevcut döner                            |
-| GET    | `/public/qr/:token/calls`        | herkese açık, IP başına 60/dk | Masanın açık çağrıları (personel adı içermez)                                                                                                         |
+| Yöntem | Yol                              | İzin                          | Açıklama                                                                                                                                                                                                          |
+| ------ | -------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/branches/:branchId/service`    | `service.view` (şube kapsamı) | Masalar (durum, açık oturum, sipariş sayısı, hesap tutarı, hazır ürün ve çağrı sayısı), servis bekleyen ürünler, açık çağrılar                                                                                    |
+| GET    | `/branches/:branchId/order-menu` | `order.create` (o şube)       | Garson/kasa için şube menüsü (şube fiyatı, varyant, ekstra, çıkarılabilir malzeme); QR menüyle aynı yapı, masa bilgisi yok                                                                                        |
+| POST   | `/service/deliveries/actions`    | `service.process`             | `{action: "pickup"\|"serve", ids}` (en fazla 50). Hepsi aynı adıma uygun olmalı, yoksa toplu işlem 409 ile reddedilir; sipariş ve masa durumu ilerler                                                             |
+| POST   | `/service/calls/:id/actions`     | `service.process`             | `{action: "acknowledge"\|"resolve"}`; tekrar 409                                                                                                                                                                  |
+| POST   | `/public/qr/:token/calls`        | herkese açık, IP başına 6/dk  | `{guestKey, reason: "waiter"\|"bill"\|"pay_card"\|"pay_cash"\|"other", note?}`; `pay_card` garsondan POS cihazı, `pay_cash` nakit ödeme ister. Aynı masa ve nedenle açık çağrı varsa yenisi açılmaz, mevcut döner |
+| GET    | `/public/qr/:token/calls`        | herkese açık, IP başına 60/dk | Masanın açık çağrıları (personel adı içermez)                                                                                                                                                                     |
 
 ### Mutfak — KDS (Faz 7)
 
@@ -262,16 +262,13 @@ Sipariş kalemi doğrulaması: ürün aktif, kategorisi görünür ve şubede sa
 | GET    | `/platform/demo-requests`     | `platform.tenants.manage` | `?status=&page=&pageSize=`                                                                                                   |
 | PATCH  | `/platform/demo-requests/:id` | `platform.tenants.manage` | `{status}`; denetim kaydı                                                                                                    |
 
-### Kampanyalar ve salon ekranları
+### Kampanyalar
 
-| Yöntem           | Yol                                       | İzin                     | Açıklama                                                                                                                                   |
-| ---------------- | ----------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| GET              | `/campaigns`                              | `menu.view`              | Kampanyalar; `activeNow` şube saatine göre                                                                                                 |
-| POST, PUT        | `/campaigns`, `/campaigns/:id`            | `product.edit` (işletme) | `kind`: `percent` (1–90) veya `fixed_price` (yalnız seçeneksiz ürün); gün, saat, tarih, şube. En düşük fiyat geçerli, ekstralar indirimsiz |
-| GET, POST, PATCH | `/branches/:branchId/displays`, `/:id`    | `qr.manage` (şube)       | Salon ekranı: `order_status` veya `menu_board`                                                                                             |
-| POST             | `/branches/:branchId/displays/:id/rotate` | `qr.manage` (şube)       | Eski bağlantıyı iptal eder                                                                                                                 |
-| GET              | `/public/displays/:token`                 | herkese açık, IP 60/dk   | Yalnız sipariş numaraları veya menü; geçersiz/kapalı 404                                                                                   |
-| POST             | `/checks/:id/customer`                    | `payment.collect`        | `{customerId}` veya `null`; açık adisyonun siparişlerini müşteriye bağlar                                                                  |
+| Yöntem    | Yol                            | İzin                     | Açıklama                                                                                                                                   |
+| --------- | ------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET       | `/campaigns`                   | `menu.view`              | Kampanyalar; `activeNow` şube saatine göre                                                                                                 |
+| POST, PUT | `/campaigns`, `/campaigns/:id` | `product.edit` (işletme) | `kind`: `percent` (1–90) veya `fixed_price` (yalnız seçeneksiz ürün); gün, saat, tarih, şube. En düşük fiyat geçerli, ekstralar indirimsiz |
+| POST      | `/checks/:id/customer`         | `payment.collect`        | `{customerId}` veya `null`; açık adisyonun siparişlerini müşteriye bağlar                                                                  |
 
 `GET /customers/:id` yanıtında `stats`, `GET /reports/financial` yanıtında `byStaff` bulunur.
 

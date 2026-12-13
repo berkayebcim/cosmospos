@@ -14,7 +14,7 @@ Para hiçbir zaman Galaxy's Code hesabından geçmez: her restoran kendi sağlay
 ## Restoran nasıl kurar
 
 1. iyzico veya PayTR ile üye işyeri sözleşmesi yapar (CosmosPos bunu restoran adına yapamaz).
-2. Panelde **Ayarlar → Online ödeme** ekranına sağlayıcının verdiği anahtarları girer:
+2. Panelde **Entegrasyonlar → Online ödeme** ekranına sağlayıcının verdiği anahtarları girer:
    - iyzico: API anahtarı, gizli anahtar, ortam (sandbox/canlı).
    - PayTR: Mağaza no (merchant_id), merchant_key, merchant_salt, test modu.
 3. **Bağlantıyı sına** düğmesi 1 TL'lik bir ödeme sayfası açtırarak anahtarları doğrular (para çekilmez). Test geçmeden hesap etkinleştirilemez.

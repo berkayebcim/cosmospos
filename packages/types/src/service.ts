@@ -4,7 +4,8 @@ import type { PublicMenu } from './tables';
 /** Branch menu for staff taking orders: same shape as the QR menu, no table. */
 export type StaffMenu = Omit<PublicMenu, 'table'>;
 
-export type WaiterCallReason = 'waiter' | 'bill' | 'other';
+/** pay_card: bring the card terminal to the table; pay_cash: the guest pays in cash. */
+export type WaiterCallReason = 'waiter' | 'bill' | 'pay_card' | 'pay_cash' | 'other';
 export type WaiterCallStatus = 'open' | 'acknowledged' | 'resolved' | 'cancelled';
 export type DeliveryStatus = 'ready' | 'picked_up' | 'served';
 

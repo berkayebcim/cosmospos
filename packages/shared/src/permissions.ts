@@ -205,3 +205,53 @@ export const SYSTEM_ROLES: readonly SystemRoleDefinition[] = [
     ],
   },
 ];
+
+// ------------------------------------------------------------ staff portals ---
+
+/** Where a session was opened: the management panel or a staff-only screen. */
+export type StaffPortal = 'management' | 'waiter' | 'kitchen';
+export const STAFF_PORTALS: readonly StaffPortal[] = ['management', 'waiter', 'kitchen'];
+
+/**
+ * Permissions a waiter or kitchen session may use. A session opened from a
+ * staff login is limited to these even when the account holds more, so a
+ * shared tablet in the kitchen can never reach the cash desk or reports.
+ */
+export const PORTAL_PERMISSIONS: Readonly<Record<'waiter' | 'kitchen', readonly string[]>> = {
+  waiter: [
+    'menu.view',
+    'table.view',
+    'order.view',
+    'order.create',
+    'order.update',
+    'service.view',
+    'service.process',
+    'check.view',
+    'notification.view',
+  ],
+  kitchen: [
+    'menu.view',
+    'order.view',
+    'kitchen.view',
+    'kitchen.process',
+    'stock.view',
+    'notification.view',
+  ],
+};
+
+/** The permission an account needs to sign in to a staff portal. */
+export const PORTAL_ENTRY_PERMISSION: Readonly<Record<'waiter' | 'kitchen', string>> = {
+  waiter: 'service.view',
+  kitchen: 'kitchen.view',
+};
+
+/** Accounts whose permissions all belong to staff portals use those logins, not the panel. */
+export function isStaffOnly(permissions: Iterable<string>): boolean {
+  const staff = new Set([...PORTAL_PERMISSIONS.waiter, ...PORTAL_PERMISSIONS.kitchen]);
+  let any = false;
+  for (const p of permissions) {
+    any = true;
+    if (!staff.has(p)) return false;
+  }
+  return any;
+}

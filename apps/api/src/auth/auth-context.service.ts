@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PERMISSIONS } from '@cosmospos/shared';
+import { PERMISSIONS, PORTAL_PERMISSIONS, type StaffPortal } from '@cosmospos/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ALL_BRANCHES, type AuthContext } from './auth-context.js';
 import type { AccessTokenClaims } from './access-token.service.js';
@@ -25,6 +25,7 @@ export class AuthContextService {
           userId: true,
           revokedAt: true,
           expiresAt: true,
+          portal: true,
           user: {
             select: {
               id: true,
@@ -65,6 +66,11 @@ export class AuthContextService {
       }
     }
 
+    const portal = (
+      ['waiter', 'kitchen'].includes(session.portal) ? session.portal : 'management'
+    ) as StaffPortal;
+    // A waiter or kitchen session never holds more than its screen needs.
+    const allowed = portal === 'management' ? null : new Set(PORTAL_PERMISSIONS[portal]);
     const branchPermissions = new Map<string, Set<string>>();
     const permissions = new Set<string>();
     for (const assignment of user.userRoles) {
@@ -76,6 +82,7 @@ export class AuthContextService {
         const perm = rp.permission.key;
         // Platform permissions only ever apply to platform users (tenant_id NULL).
         if (PLATFORM_PERMISSIONS.has(perm) !== (user.tenantId === null)) continue;
+        if (allowed && !allowed.has(perm)) continue;
         set.add(perm);
         permissions.add(perm);
       }
@@ -87,6 +94,7 @@ export class AuthContextService {
       email: user.email,
       tenantId: user.tenantId,
       sessionId: claims.sessionId,
+      portal,
       isPlatformAdmin: user.tenantId === null,
       permissions,
       branchPermissions,

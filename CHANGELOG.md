@@ -4,6 +4,19 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Entegrasyonlar, ayrı personel girişleri ve yeni QR menü (2026-12-13)
+
+#### Eklendi
+
+- **Entegrasyonlar modülü:** yemek platformu bağlantıları (Trendyol Yemek, Getir Yemek, Yemeksepeti; anahtarlar, bağlantı testi, ürün eşleştirme) ve online ödeme (iyzico, PayTR) tek yerde, `/app/integrations`. Online Siparişler artık yalnız bağlı platformlardan gelen siparişleri takip eder.
+- **Ayrı girişler:** yönetim `/login`, garson `/garson/giris`, mutfak `/mutfak/giris`. Garson ve mutfak hesapları yönetim paneline giremez; garson oturumu yalnız garson ekranını, mutfak oturumu yalnız mutfak ekranını görür (yetkiler sunucuda giriş türüyle kesişir, yenilemede korunur).
+- **QR menüde Hesap ve Ödeme adımı:** "Garson Çağır" ve "Hesap ve Ödeme" düğmeleri; ödeme seçenekleri "Online Öde" (iyzico/PayTR açıksa), "Masada Kartla Öde" (garson POS cihazıyla gelir), "Nakit Öde" ve "Fişi getirin". Masada ödeme istekleri garson ekranına çağrı olarak düşer. Online ödeme açık değilse düğme gösterilir ama kullanılamaz ve nedeni yazılır.
+- QR menü yeni tasarım: restoran ve kafelere uygun sıcak tema (fildişi, espresso, bakır), serif başlıklar, ürün kartlarında büyük görsel.
+
+#### Kaldırıldı
+
+- **Salon Ekranları** (sipariş takip ve dijital menü TV'leri, `/ekran/:token`) hizmetten tamamen kalktı; `display_screens` tablosu migration ile silindi.
+
 ### Online ödeme, yemek platformları ve e-posta (2026-12-12)
 
 #### Eklendi

@@ -24,29 +24,29 @@ Entegrasyon kurulumu **yıkıcı değildir**: `prisma migrate deploy` + idempote
 ## Faz 14: kabul, güvenlik ve yük
 
 ```powershell
-npm run test:e2e                         # 27 kabul testi (derler, test veritabanı, :3100 / :4100)
+npm run test:e2e                         # 28 kabul testi (derler, test veritabanı, :3100 / :4100)
 npm run test:load -w @cosmospos/api       # yük testi (önce npm run build)
 ```
 
-| Paket                                                 | Test | Kapsadığı                                                                                                                                                                                                          |
-| ----------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/web/e2e/acceptance.spec.ts`                     | 26   | 20 kabul akışı (17: sağlayıcı yokken online ödemenin sunulmaması), garson siparişi, hızlı satış, salon ekranı, kampanya, yetkisiz ekran, tema geçişi, tüm panel ekranları; her adımda betik ve CSP hatası denetimi |
-| `@cosmospos/api` — `security.int-spec.ts`             | 7    | Tüm uçlarda yetki taraması, RLS, masa bazlı limit, başlıklar, personelin kendi şubesi                                                                                                                              |
-| `@cosmospos/api` — `orders.int-spec.ts`               | +1   | Aynı masadan eşzamanlı siparişler                                                                                                                                                                                  |
-| `@cosmospos/api` — `error-reporting.spec.ts`          | 1    | Hata bildiriminde kişisel veri olmaması                                                                                                                                                                            |
-| `@cosmospos/validation` — `password-strength.test.ts` | 14   | Kolay şifreler                                                                                                                                                                                                     |
-| `@cosmospos/web` — `csp.test.ts`                      | 2    | İçerik güvenlik politikası                                                                                                                                                                                         |
+| Paket                                                 | Test | Kapsadığı                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/e2e/acceptance.spec.ts`                     | 27   | 20 kabul akışı (17: sağlayıcı yokken online ödemenin sunulmaması), ayrı garson/mutfak girişi, QR menüde hesap ve ödeme adımı, garson siparişi, hızlı satış, kampanya, yetkisiz ekran, tema geçişi, tüm panel ekranları; her adımda betik ve CSP hatası denetimi |
+| `@cosmospos/api` — `security.int-spec.ts`             | 7    | Tüm uçlarda yetki taraması, RLS, masa bazlı limit, başlıklar, personelin kendi şubesi                                                                                                                                                                           |
+| `@cosmospos/api` — `orders.int-spec.ts`               | +1   | Aynı masadan eşzamanlı siparişler                                                                                                                                                                                                                               |
+| `@cosmospos/api` — `error-reporting.spec.ts`          | 1    | Hata bildiriminde kişisel veri olmaması                                                                                                                                                                                                                         |
+| `@cosmospos/validation` — `password-strength.test.ts` | 14   | Kolay şifreler                                                                                                                                                                                                                                                  |
+| `@cosmospos/web` — `csp.test.ts`                      | 2    | İçerik güvenlik politikası                                                                                                                                                                                                                                      |
 
 Yük sonucu (geliştirme bilgisayarı, 150 misafir, 30 masa, tek IP): 56 istek/sn, sipariş p95 38 ms, menü p95 19 ms, hata %0,30 (masa limiti). 400 misafirde IP limiti devreye girer.
 
 ## İkinci rakip incelemesi eklemeleri (+11 test, toplam 257)
 
-| Paket                                                       | Test | Kapsadığı                                                                                                           |
-| ----------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------- |
-| `@cosmospos/api` birim — `campaign-pricing.spec.ts`         | 5    | Şube saati, gün/saat/tarih penceresi, gece yarısını aşan aralık, en düşük fiyat, seçenekli ürün                     |
-| `@cosmospos/api` entegrasyon — `promotions.int-spec.ts`     | 3    | Kampanya yetki ve doğrulama, sipariş ve menü fiyatı, salon ekranı bağlantısı (yenileme, kapatma, kiracı izolasyonu) |
-| `@cosmospos/api` entegrasyon — `customer-staff.int-spec.ts` | 2    | Adisyona müşteri bağlama/çıkarma, ziyaret istatistiği, personel raporu                                              |
-| `@cosmospos/web` — `cart.test.ts`                           | 1    | Sepet fiyatının güncel menüyü izlemesi                                                                              |
+| Paket                                                       | Test | Kapsadığı                                                                                       |
+| ----------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------- |
+| `@cosmospos/api` birim — `campaign-pricing.spec.ts`         | 5    | Şube saati, gün/saat/tarih penceresi, gece yarısını aşan aralık, en düşük fiyat, seçenekli ürün |
+| `@cosmospos/api` entegrasyon — `promotions.int-spec.ts`     | 2    | Kampanya yetki ve doğrulama, sipariş ve menü fiyatı                                             |
+| `@cosmospos/api` entegrasyon — `customer-staff.int-spec.ts` | 2    | Adisyona müşteri bağlama/çıkarma, ziyaret istatistiği, personel raporu                          |
+| `@cosmospos/web` — `cart.test.ts`                           | 1    | Sepet fiyatının güncel menüyü izlemesi                                                          |
 
 ## Rakip incelemesi eklemeleri (+13 test, toplam 246)
 
@@ -166,3 +166,10 @@ Canlı uçtan uca (tarayıcı): davet bağlantısı → parola belirleme → gir
 ## Kabul senaryoları
 
 PRD'deki 20 kabul akışı, ilgili fazlarda entegrasyon + E2E testleriyle eklenir ve Faz 14'te tamamı birlikte koşulur.
+
+## Ayrı personel girişleri ve QR ödeme adımı (2026-12-13)
+
+| Paket                                                      | Test | Kapsadığı                                                                                                                                      |
+| ---------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@cosmospos/api` entegrasyon — `staff-portals.int-spec.ts` | 5    | Garson/mutfak hesabının yönetim girişine alınmaması, giriş türüne göre yetki kesişimi, şifre doğrulanmadan bilgi sızmaması, yenilemede korunma |
+| `@cosmospos/api` entegrasyon — `payments.int-spec.ts`      | 16   | Online ödeme kapalıyken de açık hesabın misafire gösterilmesi                                                                                  |

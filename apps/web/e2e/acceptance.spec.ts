@@ -53,8 +53,9 @@ function totp(secret: string): string {
   return String((h.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
-async function signIn(page: Page, email: string) {
-  await page.goto('/login');
+/** Management, waiter and kitchen staff each have their own login page. */
+async function signIn(page: Page, email: string, path = '/login') {
+  await page.goto(path);
   await page.getByLabel('E-posta').fill(email);
   await page.getByLabel('Şifre', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Giriş yap' }).click();
@@ -228,12 +229,14 @@ test('hazırlık: menü ve personel', async ({ browser }) => {
     staff[key] = email;
   }
   kitchen = await newScreen(browser);
-  await signIn(kitchen, staff.kitchen_staff!);
+  await signIn(kitchen, staff.kitchen_staff!, '/mutfak/giris');
   waiter = await newScreen(browser, { width: 390, height: 844 });
-  await signIn(waiter, staff.waiter!);
+  await signIn(waiter, staff.waiter!, '/garson/giris');
   cashier = await newScreen(browser);
   await signIn(cashier, staff.cashier!);
-  for (const p of [kitchen, waiter, cashier]) await expect(p).toHaveURL(/\/app/);
+  await expect(kitchen).toHaveURL(/\/mutfak$/);
+  await expect(waiter).toHaveURL(/\/garson$/);
+  await expect(cashier).toHaveURL(/\/app/);
 });
 
 test('5. QR menüye erişim', async ({ browser }) => {
@@ -264,7 +267,7 @@ test('8. Sipariş oluşturma', async () => {
 });
 
 test('9. Mutfak sipariş kabulü', async () => {
-  await kitchen.goto('/app/kitchen');
+  await kitchen.goto('/mutfak');
   await kitchen.getByRole('button', { name: 'Onayla' }).click();
   await expect(kitchen.getByRole('article')).toContainText('Köfte');
 });
@@ -282,7 +285,7 @@ test('11. Hazır durumu', async () => {
 });
 
 test('12. Garson teslim alması', async () => {
-  await waiter.goto('/app/waiters');
+  await waiter.goto('/garson');
   await waiter.getByRole('tab', { name: /Hazır ürünler/ }).click();
   await waiter.getByRole('button', { name: 'Teslim al' }).click();
   await expect(waiter.getByText('Teslim alındı', { exact: true })).toBeVisible();
@@ -291,6 +294,27 @@ test('12. Garson teslim alması', async () => {
 test('13. Masaya servis', async () => {
   await waiter.getByRole('button', { name: 'Servis et', exact: true }).click();
   await expect(waiter.getByText('Servis bekleyen ürün yok')).toBeVisible();
+});
+
+test('ek: QR menüde hesap ve ödeme adımı', async () => {
+  await guest.keyboard.press('Escape');
+  await guest
+    .getByRole('button', { name: /Hesap ve Ödeme/ })
+    .first()
+    .click();
+  const sheet = guest.getByRole('dialog');
+  await expect(sheet.getByRole('heading', { name: 'Hesap ve Ödeme' })).toBeVisible();
+  await expect(sheet).toContainText('₺300,00');
+  // No merchant account yet: online payment is shown but honestly unavailable.
+  await expect(sheet.getByRole('button', { name: /Online Öde/ })).toBeDisabled();
+  await expect(sheet).toContainText('henüz online ödeme almıyor');
+  await sheet.getByRole('button', { name: /Masada Kartla Öde/ }).click();
+  await expect(sheet.getByRole('button', { name: /POS cihazı istendi/ })).toBeDisabled();
+  await guest.keyboard.press('Escape');
+
+  await waiter.goto('/garson');
+  await waiter.getByRole('tab', { name: /Çağrılar/ }).click();
+  await expect(waiter.getByText('Masada kartla ödeyecek').first()).toBeVisible();
 });
 
 test('14. Kasa adisyonu', async () => {
@@ -319,7 +343,14 @@ test('16. Kart tahsilat kaydı', async () => {
 test('17. Online ödeme: sağlayıcı seçilmeden sunulmaz', async () => {
   await guest.goto(qrUrl);
   await expect(guest.getByRole('heading', { name: restaurant })).toBeVisible();
-  await expect(guest.getByText(/online öde|kartla öde/i)).toHaveCount(0);
+  await guest
+    .getByRole('button', { name: /Hesap ve Ödeme/ })
+    .first()
+    .click();
+  await expect(
+    guest.getByRole('dialog').getByRole('button', { name: /Online Öde/ }),
+  ).toBeDisabled();
+  await guest.keyboard.press('Escape');
 });
 
 test('19. İade', async () => {
@@ -356,13 +387,13 @@ test('20. Raporlama', async () => {
 });
 
 test('ek: garson siparişi mutfağa düşer', async () => {
-  await waiter.goto('/app/waiters');
+  await waiter.goto('/garson');
   await waiter.getByRole('button', { name: /^Masa 1/ }).click();
   await waiter.getByRole('button', { name: 'Sipariş al' }).click();
   await waiter.getByRole('button', { name: 'Köfte ekle' }).click();
   await waiter.getByRole('button', { name: /Siparişi gözden geçir/ }).click();
   await waiter.getByRole('button', { name: /Siparişi gönder/ }).click();
-  await kitchen.goto('/app/kitchen');
+  await kitchen.goto('/mutfak');
   await expect(kitchen.getByRole('article').filter({ hasText: 'Masa 1' })).toContainText('Köfte');
 });
 
@@ -376,22 +407,11 @@ test('ek: kasada masasız hızlı satış', async () => {
   await expect(cashier.getByText(/^(Ödendi|Adisyon kapandı)$/).first()).toBeVisible();
 });
 
-test('ek: salon ekranı yalnız sipariş numarası gösterir', async ({ browser }) => {
-  const screen = await call<{ token?: string; url?: string }>(
-    'POST',
-    `/branches/${branchId}/displays`,
-    { name: 'Salon', mode: 'order_status', isActive: true, slideSeconds: 10, categoryIds: [] },
-  );
-  const token = screen.token ?? screen.url!.split('/').pop();
-  const tv = await newScreen(browser, { width: 1920, height: 1080 });
-  await tv.goto(`/ekran/${token}`);
-  await expect(tv.getByText('Hazırlanıyor').first()).toBeVisible();
-  await expect(tv.getByText('Köfte')).toHaveCount(0);
-});
-
 test('ek: garson mali raporu göremez', async () => {
+  // A waiter session never opens the management panel; it is sent back to its own screen.
   await waiter.goto('/app/reports');
-  await expect(waiter.getByText('Bu sayfayı görüntüleme yetkiniz yok')).toBeVisible();
+  await expect(waiter).toHaveURL(/\/garson$/);
+  await expect(waiter.getByText(/Gelir|Ciro/)).toHaveCount(0);
 });
 
 test('ek: kampanya QR menü fiyatına yansır', async () => {
@@ -420,7 +440,6 @@ test('ek: müşteri kartı ekranları, kampanya ve stok ekranları hatasız aç�
     '/app/orders',
     '/app/customers',
     '/app/campaigns',
-    '/app/displays',
     '/app/stock',
     '/app/recipes',
     '/app/expenses',

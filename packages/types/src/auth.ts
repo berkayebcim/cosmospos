@@ -50,6 +50,8 @@ export interface MeResponse {
   };
   tenant: { id: string; name: string; slug: string; status: string; isDemo: boolean } | null;
   isPlatformAdmin: boolean;
+  /** Login the session came from; waiter and kitchen sessions see only their screen. */
+  portal: 'management' | 'waiter' | 'kitchen';
   /** Union of permission keys across all assignments. */
   permissions: string[];
   /** 'all' when at least one role applies tenant-wide. */

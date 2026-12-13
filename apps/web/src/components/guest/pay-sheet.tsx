@@ -169,7 +169,7 @@ export function PaySheet({
         }}
       >
         <div>
-          <h2 id="pay-title" className="pr-10 text-xl font-semibold">
+          <h2 id="pay-title" className="guest-display pr-10 text-[26px] font-semibold">
             Kartla öde
           </h2>
           <p className="mt-1 text-sm text-muted">
