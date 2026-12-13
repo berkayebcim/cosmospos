@@ -1,6 +1,7 @@
 import type { PaymentStatusView } from './pos';
 
-export type PaymentProviderKey = 'iyzico' | 'paytr';
+/** Providers CosmosPos can take guest card payments through. */
+export type PaymentProviderKey = 'iyzico' | 'paytr' | 'sipay' | 'garanti';
 
 export interface PaymentAccountView {
   provider: PaymentProviderKey;
@@ -13,8 +14,8 @@ export interface PaymentAccountView {
 
 export interface PaymentSettingsView {
   accounts: PaymentAccountView[];
-  /** Notification URL to enter in the provider's own merchant panel. */
-  notificationUrls: Record<PaymentProviderKey, string>;
+  /** Notification URL to enter in the provider's own merchant panel (only where one is needed). */
+  notificationUrls: Partial<Record<PaymentProviderKey, string>>;
   /** False while the API address is not HTTPS: providers cannot reach it. */
   publicUrlReady: boolean;
   /** Test keys may only take guest payments in a demo business. */
@@ -38,8 +39,15 @@ export interface GuestPaymentOptions {
 
 export interface GuestPaymentStarted {
   paymentId: string;
-  kind: 'redirect' | 'iframe';
+  /** form: the result page posts a signed form to the bank's own payment page. */
+  kind: 'redirect' | 'iframe' | 'form';
   url: string;
+}
+
+/** A signed form the guest's browser posts to a bank's hosted payment page. */
+export interface BankPaymentForm {
+  action: string;
+  fields: Record<string, string>;
 }
 
 /** Public payment result page (the unguessable payment id is the only key). */
@@ -53,5 +61,7 @@ export interface GuestPaymentStatus {
   sandbox: boolean;
   /** PayTR payment frame, only while the payment is pending. */
   frameUrl: string | null;
+  /** Bank payment page form, only while the guest has not been there yet. */
+  form: BankPaymentForm | null;
   failureReason: string | null;
 }

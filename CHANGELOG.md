@@ -4,6 +4,20 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Sanal POS: banka ve kuruluş seçimi, Garanti BBVA ve Sipay (2026-12-14)
+
+#### Eklendi
+
+- **Garanti BBVA sanal POS** (ortak ödeme sayfası, 3D Secure): misafir kartı Garanti'nin sayfasında girer. Sipariş SHA-512 ile imzalanır, banka dönüşü SHA-1 imzasıyla doğrulanır, sonuç gelmezse XML sipariş sorgusu sorulur, iade PROVRFN kullanıcısıyla bankaya gider. İmza kuralları Garanti'nin herkese açık test terminalinde doğrulandı.
+- **Sipay** (Sipay'in ödeme sayfası): sonuç her zaman `checkstatus` ile sorulur, Hash v2 (HMAC-SHA256) belgedeki örnek değerle doğrulandı; iade API'si.
+- Ortak altyapı: imzalı banka formu (`kind: form`), sağlayıcıya göre ortak dönüş adresi `/public/payments/:provider/return/:id` (POST ve GET), sağlayıcının kendi bağlantı testi (`verify`).
+- Veritabanı: `payment_accounts.provider` kısıtına `sipay` ve `garanti` eklendi.
+
+#### Değişti
+
+- **Entegrasyonlar → Online ödeme** ekranı **Bankalar** ve **Ödeme kuruluşları** olarak ikiye ayrıldı. Henüz bağlanamayan bankalar (NestPay altyapısındaki İş Bankası, Ziraat, Halkbank, Akbank, QNB, TEB, ING, Şekerbank, Anadolubank; VakıfBank, Yapı Kredi, Denizbank, katılım bankaları) ve kuruluşlar (Param, Moka United, Craftgate, Paynet, Lidio) "Hazırlanıyor" olarak, düğmesiz listelenir.
+- Ödeme sonuç sayfası (`/odeme/*`) bankanın sayfasına form gönderebilir (CSP `form-action https:` yalnızca bu sayfalarda).
+
 ### QR menü: bistro tasarımı (2026-12-13)
 
 #### Değişti

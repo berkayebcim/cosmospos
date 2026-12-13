@@ -12,15 +12,30 @@ export interface StartInput {
   description: string;
   buyer: { name: string; email: string; phone: string; ip: string };
   address: { line: string; city: string };
-  /** Browser returns here (iyzico: our API callback, PayTR: the result page). */
+  /** Browser returns here (our API return route, or the result page for PayTR). */
   returnUrl: string;
 }
 
-export interface StartResult {
-  kind: 'redirect' | 'iframe';
-  url: string;
-  /** Provider handle needed to ask for the result later (iyzico token). */
-  reference: string | null;
+export type StartResult =
+  | {
+      kind: 'redirect' | 'iframe';
+      url: string;
+      /** Provider handle needed to ask for the result later (iyzico token). */
+      reference: string | null;
+    }
+  | {
+      /** A signed form the guest's browser posts to the bank's hosted payment page. */
+      kind: 'form';
+      url: string;
+      fields: Record<string, string>;
+      reference: string | null;
+    };
+
+/** What we know about the payment when the provider's answer comes back. */
+export interface ReturnContext {
+  paymentId: string;
+  amountMinor: number;
+  currency: string;
 }
 
 export type ProviderResult =
@@ -49,11 +64,27 @@ export interface PaymentProvider {
     sandbox: boolean,
     input: StartInput,
   ): Promise<StartResult>;
+  /**
+   * Checks the keys against the provider without charging anyone. Defaults to opening a
+   * 1 TL payment page through start(); adapters whose start() never leaves this server
+   * (signed bank forms) must ask the provider themselves.
+   */
+  verify?(credentials: Record<string, string>, sandbox: boolean, input: StartInput): Promise<void>;
+  /**
+   * The browser came back from the provider with a posted result. Returns the outcome only
+   * when the provider signed it; null means "ask the provider" (query).
+   */
+  readReturn?(
+    credentials: Record<string, string>,
+    sandbox: boolean,
+    body: Record<string, unknown>,
+    ctx: ReturnContext,
+  ): ProviderResult | null;
   /** Authoritative result, asked server to server. */
   query(
     credentials: Record<string, string>,
     sandbox: boolean,
-    input: { paymentId: string; reference: string | null },
+    input: { paymentId: string; reference: string | null; amountMinor: number; currency: string },
   ): Promise<ProviderResult>;
   refund(
     credentials: Record<string, string>,
@@ -75,6 +106,10 @@ export const PAYMENT_ENDPOINTS = {
   iyzico: 'https://api.iyzipay.com',
   iyzicoSandbox: 'https://sandbox-api.iyzipay.com',
   paytr: 'https://www.paytr.com',
+  sipay: 'https://app.sipay.com.tr',
+  sipaySandbox: 'https://provisioning.sipay.com.tr',
+  garanti: 'https://sanalposprov.garanti.com.tr',
+  garantiTest: 'https://sanalposprovtest.garantibbva.com.tr',
 };
 
 const TIMEOUT_MS = 15_000;
@@ -104,6 +139,44 @@ export async function postToProvider(
   }
   throw new ProviderUnreachableError(`Ödeme kuruluşu beklenmeyen yanıt verdi (${res.status}).`);
 }
+
+/** Posts a form and returns the raw answer text (XML or HTML banks). */
+export async function postFormText(url: string, body: string): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.status >= 500) throw new Error(String(res.status));
+    return await res.text();
+  } catch (err) {
+    throw new ProviderUnreachableError(`Bankaya ulaşılamadı (${(err as Error).message}).`);
+  }
+}
+
+/** Text of the first <tag>…</tag> (no nesting, no attributes), XML entities decoded. */
+export function xmlValue(xml: string, path: string[]): string {
+  let scope = xml;
+  for (const tag of path) {
+    const m = new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(scope);
+    if (!m) return '';
+    scope = m[1]!;
+  }
+  return scope
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+    .trim();
+}
+
+export const xmlEscape = (v: string): string =>
+  v.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** 12345 → "123.45" */
 export const toDecimal = (minor: number): string =>

@@ -1,9 +1,9 @@
 'use client';
 
-import { CircleCheck, CircleX, Clock } from 'lucide-react';
+import { CircleCheck, CircleX, Clock, Lock } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import type { GuestPaymentStatus } from '@cosmospos/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { BankPaymentForm, GuestPaymentStatus } from '@cosmospos/types';
 import { apiBaseUrl } from '../../lib/api';
 import { formatMoney } from '../../lib/money';
 import { Spinner } from '../ui/spinner';
@@ -45,6 +45,10 @@ export function PaymentResult({ id }: { id: string }) {
     const timer = setInterval(() => void load(), 4000);
     return () => clearInterval(timer);
   }, [pending, load]);
+
+  if (data?.status === 'pending' && data.form) {
+    return <BankRedirect data={data} form={data.form} />;
+  }
 
   if (data?.status === 'pending' && data.frameUrl) {
     return (
@@ -123,6 +127,62 @@ export function PaymentResult({ id }: { id: string }) {
         >
           Menüye dön
         </Link>
+      ) : null}
+    </main>
+  );
+}
+
+/**
+ * Posts the signed order to the bank's own payment page. Sent automatically only right
+ * after "Kartla öde" (?git=1, removed at once), so the back button does not loop.
+ */
+function BankRedirect({ data, form }: { data: GuestPaymentStatus; form: BankPaymentForm }) {
+  const ref = useRef<HTMLFormElement>(null);
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('git') !== '1') return;
+    url.searchParams.delete('git');
+    window.history.replaceState(null, '', url.pathname + url.search);
+    setSending(true);
+    ref.current?.submit();
+  }, []);
+  // Back from the bank page restores this page from cache: let the guest go again.
+  useEffect(() => {
+    const reset = (e: PageTransitionEvent) => e.persisted && setSending(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-5 bg-background px-6 text-center">
+      <Lock className="size-12 text-primary" aria-hidden />
+      <div className="space-y-1">
+        <h1 className="text-xl font-semibold">Bankanın ödeme sayfası</h1>
+        <p className="text-sm text-muted">
+          {data.restaurant} · Adisyon #{data.checkNumber} ·{' '}
+          <span className="font-medium text-foreground tabular-nums">
+            {formatMoney(data.amountMinor, data.currency)}
+          </span>
+        </p>
+        <p className="text-sm text-muted">Kart bilginizi bankanın güvenli sayfasında girersiniz.</p>
+      </div>
+      <form ref={ref} method="post" action={form.action} onSubmit={() => setSending(true)}>
+        {Object.entries(form.fields).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+        <button
+          type="submit"
+          disabled={sending}
+          className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl bg-primary px-6 font-semibold text-primary-foreground disabled:cursor-wait disabled:opacity-70"
+        >
+          {sending ? <Spinner className="size-4" /> : null}
+          {sending ? 'Yönlendiriliyor…' : 'Ödeme sayfasına git'}
+        </button>
+      </form>
+      {data.sandbox ? (
+        <p className="rounded-xl bg-warning/15 px-3 py-2 text-xs">
+          Deneme ortamı: gerçek bir tahsilat yapılmaz.
+        </p>
       ) : null}
     </main>
   );

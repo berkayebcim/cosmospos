@@ -23,7 +23,8 @@ export function contentSecurityPolicy(
     ...(paymentFrame ? ['frame-src https:'] : []),
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    // The payment page posts a signed order to the bank's own payment page (Garanti etc.).
+    `form-action 'self'${paymentFrame ? ' https:' : ''}`,
     "frame-ancestors 'none'",
   ].join('; ');
 }

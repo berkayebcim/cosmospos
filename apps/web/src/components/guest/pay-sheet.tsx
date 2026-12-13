@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { GuestPaymentOptions, GuestPaymentStarted } from '@cosmospos/types';
 import { apiBaseUrl } from '../../lib/api';
 import { formatMoney, inputToMinor } from '../../lib/money';
+import { PAYMENT_PROVIDER_NAMES } from '../../lib/payment-providers';
 import { FormField, Input } from '../ui/form';
 import { guestKey } from './cart';
 import { Sheet } from './sheet';
@@ -113,7 +114,12 @@ export function PaySheet({
       }
       localStorage.setItem(PAY_RETURN_KEY, `/q/${encodeURIComponent(token)}`);
       // Stay busy: the page is leaving.
-      window.location.assign(body.kind === 'redirect' ? body.url : `/odeme/${body.paymentId}`);
+      // A bank form is posted from the result page (?git=1 sends the browser on once).
+      window.location.assign(
+        body.kind === 'redirect'
+          ? body.url
+          : `/odeme/${body.paymentId}${body.kind === 'form' ? '?git=1' : ''}`,
+      );
     } catch {
       setMessage('Bağlantı kurulamadı. Tekrar deneyin; iki kez ödeme alınmaz.');
       setBusy(false);
@@ -153,8 +159,9 @@ export function PaySheet({
           </button>
           <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
             <Lock className="size-3.5 shrink-0" aria-hidden />
-            Kart bilginizi {options.provider === 'paytr' ? 'PayTR' : 'iyzico'} güvenli sayfasında
-            girersiniz.
+            Kart bilginizi{' '}
+            {options.provider ? PAYMENT_PROVIDER_NAMES[options.provider] : 'ödeme kuruluşunun'}{' '}
+            güvenli sayfasında girersiniz.
           </p>
         </div>
       }

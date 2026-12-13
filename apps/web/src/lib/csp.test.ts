@@ -12,12 +12,13 @@ describe('contentSecurityPolicy', () => {
     expect(csp).not.toContain('unsafe-eval');
     expect(csp).toContain("frame-ancestors 'none'");
   });
-  it('lets only the payment page embed frames', () => {
+  it('lets only the payment page embed frames and post to a bank', () => {
     const base = { dev: false, apiUrl: undefined };
     expect(contentSecurityPolicy('abc', base)).not.toContain('frame-src');
-    expect(contentSecurityPolicy('abc', { ...base, paymentFrame: true })).toContain(
-      'frame-src https:;',
-    );
+    expect(contentSecurityPolicy('abc', base)).toContain("form-action 'self';");
+    const pay = contentSecurityPolicy('abc', { ...base, paymentFrame: true });
+    expect(pay).toContain('frame-src https:;');
+    expect(pay).toContain("form-action 'self' https:;");
   });
   it('ignores an invalid API address', () => {
     expect(contentSecurityPolicy('abc', { dev: false, apiUrl: 'x; script-src *' })).toContain(

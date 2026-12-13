@@ -1,7 +1,7 @@
 import type { Tx } from '../prisma/prisma.service.js';
 
 /** Payments whose money moves through a provider API (refunds must go back the same way). */
-export const CARD_PROVIDERS = ['iyzico', 'paytr'] as const;
+export const CARD_PROVIDERS = ['iyzico', 'paytr', 'sipay', 'garanti'] as const;
 export const isCardProvider = (p: string | null): p is (typeof CARD_PROVIDERS)[number] =>
   (CARD_PROVIDERS as readonly string[]).includes(p ?? '');
 

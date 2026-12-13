@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { idSchema } from './common';
 import { guestKeySchema } from './orders';
 
-export const PAYMENT_PROVIDERS = ['iyzico', 'paytr'] as const;
+export const PAYMENT_PROVIDERS = ['iyzico', 'paytr', 'sipay', 'garanti'] as const;
 
 const key = (min: number) =>
   z
@@ -23,6 +23,21 @@ export const PAYMENT_CREDENTIALS = {
     merchantKey: key(8),
     merchantSalt: key(8),
   }),
+  sipay: z.strictObject({ appId: key(8), appSecret: key(8), merchantKey: key(8) }),
+  garanti: z.strictObject({
+    terminalId: z
+      .string()
+      .trim()
+      .regex(/^\d{8}$/, 'Terminal no 8 rakamdır.'),
+    merchantId: z
+      .string()
+      .trim()
+      .regex(/^\d{5,12}$/, 'Üye işyeri no yalnızca rakamlardan oluşur.'),
+    provisionPassword: key(4),
+    storeKey: key(4),
+    /** PROVRFN password; refunds go back through the bank only when it is given. */
+    refundPassword: z.union([z.literal(''), key(4)]).default(''),
+  }),
 } as const;
 
 export const paymentAccountSaveSchema = z.discriminatedUnion('provider', [
@@ -35,6 +50,16 @@ export const paymentAccountSaveSchema = z.discriminatedUnion('provider', [
     provider: z.literal('paytr'),
     isSandbox: z.boolean(),
     credentials: PAYMENT_CREDENTIALS.paytr,
+  }),
+  z.object({
+    provider: z.literal('sipay'),
+    isSandbox: z.boolean(),
+    credentials: PAYMENT_CREDENTIALS.sipay,
+  }),
+  z.object({
+    provider: z.literal('garanti'),
+    isSandbox: z.boolean(),
+    credentials: PAYMENT_CREDENTIALS.garanti,
   }),
 ]);
 

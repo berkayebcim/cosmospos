@@ -220,6 +220,24 @@ Stok düşümü şube ayarı `stockDeduction`'a göre (`on_accept`, `on_ready`, 
 
 Tüm yazma işlemleri denetim kaydına yazılır. Adisyon ödenip masadaki tüm siparişler servis edildiğinde (veya iptal edildiğinde) siparişler tamamlanır, adisyon ve masa oturumu kapanır, masa boşalır.
 
+### Online ödeme (sanal POS)
+
+Sağlayıcılar: `iyzico`, `paytr`, `sipay`, `garanti`. Ayrıntı: [PAYMENT_INTEGRATION.md](../PAYMENT_INTEGRATION.md).
+
+| Yöntem   | Yol                                     | İzin                              | Açıklama                                                                                                                                   |
+| -------- | --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET      | `/payment-accounts`                     | `tenant.settings.manage`          | Hesaplar (anahtarlar asla dönmez), panelde girilecek bildirim adresleri (yalnızca gereken sağlayıcılar), HTTPS hazır mı, demo mu           |
+| PUT      | `/payment-accounts`                     | `tenant.settings.manage`          | `{provider, isSandbox, credentials}`; sağlayıcıya göre alanlar. Kayıttan sonra hesap `pending` olur                                        |
+| POST     | `/payment-accounts/:provider/test`      | `tenant.settings.manage`          | Anahtarları para çekmeden sağlayıcıda dener; `{ok, message}`                                                                               |
+| POST     | `/payment-accounts/:provider/status`    | `tenant.settings.manage`          | `{status: active\|disabled}`; açmadan önce test yeniden çalışır, tek hesap açık kalır                                                      |
+| GET      | `/public/qr/:token/payments?guestKey=`  | herkese açık                      | Misafirin ödeyebileceği adisyonlar ve açık sağlayıcı                                                                                       |
+| POST     | `/public/qr/:token/payments`            | herkese açık, 6/dk                | Ödemeyi başlatır: `{paymentId, kind: redirect\|iframe\|form, url}`. `form` için tarayıcı `/odeme/:id?git=1` sayfasına gider                |
+| GET      | `/public/payments/:id`                  | herkese açık                      | Sonuç sayfası verisi; bekleyen ödemede PayTR için `frameUrl`, banka için imzalı `form` (`{action, fields}`, banka dönüşünden sonra `null`) |
+| POST/GET | `/public/payments/:provider/return/:id` | herkese açık (`sipay`, `garanti`) | Tarayıcının sağlayıcıdan dönüşü; imzalı sonuç işlenir, değilse sağlayıcıya sorulur; 303 ile sonuç sayfasına                                |
+| POST     | `/public/payments/iyzico/return/:id`    | herkese açık                      | iyzico dönüşü (sonuç iyzico'ya sorulur)                                                                                                    |
+| POST     | `/public/payments/iyzico/webhook`       | herkese açık                      | İmzalı bildirim yalnızca yeniden sorgu tetikler                                                                                            |
+| POST     | `/public/payments/paytr/callback`       | herkese açık                      | İmzalı PayTR bildirimi; yanıt düz metin `OK`                                                                                               |
+
 ### Garson ve servis (Faz 8)
 
 | Yöntem | Yol                              | İzin                          | Açıklama                                                                                                                                                                                                          |

@@ -39,7 +39,15 @@ Herhangi bir SMTP sağlayıcısı olur. `.env`: `SMTP_URL=smtps://kullanici:paro
 
 **PayTR** — <https://www.paytr.com> üzerinden başvuru. Onaydan sonra Mağaza Paneli → Bilgi sayfasından **Mağaza No, Mağaza Parola (merchant_key), Mağaza Gizli Anahtar (merchant_salt)**. Ayrıca Mağaza Paneli → Ayarlar → **Bildirim URL**: `https://api…/api/v1/public/payments/paytr/callback`.
 
-Her iki kuruluşta da önce **test anahtarlarıyla** deneme yapılabilir; test anahtarı yalnızca demo işletmede etkinleşir.
+**Sipay** — <https://www.sipay.com.tr> üzerinden üye işyeri başvurusu. Üye İşyeri Paneli → Ayarlar → Entegrasyon & API: **App ID, App Secret, Merchant Key**. Sunucunun çıkış IP adresi `pos.support@sipay.com.tr` adresine bildirilip izinli listeye ekletilmelidir; test hesabı da buradan istenir.
+
+**Garanti BBVA sanal POS** — bankadan sanal POS sözleşmesi. Hazır olsun: **terminal no, üye işyeri no, PROVAUT kullanıcı şifresi, 3D güvenlik anahtarı** (iade için ayrıca PROVRFN şifresi). Şifreler ve güvenlik anahtarı Garanti sanal POS yönetim panelinde tanımlanır.
+
+- Garanti'ye sorulacak: canlı ortak ödeme sayfası adresi `https://sanalposprov.garanti.com.tr/servlet/gt3dengine` mi?
+
+Diğer bankalar (İş Bankası, Ziraat, Halkbank, Akbank, VakıfBank, Yapı Kredi…) henüz bağlanamıyor; bkz. [PAYMENT_INTEGRATION.md](PAYMENT_INTEGRATION.md).
+
+Tüm sağlayıcılarda önce **test anahtarlarıyla** deneme yapılabilir; test anahtarı yalnızca demo işletmede etkinleşir.
 
 ### 4. Trendyol Yemek
 

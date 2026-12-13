@@ -27,6 +27,7 @@ import {
   PAYMENT_STATUS_LABELS,
 } from '../../lib/menu-labels';
 import { formatMoney, formatPercentBps, inputToMinor, minorToInput } from '../../lib/money';
+import { isCardProvider } from '../../lib/payment-providers';
 import { errorMessage, fieldErrors } from '../../lib/use-api';
 import { CheckCustomer } from './check-customer';
 import { printSlip, Receipt } from './receipt';
@@ -47,7 +48,7 @@ function cashSuggestions(amount: number): number[] {
     .slice(0, 5);
 }
 
-const byCardProvider = (p: PaymentView) => p.provider === 'iyzico' || p.provider === 'paytr';
+const byCardProvider = (p: PaymentView) => isCardProvider(p.provider);
 /** What can still be given back; a refund waiting for the provider keeps its amount. */
 const refundable = (p: PaymentView) =>
   p.status === 'succeeded' || p.status === 'partially_refunded'

@@ -54,8 +54,12 @@ const SWEEP_MS = 60_000;
 interface Meta {
   guestKey?: string;
   reference?: string | null;
-  kind?: 'redirect' | 'iframe';
+  kind?: 'redirect' | 'iframe' | 'form';
   url?: string;
+  /** Signed bank form (no secrets: the hash only proves the order to the bank). */
+  fields?: Record<string, string>;
+  /** The browser has come back from the provider: never send it there again. */
+  returned?: boolean;
 }
 const metaOf = (p: { metadata: Prisma.JsonValue }) => (p.metadata ?? {}) as Meta;
 
@@ -249,6 +253,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
               reference: r.reference,
               kind: r.kind,
               url: r.url,
+              ...(r.kind === 'form' ? { fields: r.fields } : {}),
             },
           },
         });
@@ -300,7 +305,9 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     if (!p) throw new NotFoundException('Ödeme bulunamadı.');
     const m = metaOf(p);
     const fresh = Date.now() - p.createdAt.getTime() < FRAME_MS;
-    const frame = p.status === 'pending' && m.kind === 'iframe' && fresh;
+    const open = p.status === 'pending' && fresh && !m.returned;
+    const frame = open && m.kind === 'iframe';
+    const form = open && m.kind === 'form' && m.url && m.fields;
     return {
       id: p.id,
       status: p.status,
@@ -310,6 +317,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       checkNumber: p.check.checkNumber,
       sandbox: p.isSandbox,
       frameUrl: frame ? (m.url ?? null) : null,
+      form: form ? { action: m.url!, fields: m.fields! } : null,
       failureReason: p.status === 'failed' ? 'Ödeme tamamlanamadı.' : null,
     };
   }
@@ -337,16 +345,53 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     const result = await PROVIDERS[account.provider as PaymentProviderKey].query(
       this.accounts.credentials(account),
       payment.isSandbox,
-      { paymentId, reference: metaOf(payment).reference ?? null },
+      {
+        paymentId,
+        reference: metaOf(payment).reference ?? null,
+        amountMinor: payment.amountMinor,
+        currency: payment.currency,
+      },
     );
     await this.settle(payment.tenantId, paymentId, result);
   }
 
   /** iyzico sent the guest's browser back; the page shows whatever the provider confirms. */
-  async iyzicoReturn(paymentId: string): Promise<string> {
-    await this.check(paymentId).catch((e: unknown) =>
-      this.logger.warn(`iyzico return ${paymentId}: ${(e as Error).message}`),
-    );
+  iyzicoReturn(paymentId: string): Promise<string> {
+    return this.providerReturn('iyzico', paymentId, {});
+  }
+
+  /**
+   * A bank or institution posted the guest's browser back to us. A signed result is booked
+   * directly; anything else is only a reason to ask the provider.
+   */
+  async providerReturn(
+    provider: PaymentProviderKey,
+    paymentId: string,
+    body: Record<string, unknown>,
+  ): Promise<string> {
+    try {
+      const found = await this.find(paymentId);
+      if (found && found.payment.provider === provider) {
+        const { payment, account } = found;
+        await this.prisma.withTenant(payment.tenantId, (tx) =>
+          tx.payment.update({
+            where: { id: paymentId },
+            data: { metadata: { ...metaOf(payment), returned: true } as Prisma.InputJsonObject },
+          }),
+        );
+        const adapter = PROVIDERS[provider];
+        const signed = adapter.readReturn?.(
+          this.accounts.credentials(account),
+          payment.isSandbox,
+          body,
+          { paymentId, amountMinor: payment.amountMinor, currency: payment.currency },
+        );
+        if (signed) await this.settle(payment.tenantId, paymentId, signed);
+        else await this.check(paymentId);
+      }
+    } catch (e) {
+      this.logger.warn(`${provider} return ${paymentId}: ${(e as Error).message}`);
+    }
     return this.accounts.resultUrl(paymentId);
   }
 

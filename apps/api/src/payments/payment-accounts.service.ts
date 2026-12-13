@@ -17,19 +17,30 @@ import type { PaymentAccount } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
 import { EncryptionService } from '../security/encryption.service.js';
 import { EntitlementsService } from '../tenancy/entitlements.service.js';
+import { garanti } from './garanti.js';
 import { iyzico } from './iyzico.js';
 import { paytr } from './paytr.js';
+import { sipay } from './sipay.js';
 import {
   ProviderRefusedError,
   ProviderUnreachableError,
   type PaymentProvider,
 } from './providers.js';
 
-export const PROVIDERS: Record<PaymentProviderKey, PaymentProvider> = { iyzico, paytr };
+export const PROVIDERS: Record<PaymentProviderKey, PaymentProvider> = {
+  iyzico,
+  paytr,
+  sipay,
+  garanti,
+};
 export const PROVIDER_NAMES: Record<PaymentProviderKey, string> = {
   iyzico: 'iyzico',
   paytr: 'PayTR',
+  sipay: 'Sipay',
+  garanti: 'Garanti BBVA',
 };
+/** Providers that send the guest's browser back to our API with the result. */
+export const RETURN_PROVIDERS = ['iyzico', 'sipay', 'garanti'] as const;
 
 export const cleanIp = (ip: string | null) => (ip ?? '127.0.0.1').replace(/^::ffff:/, '');
 
@@ -57,8 +68,8 @@ export class PaymentAccountsService {
   }
   /** Where the provider sends the guest's browser after paying. */
   returnUrl(provider: PaymentProviderKey, paymentId: string): string {
-    return provider === 'iyzico'
-      ? `${this.apiBase}/public/payments/iyzico/return/${paymentId}`
+    return (RETURN_PROVIDERS as readonly string[]).includes(provider)
+      ? `${this.apiBase}/public/payments/${provider}/return/${paymentId}`
       : this.resultUrl(paymentId);
   }
 
@@ -177,7 +188,9 @@ export class PaymentAccountsService {
     let error: string | null = null;
     try {
       const paymentId = randomUUID();
-      await PROVIDERS[provider].start(this.credentials(account), account.isSandbox, {
+      const adapter = PROVIDERS[provider];
+      const verify = adapter.verify?.bind(adapter) ?? adapter.start.bind(adapter);
+      await verify(this.credentials(account), account.isSandbox, {
         paymentId,
         amountMinor: 100,
         currency: 'TRY',

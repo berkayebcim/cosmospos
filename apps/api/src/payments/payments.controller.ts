@@ -35,6 +35,9 @@ import { PaymentsService } from './payments.service.js';
 
 const MINUTE = 60_000;
 const providerSchema = z.enum(PAYMENT_PROVIDERS);
+/** iyzico keeps its own return route (registered first). */
+const returnProviderSchema = z.enum(['sipay', 'garanti']);
+type ReturnProvider = z.infer<typeof returnProviderSchema>;
 const guestQuery = z.object({ guestKey: guestKeySchema });
 const asObject = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
 
@@ -140,6 +143,33 @@ export class PaymentCallbacksController {
   @RateLimit({ name: 'pay-return', limit: 60, windowMs: MINUTE, by: 'ip' })
   async iyzicoReturn(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
     res.redirect(303, await this.payments.iyzicoReturn(id));
+  }
+
+  /**
+   * Banks and institutions that post the guest's browser back (Garanti, Sipay). Also GET,
+   * for a provider configured to return by link.
+   */
+  @Public()
+  @Post(':provider/return/:id')
+  @RateLimit({ name: 'pay-return', limit: 60, windowMs: MINUTE, by: 'ip' })
+  async providerReturnPost(
+    @Param('provider', new ZodPipe(returnProviderSchema)) provider: ReturnProvider,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+    @Res() res: Response,
+  ) {
+    res.redirect(303, await this.payments.providerReturn(provider, id, asObject(body)));
+  }
+
+  @Public()
+  @Get(':provider/return/:id')
+  @RateLimit({ name: 'pay-return', limit: 60, windowMs: MINUTE, by: 'ip' })
+  async providerReturnGet(
+    @Param('provider', new ZodPipe(returnProviderSchema)) provider: ReturnProvider,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() res: Response,
+  ) {
+    res.redirect(303, await this.payments.providerReturn(provider, id, {}));
   }
 
   @Public()
