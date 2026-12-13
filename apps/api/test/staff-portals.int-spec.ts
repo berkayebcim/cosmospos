@@ -266,6 +266,24 @@ describe('Staff profiles and duty-based sessions (integration)', () => {
       employeeId: foreign.body.id,
       assignments: [{ roleId: roles.waiter, branchId }],
     }).expect(400);
+
+    // One directory row per person: card and account merged, no duplicates.
+    const directory = (
+      await request(server).get(`${API}/employees/directory`).set(bearer(managerToken)).expect(200)
+    ).body as { id: string; employee: { id: string } | null; account: { id: string } | null }[];
+    const ali = directory.filter(
+      (r) => r.employee?.id === existing.body.id || r.account?.id === linked.body.id,
+    );
+    expect(ali).toHaveLength(1);
+    expect(ali[0]).toMatchObject({
+      id: existing.body.id,
+      employee: { id: existing.body.id },
+      account: { id: linked.body.id },
+    });
+    // An account without a card is its own row; another business's card is absent.
+    const manager = directory.find((r) => r.account?.id === a.users.manager!.id);
+    expect(manager).toBeDefined();
+    expect(directory.some((r) => r.employee?.id === foreign.body.id)).toBe(false);
   });
 
   it('keeps the duty-based session across token refresh', async () => {

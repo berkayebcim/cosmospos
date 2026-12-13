@@ -231,8 +231,9 @@ test('hazırlık: menü ve personel', async ({ browser }) => {
   }
 
   // The manager creates the waiter profile in the panel: duty, username, password.
-  await ownerPage.goto('/app/staff/accounts');
-  await ownerPage.getByRole('button', { name: 'Personel profili oluştur' }).click();
+  await ownerPage.goto('/app/staff');
+  await ownerPage.getByRole('button', { name: 'Personel ekle' }).click();
+  await ownerPage.getByRole('menuitem', { name: 'Kullanıcı adıyla' }).click();
   const dialog = ownerPage.getByRole('dialog');
   await dialog.getByRole('radio', { name: 'Garson' }).check({ force: true });
   await dialog.getByRole('combobox', { name: /^Şube/ }).selectOption(branchId);

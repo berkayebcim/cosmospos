@@ -23,6 +23,7 @@ import {
 import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
+import { UsersService } from '../users/users.service.js';
 
 const EMPLOYEE_SELECT = {
   id: true,
@@ -51,6 +52,8 @@ export interface EmployeeView extends Omit<EmployeeRow, 'pinHash' | 'hiredAt' | 
   hasPin: boolean;
 }
 
+const DIRECTORY_LIMIT = 2000;
+
 const toDate = (d: string | null | undefined) =>
   d === undefined ? undefined : d === null ? null : new Date(`${d}T00:00:00.000Z`);
 const fromDate = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
@@ -61,7 +64,42 @@ export class EmployeesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly users: UsersService,
   ) {}
+
+  /**
+   * One row per person for the staff screen: a staff card with its sign-in account,
+   * a card without an account, or an account without a card. Staff lists are small,
+   * so this returns everyone in the caller's branch scope (capped) and the screen
+   * filters locally.
+   */
+  async directory(auth: AuthContext) {
+    const tenantId = tenantOf(auth);
+    const [cards, accounts] = await Promise.all([
+      this.prisma.withTenant(tenantId, (tx) =>
+        tx.employee.findMany({
+          where: { tenantId, AND: [branchWhere(auth, 'employee.view')] },
+          orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }],
+          take: DIRECTORY_LIMIT,
+          select: EMPLOYEE_SELECT,
+        }),
+      ),
+      this.users.list(auth),
+    ]);
+    const accountById = new Map(accounts.map((a) => [a.id, a]));
+    const linked = new Set<string>();
+    type Account = (typeof accounts)[number];
+    const rows: { id: string; employee: EmployeeView | null; account: Account | null }[] =
+      cards.map((card) => {
+        const account = card.userId ? (accountById.get(card.userId) ?? null) : null;
+        if (account) linked.add(account.id);
+        return { id: card.id, employee: view(card), account };
+      });
+    for (const account of accounts) {
+      if (!linked.has(account.id)) rows.push({ id: account.id, employee: null, account });
+    }
+    return rows;
+  }
 
   async list(
     auth: AuthContext,

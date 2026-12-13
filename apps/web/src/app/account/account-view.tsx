@@ -192,7 +192,7 @@ function PasswordCard() {
           autoComplete="new-password"
           value={next}
           onChange={(e) => setNext(e.target.value)}
-          hint="En az 12 karakter."
+          hint="En az 8 karakter."
         />
         <PasswordField
           label="Yeni şifre (tekrar)"

@@ -65,6 +65,14 @@ export interface BranchView {
   updatedAt: string;
 }
 
+/** One person on the staff screen: card, sign-in account, or both. */
+export interface StaffDirectoryEntry {
+  /** The card id, or the account id for an account without a card. */
+  id: string;
+  employee: EmployeeView | null;
+  account: TenantUserView | null;
+}
+
 /** Counts for the staff card screen (active cards unless stated). */
 export interface EmployeeSummary {
   active: number;

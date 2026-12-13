@@ -40,6 +40,12 @@ export class EmployeesController {
     return this.employees.list(auth, q);
   }
 
+  @Get('directory')
+  @RequirePermissions('employee.view')
+  directory(@CurrentAuth() auth: AuthContext) {
+    return this.employees.directory(auth);
+  }
+
   @Get('summary')
   @RequirePermissions('employee.view')
   @ApiZodQuery(employeeSummaryQuerySchema)

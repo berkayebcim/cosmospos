@@ -30,12 +30,23 @@ interface Values {
   userId: string;
 }
 
+/** Starting values for a new card, e.g. opened for an existing sign-in account. */
+export interface EmployeePrefill {
+  firstName: string;
+  lastName: string;
+  userId: string;
+  branchId?: string | null;
+  position?: string | null;
+}
+
 export function EmployeeDrawer({
   employee,
+  prefill,
   onClose,
   onSaved,
 }: {
   employee: EmployeeView | null;
+  prefill?: EmployeePrefill | null;
   onClose: () => void;
   onSaved: (message: string) => Promise<void>;
 }) {
@@ -52,13 +63,16 @@ export function EmployeeDrawer({
   } = useForm<Values>({
     resolver: formResolver(isNew ? employeeCreateSchema : employeeUpdateSchema),
     defaultValues: {
-      branchId: employee?.branchId ?? (selected !== 'all' ? selected : (branches[0]?.id ?? '')),
-      firstName: str(employee?.firstName),
-      lastName: str(employee?.lastName),
+      branchId:
+        employee?.branchId ??
+        prefill?.branchId ??
+        (selected !== 'all' ? selected : (branches[0]?.id ?? '')),
+      firstName: str(employee?.firstName ?? prefill?.firstName),
+      lastName: str(employee?.lastName ?? prefill?.lastName),
       phone: str(employee?.phone),
-      position: str(employee?.position),
+      position: str(employee?.position ?? prefill?.position),
       hiredAt: str(employee?.hiredAt),
-      userId: str(employee?.userId),
+      userId: str(employee?.userId ?? prefill?.userId),
     },
   });
   useUnsavedChangesWarning(isDirty);

@@ -2,29 +2,46 @@
 
 import {
   AtSign,
+  ChefHat,
+  ConciergeBell,
+  IdCard,
   KeyRound,
+  LayoutDashboard,
+  Link2,
+  Mail,
   MoreHorizontal,
   Pencil,
   Phone,
   Plus,
+  ShieldCheck,
   UserCheck,
   UserMinus,
   UserPlus,
   UserRoundX,
   Users,
 } from 'lucide-react';
-import { useCallback, useState } from 'react';
-import type { EmployeeSummary, EmployeeView, Paginated, RoleView } from '@cosmospos/types';
+import { useMemo, useState } from 'react';
+import { isStaffOnly, PORTAL_ENTRY_PERMISSION } from '@cosmospos/shared';
+import type {
+  RoleView,
+  StaffDirectoryEntry,
+  TenantUserView,
+  TokenLinkResponse,
+} from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
+import { InviteModal, RolesModal } from '../../../../components/staff/account-modals';
 import { FilterStat } from '../../../../components/staff/filter-stat';
-import { StaffProfileModal } from '../../../../components/staff/staff-profile-modal';
+import {
+  SetPasswordModal,
+  StaffProfileModal,
+} from '../../../../components/staff/staff-profile-modal';
 import { Badge, StatusPill } from '../../../../components/ui/badge';
 import { Button } from '../../../../components/ui/button';
+import { OneTimeLink } from '../../../../components/ui/copy-field';
 import {
   DataTable,
   FilterBar,
-  Pagination,
   SearchInput,
   Segmented,
   type Column,
@@ -39,79 +56,167 @@ import {
 } from '../../../../components/ui/layout';
 import { ConfirmDialog, DropdownMenu, Modal, useToast } from '../../../../components/ui/overlay';
 import { api } from '../../../../lib/auth-client';
-import { formatDate } from '../../../../lib/format';
-import { errorMessage, qs, useApi } from '../../../../lib/use-api';
-import { EmployeeDrawer } from './employee-drawer';
 import { todayIn } from '../../../../lib/business-date';
+import { formatDate, formatRelative } from '../../../../lib/format';
+import { errorMessage, useApi } from '../../../../lib/use-api';
+import { EmployeeDrawer, type EmployeePrefill } from './employee-drawer';
 
-type ActiveFilter = 'true' | 'false' | 'all';
-/** Quick filters from the counts above the list. */
-type Quick = 'all' | 'with' | 'without' | 'pin';
+/** Which screen a sign-in account opens; mirrors the server's duty rule. */
+type Area = 'management' | 'waiter' | 'kitchen';
+type Quick = 'all' | Area | 'nologin';
+type State = 'active' | 'invited' | 'inactive' | 'all';
 
-export default function EmployeesPage() {
-  const { can } = useSession();
+const AREA: Record<Area, { label: string; tone: 'primary' | 'info' | 'success' }> = {
+  management: { label: 'Yönetim paneli', tone: 'primary' },
+  waiter: { label: 'Garson ekranı', tone: 'info' },
+  kitchen: { label: 'Mutfak ekranı', tone: 'success' },
+};
+
+function areaOf(user: TenantUserView, roles: Map<string, RoleView>): Area {
+  const perms = new Set(user.assignments.flatMap((a) => roles.get(a.roleId)?.permissions ?? []));
+  if (!isStaffOnly(perms)) return 'management';
+  return perms.has(PORTAL_ENTRY_PERMISSION.waiter) ? 'waiter' : 'kitchen';
+}
+
+interface Person {
+  entry: StaffDirectoryEntry;
+  name: string;
+  area: Area | null;
+  state: Exclude<State, 'all'>;
+  branchIds: (string | null)[];
+}
+
+function toPerson(entry: StaffDirectoryEntry, roles: Map<string, RoleView>): Person {
+  const { employee: card, account } = entry;
+  const name = card ? `${card.firstName} ${card.lastName}`.trim() : (account?.fullName ?? '');
+  const inactive = card ? !card.isActive : account?.status === 'disabled';
+  return {
+    entry,
+    name,
+    area: account && account.status !== 'disabled' ? areaOf(account, roles) : null,
+    state: inactive ? 'inactive' : account?.status === 'invited' ? 'invited' : 'active',
+    branchIds: card ? [card.branchId] : (account?.assignments.map((a) => a.branchId) ?? []),
+  };
+}
+
+function splitName(full: string): { firstName: string; lastName: string } {
+  const parts = full.trim().split(/\s+/);
+  const lastName = parts.length > 1 ? parts.pop()! : '';
+  return { firstName: parts.join(' '), lastName };
+}
+
+export default function StaffPage() {
+  const { can, me } = useSession();
   const { selected, branches } = useBranches();
   const toast = useToast();
+  const view = can('employee.view');
+  const manage = can('employee.manage');
+  const directory = useApi<StaffDirectoryEntry[]>(view ? '/employees/directory' : null);
+  const roles = useApi<RoleView[]>(view ? '/roles' : null);
+
   const [search, setSearch] = useState('');
-  const [active, setActive] = useState<ActiveFilter>('true');
-  const [page, setPage] = useState(1);
   const [quick, setQuick] = useState<Quick>('all');
-  const [accountFor, setAccountFor] = useState<EmployeeView | null>(null);
-  const [editing, setEditing] = useState<EmployeeView | 'new' | null>(null);
-  const [pinFor, setPinFor] = useState<EmployeeView | null>(null);
-  const [terminate, setTerminate] = useState<EmployeeView | null>(null);
+  const [state, setState] = useState<State>('active');
+  const [adding, setAdding] = useState<'profile' | 'invite' | 'card' | null>(null);
+  const [card, setCard] = useState<{
+    employee: StaffDirectoryEntry['employee'];
+    prefill?: EmployeePrefill;
+  } | null>(null);
+  const [accountFor, setAccountFor] = useState<StaffDirectoryEntry['employee']>(null);
+  const [rolesFor, setRolesFor] = useState<TenantUserView | null>(null);
+  const [passwordFor, setPasswordFor] = useState<TenantUserView | null>(null);
+  const [pinFor, setPinFor] = useState<StaffDirectoryEntry['employee']>(null);
+  const [leaving, setLeaving] = useState<Person | null>(null);
+  const [link, setLink] = useState<{ title: string; link: TokenLinkResponse } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const path = can('employee.view')
-    ? `/employees${qs({
-        page,
-        pageSize: 25,
-        search,
-        active: active === 'all' ? undefined : active,
-        branchId: selected === 'all' ? undefined : selected,
-        account: quick === 'with' || quick === 'without' ? quick : undefined,
-        pin: quick === 'pin' ? 'with' : undefined,
-      })}`
-    : null;
-  const list = useApi<Paginated<EmployeeView>>(path);
-  const summary = useApi<EmployeeSummary>(
-    can('employee.view')
-      ? `/employees/summary${qs({ branchId: selected === 'all' ? undefined : selected })}`
-      : null,
+  const roleMap = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r])), [roles.data]);
+  const people = useMemo(
+    () =>
+      (directory.data ?? [])
+        .map((e) => toPerson(e, roleMap))
+        .filter((p) => selected === 'all' || p.branchIds.some((b) => b === selected || b === null)),
+    [directory.data, roleMap, selected],
   );
-  const manage = can('employee.manage');
-  const roles = useApi<RoleView[]>(manage ? '/roles' : null);
-  const reloadAll = async () => {
-    await Promise.all([list.reload(), summary.reload()]);
-  };
+  const counts = useMemo(() => {
+    const c = { all: 0, management: 0, waiter: 0, kitchen: 0, nologin: 0, invited: 0, inactive: 0 };
+    for (const p of people) {
+      if (p.state === 'inactive') {
+        c.inactive += 1;
+        continue;
+      }
+      c.all += 1;
+      if (p.state === 'invited') c.invited += 1;
+      if (p.area) c[p.area] += 1;
+      if (!p.entry.account) c.nologin += 1;
+    }
+    return c;
+  }, [people]);
+  const rows = useMemo(() => {
+    const q = search.trim().toLocaleLowerCase('tr-TR');
+    return people
+      .filter((p) => {
+        if (state === 'active' && p.state === 'inactive') return false;
+        if (state === 'invited' && p.state !== 'invited') return false;
+        if (state === 'inactive' && p.state !== 'inactive') return false;
+        if (quick === 'nologin') return !p.entry.account;
+        if (quick !== 'all') return p.area === quick;
+        return true;
+      })
+      .filter((p) => {
+        if (!q) return true;
+        const { employee: c, account: a } = p.entry;
+        return [p.name, c?.position, c?.phone, a?.username, a?.email]
+          .filter(Boolean)
+          .some((v) => v!.toLocaleLowerCase('tr-TR').includes(q));
+      })
+      .sort(
+        (x, y) =>
+          Number(x.state === 'inactive') - Number(y.state === 'inactive') ||
+          x.name.localeCompare(y.name, 'tr'),
+      );
+  }, [people, search, state, quick]);
+
+  if (!view) return <ForbiddenState />;
+
+  const reload = () => directory.reload();
   const pickQuick = (q: Quick) => {
     setQuick((cur) => (cur === q ? 'all' : q));
-    // Account and PIN counts are about active cards.
-    if (q !== 'all') setActive('true');
-    setPage(1);
+    if (state === 'inactive') setState('active');
   };
 
-  const onSearch = useCallback((v: string) => {
-    setSearch(v);
-    setPage(1);
-  }, []);
+  const issueLink = async (u: TenantUserView) => {
+    const invited = u.status === 'invited';
+    try {
+      const res = await api<TokenLinkResponse>(
+        `/users/${u.id}/${invited ? 'invitation-link' : 'password-reset-link'}`,
+        { method: 'POST' },
+      );
+      setLink({
+        title: invited
+          ? `${u.fullName} için yeni davet bağlantısı`
+          : `${u.fullName} için şifre sıfırlama bağlantısı`,
+        link: res,
+      });
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
 
-  if (!can('employee.view')) return <ForbiddenState />;
-
-  const setActiveState = async (e: EmployeeView, isActive: boolean) => {
+  /** Leaving staff: the card goes passive (PIN removed) and the sign-in is closed. */
+  const deactivate = async (p: Person) => {
+    const { employee: c, account: a } = p.entry;
     setBusy(true);
     try {
-      await api(`/employees/${e.id}`, {
-        method: 'PATCH',
-        body: isActive ? { isActive: true } : { terminatedAt: todayIn() },
-      });
-      toast.success(
-        isActive
-          ? 'Personel yeniden etkinleştirildi.'
-          : 'Personel pasife alındı; PIN kodu silindi.',
-      );
-      setTerminate(null);
-      await reloadAll();
+      if (c?.isActive) {
+        await api(`/employees/${c.id}`, { method: 'PATCH', body: { terminatedAt: todayIn() } });
+      }
+      if (a && a.status !== 'disabled' && a.id !== me.user.id) {
+        await api(`/users/${a.id}`, { method: 'PATCH', body: { status: 'disabled' } });
+      }
+      toast.success('Personel pasife alındı; PIN kodu silindi ve girişi kapatıldı.');
+      setLeaving(null);
+      await reload();
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -119,195 +224,401 @@ export default function EmployeesPage() {
     }
   };
 
-  const columns: Column<EmployeeView>[] = [
+  const reactivate = async (p: Person, only?: 'account') => {
+    const { employee: c, account: a } = p.entry;
+    try {
+      if (c && !c.isActive && only !== 'account') {
+        await api(`/employees/${c.id}`, { method: 'PATCH', body: { isActive: true } });
+      }
+      if (a?.status === 'disabled') {
+        await api(`/users/${a.id}`, { method: 'PATCH', body: { status: 'active' } });
+      }
+      toast.success(
+        only === 'account' ? 'Giriş yeniden açıldı.' : 'Personel yeniden etkinleştirildi.',
+      );
+      await reload();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
+
+  const openCard = (p: Person) => {
+    const { employee: c, account: a } = p.entry;
+    if (c) return setCard({ employee: c });
+    if (a) {
+      return setCard({
+        employee: null,
+        prefill: {
+          ...splitName(a.fullName),
+          userId: a.id,
+          branchId: a.assignments.find((x) => x.branchId)?.branchId ?? null,
+          position: a.assignments[0]?.roleName ?? null,
+        },
+      });
+    }
+  };
+
+  const columns: Column<Person>[] = [
     {
       key: 'name',
-      header: 'Çalışan',
-      cell: (e) => (
-        <span className="flex items-center gap-3">
-          <Avatar name={`${e.firstName} ${e.lastName}`} />
-          <span className="min-w-0">
-            <span className="block truncate font-medium text-foreground">
-              {e.firstName} {e.lastName}
-            </span>
-            <span className="block truncate text-xs text-muted">
-              {e.position ?? 'Görev belirtilmedi'}
-              <span className="sm:hidden"> · {e.branch.name}</span>
+      header: 'Personel',
+      cell: (p) => {
+        const { employee: c, account: a } = p.entry;
+        return (
+          <span className="flex items-center gap-3">
+            <Avatar name={p.name} />
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 truncate font-medium text-foreground">
+                {p.name}
+                {a?.id === me.user.id ? <Badge tone="primary">Siz</Badge> : null}
+              </span>
+              <span className="block truncate text-xs text-muted">
+                {c?.position ??
+                  a?.assignments.map((x) => x.roleName).join(', ') ??
+                  'Görev belirtilmedi'}
+              </span>
             </span>
           </span>
-        </span>
-      ),
+        );
+      },
     },
-    { key: 'branch', header: 'Şube', cell: (e) => e.branch.name, hideOnMobile: true },
+    {
+      key: 'login',
+      header: 'Giriş',
+      cell: (p) => {
+        const { employee: c, account: a } = p.entry;
+        if (a) {
+          return (
+            <span className="min-w-0 space-y-1">
+              <span className="flex items-center gap-1 truncate text-sm">
+                {a.username ? (
+                  <AtSign className="size-3.5 shrink-0 text-muted" aria-hidden />
+                ) : (
+                  <Mail className="size-3.5 shrink-0 text-muted" aria-hidden />
+                )}
+                <span className="sr-only">{a.username ? 'Kullanıcı adı: ' : 'E-posta: '}</span>
+                <span className="truncate">{a.username ?? a.email}</span>
+              </span>
+              <span className="flex flex-wrap gap-1">
+                {p.area ? (
+                  <Badge tone={AREA[p.area].tone} dot>
+                    {AREA[p.area].label}
+                  </Badge>
+                ) : null}
+                {a.status === 'invited' ? <Badge tone="warning">Davet bekliyor</Badge> : null}
+                {a.status === 'disabled' ? <Badge tone="danger">Giriş kapalı</Badge> : null}
+              </span>
+            </span>
+          );
+        }
+        if (manage && c?.isActive) {
+          return (
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<UserPlus className="size-3.5" aria-hidden />}
+              onClick={(ev) => {
+                ev.stopPropagation();
+                setAccountFor(c);
+              }}
+            >
+              Giriş ver
+            </Button>
+          );
+        }
+        return <span className="text-muted">Giriş yok</span>;
+      },
+    },
+    {
+      key: 'branch',
+      header: 'Şube',
+      cell: (p) => {
+        const { employee: c, account: a } = p.entry;
+        if (c) return c.branch.name;
+        if (a?.assignments.some((x) => !x.branchId)) return 'Tüm şubeler';
+        const names = [...new Set(a?.assignments.map((x) => x.branchName).filter(Boolean))];
+        return names.length ? names.join(', ') : <span className="text-muted">—</span>;
+      },
+      hideOnMobile: true,
+    },
     {
       key: 'phone',
       header: 'Telefon',
-      cell: (e) =>
-        e.phone ? (
+      cell: (p) => {
+        const phone = p.entry.employee?.phone;
+        return phone ? (
           <a
-            href={`tel:${e.phone.replace(/\s/g, '')}`}
+            href={`tel:${phone.replace(/\s/g, '')}`}
             onClick={(ev) => ev.stopPropagation()}
             className="inline-flex items-center gap-1.5 text-sm hover:text-primary"
           >
             <Phone className="size-3.5 text-muted" aria-hidden />
-            {e.phone}
+            {phone}
           </a>
         ) : (
           <span className="text-muted">—</span>
-        ),
+        );
+      },
       hideOnMobile: true,
-    },
-    {
-      key: 'account',
-      header: 'Giriş hesabı',
-      cell: (e) =>
-        e.user ? (
-          <span className="flex min-w-0 items-center gap-1.5 text-sm">
-            <AtSign className="size-3.5 shrink-0 text-muted" aria-hidden />
-            <span className="truncate">{e.user.username ?? e.user.email}</span>
-            {e.user.status === 'disabled' ? <Badge tone="danger">Kapalı</Badge> : null}
-            {e.user.status === 'invited' ? <Badge tone="warning">Davet</Badge> : null}
-          </span>
-        ) : manage && e.isActive ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            icon={<UserPlus className="size-3.5" aria-hidden />}
-            onClick={(ev) => {
-              ev.stopPropagation();
-              setAccountFor(e);
-            }}
-          >
-            Hesap oluştur
-          </Button>
-        ) : (
-          <span className="text-muted">Yok</span>
-        ),
     },
     {
       key: 'pin',
       header: 'PIN',
-      cell: (e) =>
-        e.hasPin ? (
+      cell: (p) => {
+        const c = p.entry.employee;
+        if (!c) {
+          return (
+            <span className="inline-flex items-center gap-1 text-xs text-muted">
+              <IdCard className="size-3.5" aria-hidden />
+              Kart yok
+            </span>
+          );
+        }
+        return c.hasPin ? (
           <span className="inline-flex items-center gap-1.5 text-sm">
             <KeyRound className="size-3.5 text-success" aria-hidden />
             Tanımlı
           </span>
         ) : (
           <span className="text-muted">Yok</span>
-        ),
+        );
+      },
+      hideOnMobile: true,
+    },
+    {
+      key: 'last',
+      header: 'Son giriş',
+      cell: (p) => {
+        const a = p.entry.account;
+        if (!a) return <span className="text-muted">—</span>;
+        return a.lastLoginAt ? (
+          formatRelative(a.lastLoginAt)
+        ) : (
+          <span className="text-muted">Hiç</span>
+        );
+      },
+      hideOnMobile: true,
     },
     {
       key: 'status',
       header: 'Durum',
-      cell: (e) =>
-        e.isActive ? (
-          <StatusPill status="active" />
-        ) : (
-          <StatusPill
-            status="inactive"
-            label={e.terminatedAt ? `Ayrıldı · ${formatDate(e.terminatedAt)}` : 'Pasif'}
-          />
-        ),
+      cell: (p) => {
+        const c = p.entry.employee;
+        if (p.state === 'inactive') {
+          return (
+            <StatusPill
+              status="inactive"
+              label={c?.terminatedAt ? `Ayrıldı · ${formatDate(c.terminatedAt)}` : 'Pasif'}
+            />
+          );
+        }
+        return <StatusPill status={p.state === 'invited' ? 'invited' : 'active'} />;
+      },
     },
   ];
 
+  const actionsFor = (p: Person) => {
+    const { employee: c, account: a } = p.entry;
+    const self = a?.id === me.user.id;
+    type Item = Parameters<typeof DropdownMenu>[0]['items'][number];
+    const items: Item[] = [];
+    if (c) {
+      items.push({
+        label: 'Kartı düzenle',
+        icon: <Pencil className="size-4 text-muted" aria-hidden />,
+        onSelect: () => openCard(p),
+      });
+    } else {
+      items.push({
+        label: 'Personel kartı aç',
+        icon: <IdCard className="size-4 text-muted" aria-hidden />,
+        onSelect: () => openCard(p),
+      });
+    }
+    if (a && !self) {
+      items.push({
+        label: 'Görevi düzenle',
+        icon: <ShieldCheck className="size-4 text-muted" aria-hidden />,
+        onSelect: () => setRolesFor(a),
+      });
+    }
+    if (p.state !== 'inactive') {
+      if (!a && c) {
+        items.push({
+          label: 'Giriş hesabı oluştur',
+          icon: <UserPlus className="size-4 text-muted" aria-hidden />,
+          onSelect: () => setAccountFor(c),
+        });
+      }
+      if (a && !self && a.status !== 'disabled') {
+        items.push(
+          a.username
+            ? {
+                label: 'Yeni şifre belirle',
+                icon: <KeyRound className="size-4 text-muted" aria-hidden />,
+                onSelect: () => setPasswordFor(a),
+              }
+            : {
+                label:
+                  a.status === 'invited' ? 'Yeni davet bağlantısı' : 'Şifre sıfırlama bağlantısı',
+                icon: <Link2 className="size-4 text-muted" aria-hidden />,
+                onSelect: () => void issueLink(a),
+              },
+        );
+      }
+      if (a && !self && a.status === 'disabled') {
+        items.push({
+          label: 'Girişi yeniden aç',
+          icon: <UserCheck className="size-4 text-muted" aria-hidden />,
+          onSelect: () => void reactivate(p, 'account'),
+        });
+      }
+      if (c) {
+        items.push({
+          label: c.hasPin ? 'PIN kodunu değiştir' : 'PIN kodu belirle',
+          icon: <KeyRound className="size-4 text-muted" aria-hidden />,
+          onSelect: () => setPinFor(c),
+        });
+      }
+      if (!self) {
+        items.push('separator', {
+          label: 'Pasife al (ayrıldı)',
+          danger: true,
+          icon: <UserMinus className="size-4" aria-hidden />,
+          onSelect: () => setLeaving(p),
+        });
+      }
+    } else {
+      items.push({
+        label: 'Yeniden etkinleştir',
+        icon: <UserCheck className="size-4 text-muted" aria-hidden />,
+        onSelect: () => void reactivate(p),
+      });
+    }
+    return items;
+  };
+
+  const ready = Boolean(directory.data && roles.data);
+  const filtered = Boolean(search) || quick !== 'all' || state !== 'active';
+
   return (
     <div className="rounded-card-lg border border-border bg-surface shadow-card">
-      <div className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <FilterStat
           label="Aktif personel"
-          value={summary.data?.active ?? null}
-          hint={summary.data ? `${summary.data.inactive} pasif kart` : undefined}
+          value={ready ? counts.all : null}
+          hint={ready ? `${counts.inactive} pasif · ${counts.invited} davet bekliyor` : undefined}
           icon={Users}
-          active={quick === 'all' && active === 'true'}
+          active={quick === 'all' && state === 'active'}
           onClick={() => {
             setQuick('all');
-            setActive('true');
-            setPage(1);
+            setState('active');
           }}
         />
         <FilterStat
-          label="Giriş hesabı olan"
-          value={summary.data?.withAccount ?? null}
-          hint="Kullanıcı adı veya e-postayla girer"
-          icon={AtSign}
-          tone="success"
-          active={quick === 'with'}
-          onClick={() => pickQuick('with')}
+          label="Yönetim paneli"
+          value={ready ? counts.management : null}
+          hint="Müdür, kasiyer ve diğer roller"
+          icon={LayoutDashboard}
+          active={quick === 'management'}
+          onClick={() => pickQuick('management')}
         />
         <FilterStat
-          label="Hesabı olmayan"
-          value={summary.data?.withoutAccount ?? null}
-          hint={manage ? 'Listeden tek tıkla hesap açın' : undefined}
+          label="Garson ekranı"
+          value={ready ? counts.waiter : null}
+          hint="Yalnızca garson ekranını açar"
+          icon={ConciergeBell}
+          tone="info"
+          active={quick === 'waiter'}
+          onClick={() => pickQuick('waiter')}
+        />
+        <FilterStat
+          label="Mutfak ekranı"
+          value={ready ? counts.kitchen : null}
+          hint="Yalnızca mutfak ekranını açar"
+          icon={ChefHat}
+          tone="success"
+          active={quick === 'kitchen'}
+          onClick={() => pickQuick('kitchen')}
+        />
+        <FilterStat
+          label="Girişi olmayan"
+          value={ready ? counts.nologin : null}
+          hint={manage ? 'Satırdan tek tıkla giriş verin' : 'Yalnızca personel kartı'}
           icon={UserRoundX}
           tone="warning"
-          active={quick === 'without'}
-          onClick={() => pickQuick('without')}
-        />
-        <FilterStat
-          label="PIN tanımlı"
-          value={summary.data?.withPin ?? null}
-          hint="Ortak kasa ve mutfakta hızlı geçiş"
-          icon={KeyRound}
-          tone="info"
-          active={quick === 'pin'}
-          onClick={() => pickQuick('pin')}
+          active={quick === 'nologin'}
+          onClick={() => pickQuick('nologin')}
         />
       </div>
+
       <FilterBar
         actions={
           manage ? (
-            <Button
-              icon={<Plus className="size-4" aria-hidden />}
-              onClick={() => setEditing('new')}
-              disabled={branches.length === 0}
-            >
-              Personel ekle
-            </Button>
+            <DropdownMenu
+              label="Personel ekle"
+              trigger={
+                <span className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-card hover:bg-primary/90">
+                  <Plus className="size-4" aria-hidden />
+                  Personel ekle
+                </span>
+              }
+              items={[
+                {
+                  label: 'Kullanıcı adıyla',
+                  icon: <AtSign className="size-4 text-muted" aria-hidden />,
+                  onSelect: () => setAdding('profile'),
+                },
+                {
+                  label: 'E-postayla davet',
+                  icon: <Mail className="size-4 text-muted" aria-hidden />,
+                  onSelect: () => setAdding('invite'),
+                },
+                {
+                  label: 'Girişsiz kart',
+                  icon: <IdCard className="size-4 text-muted" aria-hidden />,
+                  onSelect: () => setCard({ employee: null }),
+                  disabled: branches.length === 0,
+                },
+              ]}
+            />
           ) : null
         }
       >
-        <SearchInput value={search} onChange={onSearch} label="Personel ara" />
+        <SearchInput value={search} onChange={setSearch} label="Personel ara" />
         <Segmented
           label="Durum filtresi"
-          value={active}
-          onChange={(v) => {
-            setActive(v);
-            setPage(1);
-          }}
+          value={state}
+          onChange={setState}
           options={[
-            { value: 'true', label: 'Aktif' },
-            { value: 'false', label: 'Pasif' },
+            { value: 'active', label: 'Aktif' },
+            { value: 'invited', label: `Davet (${counts.invited})` },
+            { value: 'inactive', label: `Pasif (${counts.inactive})` },
             { value: 'all', label: 'Tümü' },
           ]}
         />
       </FilterBar>
 
-      {list.error ? (
-        <ErrorState message={list.error.message} onRetry={list.reload} />
-      ) : !list.data ? (
+      {directory.error ? (
+        <ErrorState message={directory.error.message} onRetry={reload} />
+      ) : !ready ? (
         <div className="px-6 py-4">
           <LoadingRows />
         </div>
-      ) : list.data.items.length === 0 ? (
+      ) : rows.length === 0 ? (
         <EmptyState
           icon={Users}
-          title={
-            search || quick !== 'all'
-              ? 'Bu filtreyle eşleşen personel yok'
-              : 'Henüz personel kartı yok'
-          }
+          title={filtered ? 'Bu filtreyle eşleşen personel yok' : 'Henüz personel yok'}
           description={
-            search || quick !== 'all'
+            filtered
               ? 'Farklı bir ad deneyin ya da üstteki filtreyi kaldırın.'
-              : 'Personel kartları vardiya planlamada, PIN ile hızlı geçişte ve raporlarda kullanılır.'
+              : 'Personel ekleyin: kullanıcı adı ve şifreyle giriş verebilir, e-postayla davet edebilir ya da yalnızca vardiya ve PIN için kart açabilirsiniz.'
           }
           action={
-            manage && !search && quick === 'all' ? (
+            manage && !filtered ? (
               <Button
                 icon={<Plus className="size-4" aria-hidden />}
-                onClick={() => setEditing('new')}
+                onClick={() => setAdding('profile')}
               >
                 İlk personeli ekle
               </Button>
@@ -315,116 +626,130 @@ export default function EmployeesPage() {
           }
         />
       ) : (
-        <>
-          <DataTable
-            caption="Personel listesi"
-            columns={columns}
-            rows={list.data.items}
-            rowKey={(e) => e.id}
-            onRowClick={manage ? (e) => setEditing(e) : undefined}
-            rowActions={
-              manage
-                ? (e) => (
-                    <DropdownMenu
-                      label={`${e.firstName} ${e.lastName} için işlemler`}
-                      trigger={
-                        <span className="inline-grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-foreground">
-                          <MoreHorizontal className="size-4" aria-hidden />
-                        </span>
-                      }
-                      items={[
-                        {
-                          label: 'Düzenle',
-                          icon: <Pencil className="size-4 text-muted" aria-hidden />,
-                          onSelect: () => setEditing(e),
-                        },
-                        ...(e.isActive && !e.user
-                          ? [
-                              {
-                                label: 'Giriş hesabı oluştur',
-                                icon: <UserPlus className="size-4 text-muted" aria-hidden />,
-                                onSelect: () => setAccountFor(e),
-                              },
-                            ]
-                          : []),
-                        ...(e.isActive
-                          ? [
-                              {
-                                label: e.hasPin ? 'PIN kodunu değiştir' : 'PIN kodu belirle',
-                                icon: <KeyRound className="size-4 text-muted" aria-hidden />,
-                                onSelect: () => setPinFor(e),
-                              },
-                              'separator' as const,
-                              {
-                                label: 'Pasife al (işten ayrıldı)',
-                                danger: true,
-                                icon: <UserMinus className="size-4" aria-hidden />,
-                                onSelect: () => setTerminate(e),
-                              },
-                            ]
-                          : [
-                              {
-                                label: 'Yeniden etkinleştir',
-                                icon: <UserCheck className="size-4 text-muted" aria-hidden />,
-                                onSelect: () => void setActiveState(e, true),
-                              },
-                            ]),
-                      ]}
-                    />
-                  )
-                : undefined
-            }
-          />
-          <Pagination
-            page={list.data.page}
-            pageSize={list.data.pageSize}
-            total={list.data.total}
-            onPage={setPage}
-          />
-        </>
+        <DataTable
+          caption="Personel listesi"
+          columns={columns}
+          rows={rows}
+          rowKey={(p) => p.entry.id}
+          onRowClick={
+            manage
+              ? (p) => {
+                  const a = p.entry.account;
+                  if (p.entry.employee || !a || a.id === me.user.id) openCard(p);
+                  else setRolesFor(a);
+                }
+              : undefined
+          }
+          rowActions={
+            manage
+              ? (p) => (
+                  <DropdownMenu
+                    label={`${p.name} için işlemler`}
+                    trigger={
+                      <span className="inline-grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-foreground">
+                        <MoreHorizontal className="size-4" aria-hidden />
+                      </span>
+                    }
+                    items={actionsFor(p)}
+                  />
+                )
+              : undefined
+          }
+        />
       )}
 
-      {editing ? (
-        <EmployeeDrawer
-          employee={editing === 'new' ? null : editing}
-          onClose={() => setEditing(null)}
-          onSaved={async (msg) => {
-            setEditing(null);
-            toast.success(msg);
-            await reloadAll();
-          }}
-        />
-      ) : null}
-
-      {accountFor ? (
+      {adding === 'profile' || accountFor ? (
         <StaffProfileModal
           roles={roles.data ?? []}
           employee={accountFor}
-          onClose={() => setAccountFor(null)}
-          onCreated={reloadAll}
+          onClose={() => {
+            setAdding(null);
+            setAccountFor(null);
+          }}
+          onCreated={reload}
         />
       ) : null}
-
+      {adding === 'invite' ? (
+        <InviteModal
+          roles={roles.data ?? []}
+          onClose={() => setAdding(null)}
+          onInvited={async (res) => {
+            setAdding(null);
+            setLink({ title: `${res.user.fullName} davet edildi`, link: res.invitation });
+            await reload();
+          }}
+        />
+      ) : null}
+      {card ? (
+        <EmployeeDrawer
+          employee={card.employee}
+          prefill={card.prefill}
+          onClose={() => setCard(null)}
+          onSaved={async (msg) => {
+            setCard(null);
+            toast.success(msg);
+            await reload();
+          }}
+        />
+      ) : null}
+      {rolesFor ? (
+        <RolesModal
+          user={rolesFor}
+          roles={roles.data ?? []}
+          onClose={() => setRolesFor(null)}
+          onSaved={async () => {
+            setRolesFor(null);
+            toast.success(
+              'Görev güncellendi. Değişiklik kişinin bir sonraki isteğinde geçerli olur.',
+            );
+            await reload();
+          }}
+        />
+      ) : null}
+      {passwordFor ? (
+        <SetPasswordModal user={passwordFor} onClose={() => setPasswordFor(null)} />
+      ) : null}
       <PinModal
         employee={pinFor}
         onClose={() => setPinFor(null)}
         onSaved={async () => {
           setPinFor(null);
           toast.success('PIN kodu kaydedildi.');
-          await reloadAll();
+          await reload();
         }}
       />
-
+      <Modal
+        open={Boolean(link)}
+        onClose={() => setLink(null)}
+        title="Tek kullanımlık bağlantı"
+        size="md"
+      >
+        {link ? (
+          <OneTimeLink
+            title={link.title}
+            url={link.link.url}
+            expiresAt={link.link.expiresAt}
+            emailed={link.link.emailed}
+          />
+        ) : null}
+      </Modal>
       <ConfirmDialog
-        open={Boolean(terminate)}
-        onClose={() => setTerminate(null)}
-        onConfirm={() => terminate && void setActiveState(terminate, false)}
+        open={Boolean(leaving)}
+        onClose={() => setLeaving(null)}
+        onConfirm={() => leaving && void deactivate(leaving)}
         loading={busy}
         title="Personel pasife alınsın mı?"
         confirmLabel="Pasife al"
         description={
-          terminate
-            ? `${terminate.firstName} ${terminate.lastName} bugünden itibaren pasif olur ve PIN kodu silinir. Geçmiş vardiya kayıtları korunur; kart daha sonra yeniden etkinleştirilebilir.`
+          leaving
+            ? `${leaving.name} bugünden itibaren pasif olur: ${[
+                leaving.entry.employee ? 'PIN kodu silinir' : null,
+                leaving.entry.account ? 'girişi kapatılır ve açık oturumları sonlanır' : null,
+              ]
+                .filter(Boolean)
+                .join(
+                  ', ',
+                )}. Geçmiş vardiya ve işlem kayıtları korunur; daha sonra yeniden etkinleştirilebilir.`
             : undefined
         }
       />
@@ -437,7 +762,7 @@ function PinModal({
   onClose,
   onSaved,
 }: {
-  employee: EmployeeView | null;
+  employee: StaffDirectoryEntry['employee'];
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {

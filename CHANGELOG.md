@@ -4,6 +4,19 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Tek personel ekranı, 8 karakterlik şifre alt sınırı (2026-12-13)
+
+#### Değişti
+
+- **Personel tek ekranda:** "Personel kartları" ve "Panel hesapları" sekmeleri birleşti. Her kişi tek satırda görünür: personel kartı, giriş (kullanıcı adı/e-posta), açtığı ekran (yönetim, garson, mutfak), şube, telefon, PIN, son giriş ve durum. Sayaçlar ekrana göre ve girişi olmayanlara göre süzer; durum süzgeci aktif / davet / pasif ayırır.
+- Satır menüsü kart ve hesap işlemlerini birlikte sunar: kartı düzenle veya kart aç, görevi düzenle, giriş hesabı oluştur, yeni şifre ya da bağlantı, PIN, pasife al. **Pasife al** kartı pasifleştirir (PIN silinir) ve girişi kapatır; yeniden etkinleştirme ikisini birlikte açar.
+- **Personel ekle** tek düğmede: kullanıcı adıyla, e-postayla davet veya girişsiz kart. Eski `/app/staff/accounts` adresi `/app/staff`'a yönlenir.
+- **Şifre alt sınırı 12'den 8 karaktere indirildi.** Kolay tahmin edilen şifre engeli (yaygın kelimeler, sıralı ve tekrarlı karakterler) aynen geçerli. Önerilen şifre 10 rastgele karakter.
+
+#### Eklendi
+
+- `GET /employees/directory`: kart ve hesapları kişi başına birleştirir.
+
 ### Daha işlevsel personel ekranları, yer tutucusuz metin kutuları (2026-12-13)
 
 #### Değişti

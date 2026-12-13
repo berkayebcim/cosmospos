@@ -106,7 +106,7 @@ export function Overview() {
         {
           done: (users.data?.length ?? 0) > 1,
           label: 'Ekip arkadaşlarını davet etme',
-          href: '/app/staff/accounts',
+          href: '/app/staff',
           show: can('employee.manage'),
         },
         {

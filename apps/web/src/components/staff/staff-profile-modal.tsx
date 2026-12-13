@@ -60,10 +60,11 @@ export function suggestUsername(fullName: string): string {
 /** 4 groups of 4 from an unambiguous alphabet, e.g. "k7Pm-x4Qa-9wzR-tn3E" (about 90 bits). */
 export function generatePassword(): string {
   const alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const bytes = new Uint32Array(16);
+  // 10 random characters (~57 bits): easy to read out, far past the 8-character floor.
+  const bytes = new Uint32Array(10);
   crypto.getRandomValues(bytes);
   const chars = [...bytes].map((b) => alphabet[b % alphabet.length]);
-  return [0, 4, 8, 12].map((i) => chars.slice(i, i + 4).join('')).join('-');
+  return [0, 5].map((i) => chars.slice(i, i + 5).join('')).join('-');
 }
 
 /** Best guess of the duty from a staff card's free-text position. */
@@ -129,7 +130,7 @@ export function StaffProfileModal({
     e.preventDefault();
     if (!roleId) return setError('Bir görev seçin.');
     if (!name || usernameError) return setError('Geçerli bir kullanıcı adı girin.');
-    if (password.length < 12) return setError('Şifre en az 12 karakter olmalı.');
+    if (password.length < 8) return setError('Şifre en az 8 karakter olmalı.');
     setSaving(true);
     setError(null);
     try {
@@ -297,7 +298,7 @@ export function StaffProfileModal({
               maxLength={32}
             />
           </FormField>
-          <FormField label="Şifre" required hint="En az 12 karakter.">
+          <FormField label="Şifre" required hint="En az 8 karakter.">
             <div className="flex gap-2">
               <Input
                 required
@@ -305,7 +306,7 @@ export function StaffProfileModal({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
-                minLength={12}
+                minLength={8}
                 maxLength={128}
               />
               <Button
@@ -363,7 +364,7 @@ export function SetPasswordModal({ user, onClose }: { user: TenantUserView; onCl
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 12) return setError('Şifre en az 12 karakter olmalı.');
+    if (password.length < 8) return setError('Şifre en az 8 karakter olmalı.');
     setSaving(true);
     setError(null);
     try {
@@ -412,14 +413,14 @@ export function SetPasswordModal({ user, onClose }: { user: TenantUserView; onCl
     >
       <form id="set-password-form" onSubmit={submit} className="space-y-4" noValidate>
         {error ? <Alert tone="danger">{error}</Alert> : null}
-        <FormField label="Yeni şifre" required hint="En az 12 karakter.">
+        <FormField label="Yeni şifre" required hint="En az 8 karakter.">
           <div className="flex gap-2">
             <Input
               type="text"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
-              minLength={12}
+              minLength={8}
               maxLength={128}
             />
             <Button

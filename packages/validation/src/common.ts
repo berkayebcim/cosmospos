@@ -45,7 +45,7 @@ export const currencySchema = z.string().regex(/^[A-Z]{3}$/, 'ISO 4217 para biri
  */
 export const passwordSchema = z
   .string()
-  .min(12, 'En az 12 karakter')
+  .min(8, 'En az 8 karakter')
   .max(128)
   .refine(
     (v) => !isGuessablePassword(v),
