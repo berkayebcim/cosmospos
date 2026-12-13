@@ -30,7 +30,7 @@ Tüm hatalar aynı biçimdedir (`packages/types/src/api.ts` → `ApiErrorBody`):
 
 ## Kimlik doğrulama akışı
 
-1. `POST /auth/login` (`portal`: `management` varsayılan, `waiter` garson girişi, `kitchen` mutfak girişi; garson/mutfak hesabı yönetim girişine alınmaz, garson/mutfak oturumunun yetkileri yalnız o ekranınkilerle sınırlanır) → `{ status: "authenticated", accessToken, expiresIn }` + `orb_rt` refresh cookie; ya da 2FA gerekiyorsa `{ status: "mfa_required" | "mfa_enrollment_required", challengeToken }` (5 dk, 5 deneme).
+1. `POST /auth/login` `{login, password}` (`login`: e-posta veya personel kullanıcı adı; eski istemciler için `email` de kabul edilir). Oturumun açacağı alan hesabın görevinden belirlenir: rolleri yalnız garson/mutfak ekranı yetkileri içeren hesap `portal: waiter|kitchen` oturumu alır ve yetkileri o ekranınkilerle sınırlanır; diğerleri `management` → `{ status: "authenticated", accessToken, expiresIn }` + `orb_rt` refresh cookie; ya da 2FA gerekiyorsa `{ status: "mfa_required" | "mfa_enrollment_required", challengeToken }` (5 dk, 5 deneme).
 2. `mfa_required` → `POST /auth/mfa/verify` (`code` veya `recoveryCode`). `mfa_enrollment_required` (platform yöneticisi, ilk giriş) → `POST /auth/mfa/enroll/start` → QR/anahtar → `POST /auth/mfa/enroll/confirm` → oturum + 10 kurtarma kodu (bir kez gösterilir).
 3. Access token süresi dolunca `POST /auth/refresh` (cookie + `X-Requested-With: cosmospos` başlığı, `credentials: include`). Her çağrı refresh token'ı döndürür.
 4. `POST /auth/logout` (cookie) / `POST /auth/logout-all` (bearer).
@@ -48,39 +48,41 @@ Web ve API aynı **site** altında olmalıdır (ör. `app.ornek.com` + `api.orne
 
 ### Kimlik (`/auth`)
 
-| Yöntem       | Yol                                                          | Yetki                         | Açıklama                                                        |
-| ------------ | ------------------------------------------------------------ | ----------------------------- | --------------------------------------------------------------- |
-| POST         | `/auth/login`                                                | 🔓 (hesap+IP 10/dk, IP 30/dk) | E-posta + parola + `portal` (`management`, `waiter`, `kitchen`) |
-| POST         | `/auth/mfa/verify`                                           | 🔓                            | 2FA kodu veya kurtarma kodu ile girişi tamamlar                 |
-| POST         | `/auth/mfa/enroll/start`, `/auth/mfa/enroll/confirm`         | 🔓 (challenge)                | Zorunlu 2FA kurulumu                                            |
-| POST         | `/auth/refresh`                                              | 🔓 cookie + CSRF başlığı      | Yeni access token, refresh rotasyonu                            |
-| POST         | `/auth/logout`                                               | 🔓 cookie + CSRF başlığı      | Bu oturumu kapatır                                              |
-| POST         | `/auth/logout-all`                                           | oturum                        | Tüm oturumları kapatır                                          |
-| GET          | `/auth/me`                                                   | oturum                        | Kullanıcı, kiracı, izinler, şube kapsamı, rol atamaları         |
-| GET / DELETE | `/auth/sessions`, `/auth/sessions/:id`                       | oturum                        | Açık oturumlar / birini sonlandır                               |
-| POST         | `/auth/password/change`                                      | oturum                        | Mevcut parola ile değiştirir; diğer oturumları kapatır          |
-| POST         | `/auth/mfa/setup`, `/auth/mfa/activate`, `/auth/mfa/disable` | oturum                        | İsteğe bağlı 2FA (platform yöneticisi kapatamaz)                |
-| POST         | `/auth/invitations/inspect`, `/auth/invitations/accept`      | 🔓 token                      | Davet bilgisi / parola belirleyip hesabı etkinleştirir          |
-| POST         | `/auth/password/reset`                                       | 🔓 token                      | Sıfırlama bağlantısıyla yeni parola; tüm oturumları kapatır     |
+| Yöntem       | Yol                                                          | Yetki                         | Açıklama                                                    |
+| ------------ | ------------------------------------------------------------ | ----------------------------- | ----------------------------------------------------------- |
+| POST         | `/auth/login`                                                | 🔓 (hesap+IP 10/dk, IP 30/dk) | E-posta veya kullanıcı adı + parola                         |
+| POST         | `/auth/mfa/verify`                                           | 🔓                            | 2FA kodu veya kurtarma kodu ile girişi tamamlar             |
+| POST         | `/auth/mfa/enroll/start`, `/auth/mfa/enroll/confirm`         | 🔓 (challenge)                | Zorunlu 2FA kurulumu                                        |
+| POST         | `/auth/refresh`                                              | 🔓 cookie + CSRF başlığı      | Yeni access token, refresh rotasyonu                        |
+| POST         | `/auth/logout`                                               | 🔓 cookie + CSRF başlığı      | Bu oturumu kapatır                                          |
+| POST         | `/auth/logout-all`                                           | oturum                        | Tüm oturumları kapatır                                      |
+| GET          | `/auth/me`                                                   | oturum                        | Kullanıcı, kiracı, izinler, şube kapsamı, rol atamaları     |
+| GET / DELETE | `/auth/sessions`, `/auth/sessions/:id`                       | oturum                        | Açık oturumlar / birini sonlandır                           |
+| POST         | `/auth/password/change`                                      | oturum                        | Mevcut parola ile değiştirir; diğer oturumları kapatır      |
+| POST         | `/auth/mfa/setup`, `/auth/mfa/activate`, `/auth/mfa/disable` | oturum                        | İsteğe bağlı 2FA (platform yöneticisi kapatamaz)            |
+| POST         | `/auth/invitations/inspect`, `/auth/invitations/accept`      | 🔓 token                      | Davet bilgisi / parola belirleyip hesabı etkinleştirir      |
+| POST         | `/auth/password/reset`                                       | 🔓 token                      | Sıfırlama bağlantısıyla yeni parola; tüm oturumları kapatır |
 
 ### İşletme yönetimi
 
-| Yöntem              | Yol                                                            | İzin                          | Açıklama                                                                                          |
-| ------------------- | -------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------- |
-| GET                 | `/branches`                                                    | `branch.view`                 | Kapsamdaki şubeler                                                                                |
-| GET                 | `/branches/:id`                                                | `branch.view`                 | Kapsam dışıysa 404                                                                                |
-| POST                | `/branches`                                                    | `branch.manage` (tüm şubeler) | Paket şube limiti uygulanır                                                                       |
-| PATCH               | `/branches/:id`                                                | `branch.manage` (o şube)      | Düzenle / `isActive` ile pasifleştir                                                              |
-| GET                 | `/users`                                                       | `employee.view`               | Kiracı kullanıcıları (şube kapsamlı kullanıcı yalnızca kendi şubelerindekileri görür)             |
-| POST                | `/users/invitations`                                           | `employee.manage`             | Davetli kullanıcı + rol atamaları; tek kullanımlık davet bağlantısı döner. Paket kullanıcı limiti |
-| PATCH               | `/users/:id`                                                   | `employee.manage`             | Ad, `active`/`disabled` (pasifleştirme oturumları kapatır)                                        |
-| PUT                 | `/users/:id/roles`                                             | `employee.manage`             | Rol atamalarını değiştirir                                                                        |
-| POST                | `/users/:id/invitation-link`, `/users/:id/password-reset-link` | `employee.manage`             | Yeni davet / sıfırlama bağlantısı (öncekiler geçersiz olur)                                       |
-| GET                 | `/roles`, `/roles/permissions`                                 | `employee.view`               | Sistem + özel roller / izin kataloğu                                                              |
-| POST, PATCH, DELETE | `/roles`, `/roles/:id`                                         | `role.manage`                 | Özel roller (sistem rolleri değiştirilemez; atanmış rol silinemez)                                |
-| GET                 | `/audit-logs?entityType=&action=&page=&pageSize=`              | `audit.view`                  | Kiracının denetim kayıtları                                                                       |
-| PUT                 | `/employees/:id/pin`                                           | `employee.manage` (o şube)    | Personel PIN'i belirler                                                                           |
-| POST                | `/employees/pin/verify`                                        | oturum + şube kapsamı         | PIN doğrular (5 hatada 15 dk kilit)                                                               |
+| Yöntem              | Yol                                                            | İzin                          | Açıklama                                                                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET                 | `/branches`                                                    | `branch.view`                 | Kapsamdaki şubeler                                                                                                                                                                              |
+| GET                 | `/branches/:id`                                                | `branch.view`                 | Kapsam dışıysa 404                                                                                                                                                                              |
+| POST                | `/branches`                                                    | `branch.manage` (tüm şubeler) | Paket şube limiti uygulanır                                                                                                                                                                     |
+| PATCH               | `/branches/:id`                                                | `branch.manage` (o şube)      | Düzenle / `isActive` ile pasifleştir                                                                                                                                                            |
+| GET                 | `/users`                                                       | `employee.view`               | Kiracı kullanıcıları (şube kapsamlı kullanıcı yalnızca kendi şubelerindekileri görür)                                                                                                           |
+| POST                | `/users/invitations`                                           | `employee.manage`             | Davetli kullanıcı + rol atamaları; tek kullanımlık davet bağlantısı döner. Paket kullanıcı limiti                                                                                               |
+| POST                | `/users/staff-accounts`                                        | `employee.manage`             | `{fullName, username, password, assignments}`: e-postasız personel profili (görev = rol + şube). Kullanıcı adı platform genelinde benzersiz (409); sahip rolü verilemez; paket kullanıcı limiti |
+| PUT                 | `/users/:id/password`                                          | `employee.manage`             | `{password}`: kullanıcı adıyla giren profile yeni şifre; profilin tüm oturumları kapanır. E-posta hesapları için 400                                                                            |
+| PATCH               | `/users/:id`                                                   | `employee.manage`             | Ad, `active`/`disabled` (pasifleştirme oturumları kapatır)                                                                                                                                      |
+| PUT                 | `/users/:id/roles`                                             | `employee.manage`             | Rol atamalarını değiştirir                                                                                                                                                                      |
+| POST                | `/users/:id/invitation-link`, `/users/:id/password-reset-link` | `employee.manage`             | Yeni davet / sıfırlama bağlantısı (öncekiler geçersiz olur)                                                                                                                                     |
+| GET                 | `/roles`, `/roles/permissions`                                 | `employee.view`               | Sistem + özel roller / izin kataloğu                                                                                                                                                            |
+| POST, PATCH, DELETE | `/roles`, `/roles/:id`                                         | `role.manage`                 | Özel roller (sistem rolleri değiştirilemez; atanmış rol silinemez)                                                                                                                              |
+| GET                 | `/audit-logs?entityType=&action=&page=&pageSize=`              | `audit.view`                  | Kiracının denetim kayıtları                                                                                                                                                                     |
+| PUT                 | `/employees/:id/pin`                                           | `employee.manage` (o şube)    | Personel PIN'i belirler                                                                                                                                                                         |
+| POST                | `/employees/pin/verify`                                        | oturum + şube kapsamı         | PIN doğrular (5 hatada 15 dk kilit)                                                                                                                                                             |
 
 ### Personel, vardiya, müşteri, işletme (Faz 3)
 

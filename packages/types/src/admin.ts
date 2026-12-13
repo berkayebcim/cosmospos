@@ -4,7 +4,10 @@ import type { RoleAssignmentView, TokenLinkResponse } from './auth';
 
 export interface TenantUserView {
   id: string;
-  email: string;
+  /** Null for a staff profile a manager created with a username. */
+  email: string | null;
+  /** Sign-in name of a staff profile; null for invited (e-mail) accounts. */
+  username: string | null;
   fullName: string;
   status: 'active' | 'invited' | 'disabled';
   lastLoginAt: string | null;

@@ -96,16 +96,18 @@ export class MarketingService {
     const admin = `${this.env.APP_PUBLIC_URL.replace(/\/+$/, '')}/admin/demo-requests`;
     // Contact details stay in the panel; the mail only says a request is waiting.
     await Promise.all(
-      staff.map((s) =>
-        this.mail.send({
-          to: s.email,
-          subject: `Yeni demo talebi: ${row.companyName}`,
-          lines: [
-            `${row.companyName} demo talep etti${row.branchCount ? ` (${row.branchCount} şube)` : ''}.`,
-            'Talep sahibinin iletişim bilgileri platform panelindedir.',
-          ],
-          link: { label: 'Talebi aç', url: admin },
-        }),
+      staff.flatMap((s) =>
+        !s.email
+          ? []
+          : this.mail.send({
+              to: s.email,
+              subject: `Yeni demo talebi: ${row.companyName}`,
+              lines: [
+                `${row.companyName} demo talep etti${row.branchCount ? ` (${row.branchCount} şube)` : ''}.`,
+                'Talep sahibinin iletişim bilgileri platform panelindedir.',
+              ],
+              link: { label: 'Talebi aç', url: admin },
+            }),
       ),
     );
     return { received: true };

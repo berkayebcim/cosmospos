@@ -70,14 +70,11 @@ export class AuthService {
 
   // ---------------------------------------------------------------- login ---
 
-  async login(
-    email: string,
-    password: string,
-    meta: RequestMeta,
-    portal: StaffPortal = 'management',
-  ): Promise<LoginResult> {
+  /** `login` is an e-mail address or a staff username (lower-cased by validation). */
+  async login(login: string, password: string, meta: RequestMeta): Promise<LoginResult> {
+    const where = login.includes('@') ? { email: login } : { username: login };
     const user = await this.prisma.withSystem((tx) =>
-      tx.user.findUnique({ where: { email }, include: { tenant: true } }),
+      tx.user.findUnique({ where, include: { tenant: true } }),
     );
 
     if (!user || !user.passwordHash || user.deletedAt || user.status !== 'active') {
@@ -158,7 +155,6 @@ export class AuthService {
         },
       });
 
-      await this.assertPortal(tx, user, portal);
       const mfaRequired = user.mfaEnabledAt !== null || user.tenantId === null;
       if (mfaRequired) {
         const { token } = await this.links.issue(tx, {
@@ -173,7 +169,7 @@ export class AuthService {
           },
         };
       }
-      const issued = await this.completeLogin(tx, user, meta, 'password', portal);
+      const issued = await this.completeLogin(tx, user, meta, 'password');
       return { response: issued.response, refreshToken: issued.refreshToken };
     });
   }
@@ -183,9 +179,8 @@ export class AuthService {
     user: { id: string; tenantId: string | null },
     meta: RequestMeta,
     method: string,
-    portal: StaffPortal,
   ): Promise<IssuedSession> {
-    await this.assertPortal(tx, user, portal);
+    const portal = await this.portalFor(tx, user);
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const issued = await this.sessions.issue(tx, user, meta, undefined, portal);
     await this.audit.record(tx, {
@@ -201,19 +196,16 @@ export class AuthService {
   }
 
   /**
-   * Staff logins are separate: the waiter and kitchen screens need the matching
-   * permission, and accounts that only hold staff permissions cannot open the
-   * management panel. Checked after the password, so nothing leaks before it.
+   * Everyone signs in on the same page; the account's duty decides what the
+   * session opens. An account whose roles hold only waiter / kitchen screen
+   * permissions gets a waiter or kitchen session, narrowed to that screen
+   * (see AuthContextService); everyone else gets the management panel.
    */
-  private async assertPortal(
+  private async portalFor(
     tx: Tx,
     user: { id: string; tenantId: string | null },
-    portal: StaffPortal,
-  ): Promise<void> {
-    if (portal !== 'management' && user.tenantId === null) {
-      throw new ForbiddenException('Platform yöneticileri yalnızca yönetim girişini kullanır.');
-    }
-    if (user.tenantId === null) return;
+  ): Promise<StaffPortal> {
+    if (user.tenantId === null) return 'management';
     const roles = await tx.userRole.findMany({
       where: { userId: user.id },
       select: {
@@ -221,22 +213,8 @@ export class AuthService {
       },
     });
     const perms = new Set(roles.flatMap((r) => r.role.permissions.map((p) => p.permission.key)));
-    if (portal === 'management') {
-      if (isStaffOnly(perms)) {
-        const where = perms.has(PORTAL_ENTRY_PERMISSION.waiter) ? 'garson' : 'mutfak';
-        throw new ForbiddenException(
-          `Bu hesap ${where} hesabıdır. Lütfen ${where} girişini kullanın.`,
-        );
-      }
-      return;
-    }
-    if (!perms.has(PORTAL_ENTRY_PERMISSION[portal])) {
-      throw new ForbiddenException(
-        portal === 'waiter'
-          ? 'Bu hesabın garson ekranı yetkisi yok.'
-          : 'Bu hesabın mutfak ekranı yetkisi yok.',
-      );
-    }
+    if (!isStaffOnly(perms)) return 'management';
+    return perms.has(PORTAL_ENTRY_PERMISSION.waiter) ? 'waiter' : 'kitchen';
   }
 
   // ------------------------------------------------------------------ MFA ---
@@ -256,7 +234,7 @@ export class AuthService {
   }
 
   async verifyMfa(
-    input: { challengeToken: string; code?: string; recoveryCode?: string; portal?: StaffPortal },
+    input: { challengeToken: string; code?: string; recoveryCode?: string },
     meta: RequestMeta,
   ): Promise<IssuedSession> {
     const outcome = await this.prisma.withSystem(async (tx) => {
@@ -284,7 +262,6 @@ export class AuthService {
         user,
         meta,
         input.code ? 'password+totp' : 'password+recovery_code',
-        input.portal ?? 'management',
       );
       return { kind: 'ok' as const, issued };
     });
@@ -317,7 +294,6 @@ export class AuthService {
     challengeToken: string,
     code: string,
     meta: RequestMeta,
-    portal: StaffPortal = 'management',
   ): Promise<{ issued: IssuedSession; recoveryCodes: string[] }> {
     const outcome = await this.prisma.withSystem(async (tx) => {
       const challenge = await this.loadChallenge(tx, challengeToken);
@@ -327,13 +303,7 @@ export class AuthService {
       const recoveryCodes = await this.activateMfa(tx, challenge.user, code, meta);
       if (!recoveryCodes) return { kind: 'wrong' as const, challengeId: challenge.id };
       if (!(await this.links.consume(tx, challenge.id))) return { kind: 'invalid' as const };
-      const issued = await this.completeLogin(
-        tx,
-        challenge.user,
-        meta,
-        'password+totp_enrollment',
-        portal,
-      );
+      const issued = await this.completeLogin(tx, challenge.user, meta, 'password+totp_enrollment');
       return { kind: 'ok' as const, issued, recoveryCodes };
     });
     if (outcome.kind === 'ok')
@@ -402,14 +372,17 @@ export class AuthService {
 
   private async prepareSecret(
     tx: Tx,
-    user: { id: string; email: string },
+    user: { id: string; email: string | null; username: string | null },
   ): Promise<MfaEnrollmentStart> {
     const secret = generateTotpSecret();
     await tx.user.update({
       where: { id: user.id },
       data: { mfaSecretEncrypted: this.encryption.encrypt(secret, `mfa:${user.id}`) },
     });
-    return { secret, otpauthUri: otpauthUri(secret, user.email, BRAND.productName) };
+    return {
+      secret,
+      otpauthUri: otpauthUri(secret, user.email ?? user.username ?? user.id, BRAND.productName),
+    };
   }
 
   /** Verifies the first code against the pending secret and enables MFA. */
@@ -596,7 +569,10 @@ export class AuthService {
     const found = await this.prisma.withSystem((tx) =>
       this.links.findValid(tx, token, 'invitation'),
     );
-    if (!found || found.user.status !== 'invited') throw new BadRequestException(INVALID_LINK);
+    // Invitations are only ever sent to e-mail accounts.
+    if (!found || found.user.status !== 'invited' || !found.user.email) {
+      throw new BadRequestException(INVALID_LINK);
+    }
     return {
       email: found.user.email,
       fullName: found.user.fullName,
@@ -763,6 +739,7 @@ export class AuthService {
       user: {
         id: user.id,
         email: user.email,
+        username: user.username,
         fullName: user.fullName,
         locale: user.locale,
         mfaEnabled: user.mfaEnabledAt !== null,

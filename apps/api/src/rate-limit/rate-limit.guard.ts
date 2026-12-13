@@ -69,7 +69,9 @@ export class RateLimitGuard implements CanActivate {
     for (const rule of rules) {
       let key = `${rule.name}:${ip}`;
       if (rule.by === 'ip-email') {
-        const email = (req.body as { email?: unknown } | undefined)?.email;
+        // Login sends `login` (e-mail or username); older clients and the reset form send `email`.
+        const body = req.body as { login?: unknown; email?: unknown } | undefined;
+        const email = body?.login ?? body?.email;
         key += `:${typeof email === 'string' ? email.trim().toLowerCase().slice(0, 254) : '-'}`;
       } else if (rule.by !== 'ip') {
         const bearer = rule.by === 'client' ? req.headers.authorization : undefined;

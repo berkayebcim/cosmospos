@@ -1,13 +1,7 @@
-import type { Metadata } from 'next';
-import { AuthShell } from '../../../components/auth/auth-shell';
-import { LoginFlow } from '../../login/login-flow';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Mutfak girişi', robots: { index: false } };
-
-export default function MutfakLoginPage() {
-  return (
-    <AuthShell>
-      <LoginFlow portal="kitchen" />
-    </AuthShell>
-  );
+// Staff no longer have a separate login: everyone signs in on /login and the
+// account's duty decides the screen. Old links and bookmarks land there.
+export default function StaffLoginRedirect(): never {
+  redirect('/login');
 }

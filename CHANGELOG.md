@@ -4,12 +4,23 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Tek giriş ekranı ve görevli personel profilleri (2026-12-13)
+
+#### Değişti
+
+- **Tek giriş:** ayrı garson ve mutfak giriş sayfaları kaldırıldı; herkes `/login`'den e-posta **veya kullanıcı adıyla** girer. Kişinin hangi ekranı açacağına görevi karar verir: garson rolü yalnız garson ekranını (`/garson`), mutfak rolü yalnız mutfak ekranını (`/mutfak`), diğer roller yönetim panelini açar. Kısıtlama sunucuda uygulanır. Eski `/garson/giris` ve `/mutfak/giris` bağlantıları `/login`'e yönlenir.
+
+#### Eklendi
+
+- **Personel profili oluştur** (Personel → Hesaplar): yönetici görevi (Garson, Mutfak veya başka bir rol) ve şubeyi seçer, kullanıcı adı ve şifre belirler; profil hemen giriş yapabilir, e-posta gerekmez. Şifre yalnız oluşturma anında gösterilir, şifreli saklanır, denetim kaydına yazılmaz.
+- Kullanıcı adıyla giren profiller için **Yeni şifre belirle**; profilin bütün oturumları kapanır. Restoran sahibi hesabı yalnız e-posta davetiyle açılır.
+
 ### Entegrasyonlar, ayrı personel girişleri ve yeni QR menü (2026-12-13)
 
 #### Eklendi
 
 - **Entegrasyonlar modülü:** yemek platformu bağlantıları (Trendyol Yemek, Getir Yemek, Yemeksepeti; anahtarlar, bağlantı testi, ürün eşleştirme) ve online ödeme (iyzico, PayTR) tek yerde, `/app/integrations`. Online Siparişler artık yalnız bağlı platformlardan gelen siparişleri takip eder.
-- **Ayrı girişler:** yönetim `/login`, garson `/garson/giris`, mutfak `/mutfak/giris`. Garson ve mutfak hesapları yönetim paneline giremez; garson oturumu yalnız garson ekranını, mutfak oturumu yalnız mutfak ekranını görür (yetkiler sunucuda giriş türüyle kesişir, yenilemede korunur).
+- **Garson ve mutfak ekranları:** garson oturumu yalnız garson ekranını, mutfak oturumu yalnız mutfak ekranını görür (yetkiler sunucuda kesişir, yenilemede korunur). Giriş sayfaları sonradan tek ekranda birleştirildi (yukarı bakın).
 - **QR menüde Hesap ve Ödeme adımı:** "Garson Çağır" ve "Hesap ve Ödeme" düğmeleri; ödeme seçenekleri "Online Öde" (iyzico/PayTR açıksa), "Masada Kartla Öde" (garson POS cihazıyla gelir), "Nakit Öde" ve "Fişi getirin". Masada ödeme istekleri garson ekranına çağrı olarak düşer. Online ödeme açık değilse düğme gösterilir ama kullanılamaz ve nedeni yazılır.
 - QR menü yeni tasarım: restoran ve kafelere uygun sıcak tema (fildişi, espresso, bakır), serif başlıklar, ürün kartlarında büyük görsel.
 

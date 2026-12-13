@@ -124,10 +124,10 @@ describe('Authentication (integration)', () => {
       const res = await request(server)
         .post(`${API}/auth/login`)
         .set('X-Forwarded-For', freshIp())
-        .send({ email: 'not-an-email', password: '' })
+        .send({ login: '', password: '' })
         .expect(400);
       expect(res.body.details).toEqual(
-        expect.arrayContaining([expect.objectContaining({ path: 'email' })]),
+        expect.arrayContaining([expect.objectContaining({ path: 'login' })]),
       );
     });
 
@@ -410,8 +410,7 @@ describe('Authentication (integration)', () => {
       const next = await request(server)
         .post(`${API}/auth/login`)
         .set('X-Forwarded-For', freshIp())
-        // A waiter signs in from the waiter login.
-        .send({ email: t.users.limited!.email, password: PASSWORD, portal: 'waiter' })
+        .send({ email: t.users.limited!.email, password: PASSWORD })
         .expect(200);
       expect(next.body.status).toBe('mfa_required');
     });

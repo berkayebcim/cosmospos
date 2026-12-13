@@ -33,13 +33,10 @@ const SessionContext = createContext<SessionValue | null>(null);
 /** Which app the provider guards: the panels, or a staff-only screen. */
 export type SessionArea = 'platform' | 'restaurant' | 'waiter' | 'kitchen';
 
-const LOGIN_PATH: Record<SessionArea, string> = {
-  platform: '/login',
-  restaurant: '/login',
-  waiter: '/garson/giris',
-  kitchen: '/mutfak/giris',
-};
+/** Everyone signs in on /login; the account's duty decides where it lands. */
 const STAFF_HOME = { waiter: '/garson', kitchen: '/mutfak' } as const;
+/** The same screens inside the management panel, for managers who open a staff URL. */
+const PANEL_EQUIVALENT = { waiter: '/app/waiters', kitchen: '/app/kitchen' } as const;
 
 export function useSession(): SessionValue {
   const ctx = useContext(SessionContext);
@@ -59,7 +56,7 @@ export function SessionProvider({ area, children }: { area: SessionArea; childre
 
   const toLogin = useCallback(() => {
     if (area === 'waiter' || area === 'kitchen') {
-      router.replace(LOGIN_PATH[area]);
+      router.replace('/login');
       return;
     }
     router.replace(
@@ -76,7 +73,7 @@ export function SessionProvider({ area, children }: { area: SessionArea; childre
         return;
       }
       if ((area === 'waiter' || area === 'kitchen') && m.portal === 'management') {
-        router.replace(LOGIN_PATH[area]);
+        router.replace(m.isPlatformAdmin ? '/admin' : PANEL_EQUIVALENT[area]);
         return;
       }
       if (area === 'restaurant' && m.isPlatformAdmin) {
@@ -125,7 +122,7 @@ export function SessionProvider({ area, children }: { area: SessionArea; childre
       reload: load,
       signOut: async () => {
         await logout();
-        router.replace(LOGIN_PATH[area]);
+        router.replace('/login');
       },
     };
   }, [me, load, router, area]);

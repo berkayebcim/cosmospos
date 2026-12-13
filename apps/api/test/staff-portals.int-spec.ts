@@ -13,112 +13,187 @@ import {
 } from './fixtures.js';
 import { createTestApp, createTestPrisma } from './helpers.js';
 
-/** Separate management, waiter and kitchen logins; staff sessions see only their screen. */
-describe('Staff portals (integration)', () => {
+/**
+ * One login screen: the account's duty decides what it opens. Managers create
+ * waiter / kitchen profiles with a username and a password.
+ */
+describe('Staff profiles and duty-based sessions (integration)', () => {
   let app: INestApplication;
   let server: ReturnType<INestApplication['getHttpServer']>;
   const db = createTestPrisma();
   let a: TenantFixture;
+  let b: TenantFixture;
+  let managerToken = '';
+  const roles: Record<string, string> = {};
+  const unique = (name: string) => `${name}.${Math.random().toString(36).slice(2, 8)}`;
+  const STAFF_PASSWORD = 'mavi-masa-sicak-corba-77';
 
-  const attempt = (email: string, portal?: string) =>
+  const me = async (token: string) =>
+    (await request(server).get(`${API}/auth/me`).set(bearer(token)).expect(200)).body as {
+      portal: string;
+      permissions: string[];
+      user: { email: string | null; username: string | null };
+    };
+  const create = (token: string, body: Record<string, unknown>) =>
+    request(server).post(`${API}/users/staff-accounts`).set(bearer(token)).send(body);
+  const signIn = (loginName: string, password: string) =>
     request(server)
       .post(`${API}/auth/login`)
       .set('X-Forwarded-For', freshIp())
-      .send({ email, password: PASSWORD, ...(portal ? { portal } : {}) });
+      .send({ login: loginName, password });
 
   beforeAll(async () => {
     app = await createTestApp();
     server = app.getHttpServer();
     a = await createTenant(db, {
       plan: 'pro',
-      branches: 1,
+      branches: 2,
       users: {
         owner: { role: 'owner' },
-        cashier: { role: 'cashier' },
+        manager: { role: 'manager' },
         waiter: { role: 'waiter', branch: 0 },
         cook: { role: 'kitchen_staff', branch: 0 },
-        stock: { role: 'stock_manager' },
       },
     });
+    b = await createTenant(db, { plan: 'pro', branches: 1, users: { owner: { role: 'owner' } } });
+    managerToken = (await login(app, a.users.manager!.email)).accessToken;
+    const list = (await request(server).get(`${API}/roles`).set(bearer(managerToken)).expect(200))
+      .body as { id: string; key: string }[];
+    for (const r of list) roles[r.key] = r.id;
   });
   afterAll(async () => {
     await app.close();
     await db.$disconnect();
   });
 
-  it('keeps waiter and kitchen accounts out of the management login', async () => {
-    const w = await attempt(a.users.waiter!.email).expect(403);
-    expect(w.body.message).toContain('garson girişini');
-    const k = await attempt(a.users.cook!.email, 'management').expect(403);
-    expect(k.body.message).toContain('mutfak girişini');
-    await attempt(a.users.cashier!.email).expect(200);
-    await attempt(a.users.owner!.email, 'management').expect(200);
+  it('opens only the waiter or kitchen screen for staff accounts, the panel for others', async () => {
+    const waiter = await me((await login(app, a.users.waiter!.email)).accessToken);
+    expect(waiter.portal).toBe('waiter');
+    expect(waiter.permissions).toContain('service.view');
+    expect(waiter.permissions).not.toContain('kitchen.view');
+
+    const cook = await me((await login(app, a.users.cook!.email)).accessToken);
+    expect(cook.portal).toBe('kitchen');
+    expect(cook.permissions).toContain('kitchen.view');
+    expect(cook.permissions).not.toContain('service.view');
+
+    const owner = await me((await login(app, a.users.owner!.email)).accessToken);
+    expect(owner.portal).toBe('management');
+    expect(owner.permissions).toContain('report.financial');
   });
 
-  it('lets only matching accounts into the waiter and kitchen logins', async () => {
-    await attempt(a.users.waiter!.email, 'waiter').expect(200);
-    await attempt(a.users.cook!.email, 'kitchen').expect(200);
-    await attempt(a.users.cook!.email, 'waiter').expect(403);
-    await attempt(a.users.waiter!.email, 'kitchen').expect(403);
-    // Cashiers also serve tables; a stock manager has no screen there.
-    await attempt(a.users.cashier!.email, 'waiter').expect(200);
-    await attempt(a.users.stock!.email, 'waiter').expect(403);
-    await attempt(a.users.owner!.email, 'kitchen').expect(200);
-  });
+  it('lets a manager create a waiter profile that signs in with its username', async () => {
+    const username = unique('ayse.garson');
+    const res = await create(managerToken, {
+      fullName: 'Ayşe Garson',
+      username: username.toUpperCase(),
+      password: STAFF_PASSWORD,
+      assignments: [{ roleId: roles.waiter, branchId: a.branches[0]!.id }],
+    }).expect(201);
+    expect(res.body).toMatchObject({ username, email: null, status: 'active' });
+    expect(JSON.stringify(res.body)).not.toContain(STAFF_PASSWORD);
 
-  it('does not reveal anything before the password is right', async () => {
-    const res = await request(server)
-      .post(`${API}/auth/login`)
-      .set('X-Forwarded-For', freshIp())
-      .send({ email: a.users.waiter!.email, password: 'yanlis-sifre-123', portal: 'management' })
-      .expect(401);
-    expect(res.body.message).not.toContain('garson');
-  });
-
-  it('limits a staff session to its own screen even for an owner account', async () => {
-    const owner = await login(app, a.users.owner!.email, undefined, 'kitchen');
-    const me = await request(server)
-      .get(`${API}/auth/me`)
-      .set(bearer(owner.accessToken))
-      .expect(200);
-    expect(me.body.portal).toBe('kitchen');
-    expect(me.body.permissions).toContain('kitchen.view');
-    expect(me.body.permissions).not.toContain('report.financial');
-    expect(me.body.permissions).not.toContain('check.view');
+    const ok = await signIn(username, STAFF_PASSWORD).expect(200);
+    const profile = await me(ok.body.accessToken);
+    expect(profile.portal).toBe('waiter');
+    expect(profile.user).toMatchObject({ username, email: null });
+    // Its own screen only.
     await request(server)
       .get(`${API}/reports/financial`)
-      .set(bearer(owner.accessToken))
+      .set(bearer(ok.body.accessToken))
       .expect(403);
+    await request(server).get(`${API}/users`).set(bearer(ok.body.accessToken)).expect(403);
 
-    const waiter = await login(app, a.users.waiter!.email, undefined, 'waiter');
-    const wme = await request(server)
-      .get(`${API}/auth/me`)
-      .set(bearer(waiter.accessToken))
-      .expect(200);
-    expect(wme.body.portal).toBe('waiter');
-    expect(wme.body.permissions).toContain('service.view');
-    expect(wme.body.permissions).not.toContain('kitchen.view');
+    const wrong = await signIn(username, 'yanlis-sifre-1234').expect(401);
+    const unknown = await signIn(unique('yok.boyle'), 'yanlis-sifre-1234').expect(401);
+    expect(wrong.body.message).toBe(unknown.body.message);
 
-    const mgmt = await login(app, a.users.owner!.email);
-    const mme = await request(server)
-      .get(`${API}/auth/me`)
-      .set(bearer(mgmt.accessToken))
-      .expect(200);
-    expect(mme.body.portal).toBe('management');
-    expect(mme.body.permissions).toContain('report.financial');
+    const audit = await db.auditLog.findFirst({
+      where: { action: 'user.staff_account_created', entityId: res.body.id },
+    });
+    expect(JSON.stringify(audit?.after)).not.toContain(STAFF_PASSWORD);
   });
 
-  it('keeps the portal across token refresh', async () => {
-    const s = await login(app, a.users.owner!.email, undefined, 'waiter');
+  it('creates kitchen profiles and keeps usernames unique across businesses', async () => {
+    const username = unique('mehmet.mutfak');
+    await create(managerToken, {
+      fullName: 'Mehmet Mutfak',
+      username,
+      password: STAFF_PASSWORD,
+      assignments: [{ roleId: roles.kitchen_staff, branchId: a.branches[0]!.id }],
+    }).expect(201);
+    const session = await login(app, username, STAFF_PASSWORD);
+    expect((await me(session.accessToken)).portal).toBe('kitchen');
+
+    const otherOwner = (await login(app, b.users.owner!.email)).accessToken;
+    await create(otherOwner, {
+      fullName: 'Başka',
+      username,
+      password: STAFF_PASSWORD,
+      assignments: [{ roleId: roles.waiter, branchId: b.branches[0]!.id }],
+    }).expect(409);
+  });
+
+  it('validates the profile and the grant rules', async () => {
+    const base = {
+      fullName: 'Deneme',
+      password: STAFF_PASSWORD,
+      assignments: [{ roleId: roles.waiter, branchId: a.branches[0]!.id }],
+    };
+    await create(managerToken, { ...base, username: 'ş' }).expect(400);
+    await create(managerToken, { ...base, username: unique('kisa'), password: '123456' }).expect(
+      400,
+    );
+    // Even the owner cannot hand over an owner account with a password.
+    const ownerToken = (await login(app, a.users.owner!.email)).accessToken;
+    await create(ownerToken, {
+      ...base,
+      username: unique('sahip'),
+      assignments: [{ roleId: roles.owner, branchId: null }],
+    }).expect(400);
+    const waiterToken = (await login(app, a.users.waiter!.email)).accessToken;
+    await create(waiterToken, { ...base, username: unique('izinsiz') }).expect(403);
+  });
+
+  it('lets the manager set a new password, signing the profile out', async () => {
+    const username = unique('can.garson');
+    const created = await create(managerToken, {
+      fullName: 'Can Garson',
+      username,
+      password: STAFF_PASSWORD,
+      assignments: [{ roleId: roles.waiter, branchId: a.branches[0]!.id }],
+    }).expect(201);
+    const old = await login(app, username, STAFF_PASSWORD);
+
+    const next = 'yesil-zeytin-sabah-kahvesi-9';
+    await request(server)
+      .put(`${API}/users/${created.body.id}/password`)
+      .set(bearer(managerToken))
+      .send({ password: next })
+      .expect(200);
+    await signIn(username, STAFF_PASSWORD).expect(401);
+    await signIn(username, next).expect(200);
+    await request(server)
+      .post(`${API}/auth/refresh`)
+      .set(cookieRequest(old.refreshToken))
+      .expect(401);
+
+    // E-mail accounts use reset links instead.
+    await request(server)
+      .put(`${API}/users/${a.users.waiter!.id}/password`)
+      .set(bearer(managerToken))
+      .send({ password: next })
+      .expect(400);
+  });
+
+  it('keeps the duty-based session across token refresh', async () => {
+    const s = await login(app, a.users.waiter!.email, PASSWORD);
     const refreshed = await request(server)
       .post(`${API}/auth/refresh`)
       .set(cookieRequest(s.refreshToken))
       .expect(200);
-    const me = await request(server)
-      .get(`${API}/auth/me`)
-      .set(bearer(refreshed.body.accessToken))
-      .expect(200);
-    expect(me.body.portal).toBe('waiter');
-    expect(me.body.permissions).not.toContain('report.financial');
+    const after = await me(refreshed.body.accessToken);
+    expect(after.portal).toBe('waiter');
+    expect(after.permissions).not.toContain('report.financial');
   });
 });

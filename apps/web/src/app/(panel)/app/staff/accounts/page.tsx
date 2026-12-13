@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  KeyRound,
   Link2,
   MoreHorizontal,
   Plus,
@@ -20,6 +21,10 @@ import type {
 } from '@cosmospos/types';
 import { useBranches } from '../../../../../components/shell/branch-context';
 import { useSession } from '../../../../../components/session/session-provider';
+import {
+  SetPasswordModal,
+  StaffProfileModal,
+} from '../../../../../components/staff/staff-profile-modal';
 import { Alert } from '../../../../../components/ui/alert';
 import { Badge, StatusPill } from '../../../../../components/ui/badge';
 import { Button } from '../../../../../components/ui/button';
@@ -56,6 +61,8 @@ export default function AccountsPage() {
   const roles = useApi<RoleView[]>(can('employee.manage') ? '/roles' : null);
   const [search, setSearch] = useState('');
   const [inviting, setInviting] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [settingPassword, setSettingPassword] = useState<TenantUserView | null>(null);
   const [editingRoles, setEditingRoles] = useState<TenantUserView | null>(null);
   const [link, setLink] = useState<{ title: string; link: TokenLinkResponse } | null>(null);
   const [disable, setDisable] = useState<TenantUserView | null>(null);
@@ -64,7 +71,11 @@ export default function AccountsPage() {
   const rows = useMemo(() => {
     const q = search.toLocaleLowerCase('tr-TR');
     return (users.data ?? []).filter(
-      (u) => !q || u.fullName.toLocaleLowerCase('tr-TR').includes(q) || u.email.includes(q),
+      (u) =>
+        !q ||
+        u.fullName.toLocaleLowerCase('tr-TR').includes(q) ||
+        (u.email ?? '').includes(q) ||
+        (u.username ?? '').includes(q),
     );
   }, [users.data, search]);
 
@@ -118,7 +129,9 @@ export default function AccountsPage() {
               {u.fullName}
               {u.id === me.user.id ? <Badge tone="primary">Siz</Badge> : null}
             </span>
-            <span className="block truncate text-xs text-muted">{u.email}</span>
+            <span className="block truncate text-xs text-muted">
+              {u.username ? `Kullanıcı adı: ${u.username}` : u.email}
+            </span>
           </span>
         </span>
       ),
@@ -165,18 +178,27 @@ export default function AccountsPage() {
     <div className="rounded-card-lg border border-border bg-surface shadow-card">
       <FilterBar
         actions={
-          <Button
-            icon={<UserPlus className="size-4" aria-hidden />}
-            onClick={() => setInviting(true)}
-          >
-            Kullanıcı davet et
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              icon={<UserPlus className="size-4" aria-hidden />}
+              onClick={() => setInviting(true)}
+            >
+              E-postayla davet et
+            </Button>
+            <Button
+              icon={<Plus className="size-4" aria-hidden />}
+              onClick={() => setCreating(true)}
+            >
+              Personel profili oluştur
+            </Button>
+          </>
         }
       >
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Ad veya e-posta"
+          placeholder="Ad, e-posta veya kullanıcı adı"
           label="Kullanıcı ara"
         />
       </FilterBar>
@@ -222,14 +244,20 @@ export default function AccountsPage() {
                         },
                       ]
                     : [
-                        {
-                          label:
-                            u.status === 'invited'
-                              ? 'Yeni davet bağlantısı'
-                              : 'Şifre sıfırlama bağlantısı',
-                          icon: <Link2 className="size-4 text-muted" aria-hidden />,
-                          onSelect: () => void issueLink(u),
-                        },
+                        u.username
+                          ? {
+                              label: 'Yeni şifre belirle',
+                              icon: <KeyRound className="size-4 text-muted" aria-hidden />,
+                              onSelect: () => setSettingPassword(u),
+                            }
+                          : {
+                              label:
+                                u.status === 'invited'
+                                  ? 'Yeni davet bağlantısı'
+                                  : 'Şifre sıfırlama bağlantısı',
+                              icon: <Link2 className="size-4 text-muted" aria-hidden />,
+                              onSelect: () => void issueLink(u),
+                            },
                         'separator' as const,
                         {
                           label: 'Devre dışı bırak',
@@ -255,6 +283,16 @@ export default function AccountsPage() {
             await users.reload();
           }}
         />
+      ) : null}
+      {creating ? (
+        <StaffProfileModal
+          roles={roles.data ?? []}
+          onClose={() => setCreating(false)}
+          onCreated={users.reload}
+        />
+      ) : null}
+      {settingPassword ? (
+        <SetPasswordModal user={settingPassword} onClose={() => setSettingPassword(null)} />
       ) : null}
       {editingRoles ? (
         <RolesModal
@@ -499,7 +537,7 @@ function RolesModal({
       open
       onClose={onClose}
       title="Rolleri düzenle"
-      description={`${user.fullName} · ${user.email}`}
+      description={`${user.fullName} · ${user.username ?? user.email ?? ''}`}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>

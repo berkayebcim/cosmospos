@@ -42,7 +42,8 @@ export interface RoleAssignmentView {
 export interface MeResponse {
   user: {
     id: string;
-    email: string;
+    email: string | null;
+    username: string | null;
     fullName: string;
     locale: string;
     mfaEnabled: boolean;

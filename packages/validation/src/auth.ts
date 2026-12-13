@@ -8,15 +8,33 @@ import {
   timezoneSchema,
 } from './common';
 
-/** Which login a session comes from: management panel, waiter or kitchen screen. */
-export const portalSchema = z.enum(['management', 'waiter', 'kitchen']).default('management');
+/** Staff sign-in name: 3–32 characters, lower-case letters, digits, dot, dash, underscore. */
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(
+    /^[a-z0-9](?:[a-z0-9._-]{1,30})[a-z0-9]$/,
+    'Kullanıcı adı 3–32 karakter olmalı; küçük harf, rakam, nokta, tire ve alt çizgi kullanın',
+  );
 
-export const loginSchema = z.object({
-  email: emailSchema,
-  portal: portalSchema,
-  // Login accepts any non-empty password: policy is enforced when it is set.
-  password: z.string().min(1).max(128),
-});
+/**
+ * One sign-in screen for everyone: `login` is an e-mail address or a staff
+ * username (`email` is still accepted for older clients). Which screens the
+ * session opens follows from the account's duty, not from the page.
+ */
+export const loginSchema = z
+  .object({
+    login: z.string().trim().toLowerCase().min(1).max(254).optional(),
+    email: z.string().trim().toLowerCase().min(1).max(254).optional(),
+    // Login accepts any non-empty password: policy is enforced when it is set.
+    password: z.string().min(1).max(128),
+  })
+  .refine((v) => Boolean(v.login ?? v.email), {
+    message: 'E-posta veya kullanıcı adı girin',
+    path: ['login'],
+  })
+  .transform((v) => ({ login: (v.login ?? v.email)!, password: v.password }));
 export type LoginInput = z.infer<typeof loginSchema>;
 
 export const totpCodeSchema = z.string().regex(/^\d{6}$/, '6 haneli kod girin');
@@ -33,7 +51,6 @@ export const mfaVerifySchema = z
     challengeToken: opaqueTokenSchema,
     code: totpCodeSchema.optional(),
     recoveryCode: recoveryCodeSchema.optional(),
-    portal: portalSchema,
   })
   .refine((v) => Boolean(v.code) !== Boolean(v.recoveryCode), {
     message: 'Doğrulama kodu veya kurtarma kodundan yalnızca biri gönderilmelidir',
@@ -43,7 +60,6 @@ export const mfaEnrollStartSchema = z.object({ challengeToken: opaqueTokenSchema
 export const mfaEnrollConfirmSchema = z.object({
   challengeToken: opaqueTokenSchema,
   code: totpCodeSchema,
-  portal: portalSchema,
 });
 export const mfaActivateSchema = z.object({ code: totpCodeSchema });
 export const mfaDisableSchema = z.object({
@@ -140,6 +156,18 @@ export const inviteUserSchema = z.object({
   fullName: z.string().trim().min(2).max(160),
   assignments: z.array(roleAssignmentSchema).min(1).max(20),
 });
+/**
+ * A manager creates a staff profile directly: duty (role and branch), a
+ * username and a password they hand over. No e-mail or invitation needed.
+ */
+export const createStaffAccountSchema = z.object({
+  fullName: z.string().trim().min(2).max(160),
+  username: usernameSchema,
+  password: passwordSchema,
+  assignments: z.array(roleAssignmentSchema).min(1).max(20),
+});
+/** A manager sets a new password for a username profile (it has no e-mail for a reset link). */
+export const setUserPasswordSchema = z.object({ password: passwordSchema });
 export const updateUserSchema = z.object({
   fullName: z.string().trim().min(2).max(160).optional(),
   status: z.enum(['active', 'disabled']).optional(),

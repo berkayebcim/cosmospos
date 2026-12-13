@@ -11,9 +11,16 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
-import { inviteUserSchema, setUserRolesSchema, updateUserSchema } from '@cosmospos/validation';
+import {
+  createStaffAccountSchema,
+  inviteUserSchema,
+  setUserPasswordSchema,
+  setUserRolesSchema,
+  updateUserSchema,
+} from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
 import { CurrentAuth, RequirePermissions } from '../auth/decorators.js';
+import { RateLimit } from '../rate-limit/rate-limit.guard.js';
 import { ReqMeta, type RequestMeta } from '../common/request-meta.js';
 import { ApiZodBody, ZodPipe } from '../common/zod.js';
 import { UsersService } from './users.service.js';
@@ -40,6 +47,33 @@ export class UsersController {
     @ReqMeta() meta: RequestMeta,
   ) {
     return this.users.invite(auth, body, meta);
+  }
+
+  /** Creates a staff profile with a duty, a username and a password (no e-mail). */
+  @Post('staff-accounts')
+  @RequirePermissions('employee.manage')
+  @RateLimit({ name: 'staff-account', limit: 30, windowMs: 60_000, by: 'ip' })
+  @ApiZodBody(createStaffAccountSchema)
+  createStaffAccount(
+    @CurrentAuth() auth: AuthContext,
+    @Body(new ZodPipe(createStaffAccountSchema)) body: z.infer<typeof createStaffAccountSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ) {
+    return this.users.createStaffAccount(auth, body, meta);
+  }
+
+  /** New password for a username profile; signs it out everywhere. */
+  @Put(':id/password')
+  @RequirePermissions('employee.manage')
+  @RateLimit({ name: 'staff-password', limit: 20, windowMs: 60_000, by: 'ip' })
+  @ApiZodBody(setUserPasswordSchema)
+  setPassword(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ZodPipe(setUserPasswordSchema)) body: z.infer<typeof setUserPasswordSchema>,
+    @ReqMeta() meta: RequestMeta,
+  ) {
+    return this.users.setPassword(auth, id, body.password, meta);
   }
 
   @Patch(':id')

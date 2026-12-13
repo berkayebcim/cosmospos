@@ -9,6 +9,7 @@ import type {
   LoginResponse,
   MfaEnrollmentComplete,
   MfaEnrollmentStart,
+  MeResponse,
 } from '@cosmospos/types';
 import { AuthHeading } from '../../components/auth/auth-shell';
 import { RecoveryCodes } from '../../components/auth/recovery-codes';
@@ -29,35 +30,15 @@ type Step =
 const message = (err: unknown) =>
   err instanceof ApiError ? err.message : 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.';
 
-export type LoginPortal = 'management' | 'waiter' | 'kitchen';
-
-const PORTAL_COPY: Record<LoginPortal, { title: string; subtitle: string; home: string }> = {
-  management: {
-    title: 'Yönetim girişi',
-    subtitle: 'İşletme sahibi, müdür ve kasiyer hesaplarıyla giriş yapın.',
-    home: '/app',
-  },
-  waiter: {
-    title: 'Garson girişi',
-    subtitle: 'Masalar, siparişler ve servis çağrıları için giriş yapın.',
-    home: '/garson',
-  },
-  kitchen: {
-    title: 'Mutfak girişi',
-    subtitle: 'Mutfak fişleri ve sipariş hazırlığı için giriş yapın.',
-    home: '/mutfak',
-  },
+/** Where a staff session lands: its duty decides, not the page it signed in on. */
+const STAFF_HOME: Record<MeResponse['portal'], string | null> = {
+  management: null,
+  waiter: '/garson',
+  kitchen: '/mutfak',
 };
 
-/** Login links shown under each form, to the two other logins. */
-const PORTAL_LINKS: { portal: LoginPortal; label: string; href: string }[] = [
-  { portal: 'management', label: 'Yönetim girişi', href: '/login' },
-  { portal: 'waiter', label: 'Garson girişi', href: '/garson/giris' },
-  { portal: 'kitchen', label: 'Mutfak girişi', href: '/mutfak/giris' },
-];
-
-export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
-  const copy = PORTAL_COPY[portal];
+/** One sign-in for everyone: e-mail (managers, cashiers) or a username (staff profiles). */
+export function LoginFlow() {
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: 'credentials' });
   const [email, setEmail] = useState('');
@@ -75,12 +56,12 @@ export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
       .catch(() => setByEmail(false));
   }, []);
 
-  const finish = () => {
-    if (portal !== 'management') {
-      router.replace(copy.home);
-      return;
-    }
-    router.replace(safeNextPath(new URLSearchParams(window.location.search).get('next')));
+  const finish = async () => {
+    const me = await api<MeResponse>('/auth/me').catch(() => null);
+    const staffHome = me ? STAFF_HOME[me.portal] : null;
+    router.replace(
+      staffHome ?? safeNextPath(new URLSearchParams(window.location.search).get('next')),
+    );
   };
 
   const run = async (fn: () => Promise<void>) => {
@@ -102,12 +83,12 @@ export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
         method: 'POST',
         auth: false,
         withCookie: true,
-        body: { email, password, portal },
+        body: { login: email.trim(), password },
       });
       setPassword('');
       if (res.status === 'authenticated') {
         setSession(res);
-        finish();
+        await finish();
       } else if (res.status === 'mfa_required') {
         setStep({ kind: 'mfa', challengeToken: res.challengeToken });
       } else {
@@ -129,11 +110,11 @@ export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
         auth: false,
         withCookie: true,
         body: useRecovery
-          ? { challengeToken, recoveryCode: recovery, portal }
-          : { challengeToken, code: value, portal },
+          ? { challengeToken, recoveryCode: recovery }
+          : { challengeToken, code: value },
       });
       setSession(res);
-      finish();
+      await finish();
     }).finally(() => setCode(''));
 
   const submitEnrollment = (challengeToken: string, value = code) =>
@@ -142,7 +123,7 @@ export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
         method: 'POST',
         auth: false,
         withCookie: true,
-        body: { challengeToken, code: value, portal },
+        body: { challengeToken, code: value },
       });
       setSession(res);
       setStep({ kind: 'recovery-codes', codes: res.recoveryCodes });
@@ -163,7 +144,7 @@ export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
           title="İki adımlı doğrulama etkin"
           subtitle="Hesabınız artık ek bir doğrulama katmanıyla korunuyor."
         />
-        <RecoveryCodes codes={step.codes} onDone={finish} />
+        <RecoveryCodes codes={step.codes} onDone={() => void finish()} />
       </>
     );
   }
@@ -277,18 +258,23 @@ export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
 
   return (
     <>
-      <AuthHeading title={copy.title} subtitle={copy.subtitle} />
+      <AuthHeading
+        title="Tekrar hoş geldiniz"
+        subtitle="Yönetici, kasiyer, garson ve mutfak ekibi buradan giriş yapar."
+      />
       <form className="space-y-5" onSubmit={submitCredentials} noValidate>
         {error ? <Alert tone="danger">{error}</Alert> : null}
         <Field
-          label="E-posta"
-          type="email"
-          name="email"
+          label="E-posta veya kullanıcı adı"
+          type="text"
+          name="username"
           autoComplete="username"
-          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="ornek@restoraniniz.com"
+          placeholder="ornek@restoraniniz.com veya ayse.garson"
           required
           autoFocus
         />
@@ -314,23 +300,6 @@ export function LoginFlow({ portal = 'management' }: { portal?: LoginPortal }) {
             Şifrenizi mi unuttunuz? İşletme yöneticinizden yeni bir sıfırlama bağlantısı isteyin.
           </p>
         )}
-        <nav
-          aria-label="Diğer girişler"
-          className="flex items-center justify-center gap-2 border-t border-border pt-5 text-sm"
-        >
-          {PORTAL_LINKS.filter((l) => l.portal !== portal).map((l, i) => (
-            <span key={l.href} className="flex items-center gap-2">
-              {i > 0 ? (
-                <span className="text-muted" aria-hidden>
-                  ·
-                </span>
-              ) : null}
-              <Link href={l.href} className="font-medium text-primary hover:underline">
-                {l.label}
-              </Link>
-            </span>
-          ))}
-        </nav>
       </form>
     </>
   );

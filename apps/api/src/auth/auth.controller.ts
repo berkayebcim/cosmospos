@@ -94,7 +94,7 @@ export class AuthController {
     @ReqMeta() meta: RequestMeta,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginResponse> {
-    const result = await this.auth.login(body.email, body.password, meta, body.portal);
+    const result = await this.auth.login(body.login, body.password, meta);
     if (result.refreshToken) this.sessions.setCookie(res, result.refreshToken);
     return result.response;
   }
@@ -139,7 +139,6 @@ export class AuthController {
       body.challengeToken,
       body.code,
       meta,
-      body.portal,
     );
     this.sessions.setCookie(res, issued.refreshToken);
     return { ...issued.response, recoveryCodes };

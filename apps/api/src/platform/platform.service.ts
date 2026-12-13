@@ -218,7 +218,8 @@ export class PlatformService {
         entityId: owner.id,
         meta,
       });
-      return { invitation, email: owner.email };
+      // Owners are always created with an e-mail address.
+      return { invitation, email: owner.email! };
     });
     invitation.emailed = await this.mail.tokenLink(
       email,
@@ -360,7 +361,7 @@ export class PlatformService {
         return {
           tenant: { id: tenant.id, name: tenant.name, slug: tenant.slug, status: tenant.status },
           branch: { id: branch.id, name: branch.name, slug: branch.slug },
-          owner: { id: owner.id, email: owner.email },
+          owner: { id: owner.id, email: owner.email! },
           invitation,
         };
       });

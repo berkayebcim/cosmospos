@@ -53,11 +53,11 @@ function totp(secret: string): string {
   return String((h.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
-/** Management, waiter and kitchen staff each have their own login page. */
-async function signIn(page: Page, email: string, path = '/login') {
-  await page.goto(path);
-  await page.getByLabel('E-posta').fill(email);
-  await page.getByLabel('Şifre', { exact: true }).fill(PASSWORD);
+/** One login for everyone: an e-mail address or a staff username. */
+async function signIn(page: Page, login: string, password = PASSWORD) {
+  await page.goto('/login');
+  await page.getByLabel('E-posta veya kullanıcı adı').fill(login);
+  await page.getByLabel('Şifre', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Giriş yap' }).click();
 }
 
@@ -213,7 +213,8 @@ test('hazırlık: menü ve personel', async ({ browser }) => {
   });
   const roles = await call<{ id: string; key: string }[]>('GET', '/roles');
   const staff: Record<string, string> = {};
-  for (const key of ['kitchen_staff', 'waiter', 'cashier']) {
+  // The cashier is invited by e-mail and sets their own password.
+  for (const key of ['cashier']) {
     const email = `${key}-${run}@test.cosmospos.local`;
     const { invitation } = await call<{ invitation: { url: string } }>(
       'POST',
@@ -228,10 +229,34 @@ test('hazırlık: menü ve personel', async ({ browser }) => {
     await call('POST', '/auth/invitations/accept', { token, password: PASSWORD }, '');
     staff[key] = email;
   }
+
+  // The manager creates the waiter profile in the panel: duty, username, password.
+  await ownerPage.goto('/app/staff/accounts');
+  await ownerPage.getByRole('button', { name: 'Personel profili oluştur' }).click();
+  const dialog = ownerPage.getByRole('dialog');
+  await dialog.getByRole('radio', { name: 'Garson' }).check({ force: true });
+  await dialog.getByRole('combobox', { name: /^Şube/ }).selectOption(branchId);
+  await dialog.getByRole('textbox', { name: /^Ad soyad/ }).fill('Ayşe Garson');
+  await dialog.getByRole('textbox', { name: /^Kullanıcı adı/ }).fill(`garson.${run}`);
+  await dialog.getByLabel(/^Şifre/).fill(PASSWORD);
+  await dialog.getByRole('button', { name: 'Profili oluştur' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Profil oluşturuldu' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Tamam' }).click();
+  await expect(ownerPage.getByText(`Kullanıcı adı: garson.${run}`).first()).toBeVisible();
+
+  // The kitchen profile the same way, through the API.
+  await call('POST', '/users/staff-accounts', {
+    fullName: 'Mehmet Mutfak',
+    username: `mutfak.${run}`,
+    password: PASSWORD,
+    assignments: [{ roleId: roles.find((r) => r.key === 'kitchen_staff')!.id, branchId }],
+  });
+
+  // Everyone signs in on the same page; the duty decides the screen.
   kitchen = await newScreen(browser);
-  await signIn(kitchen, staff.kitchen_staff!, '/mutfak/giris');
+  await signIn(kitchen, `mutfak.${run}`);
   waiter = await newScreen(browser, { width: 390, height: 844 });
-  await signIn(waiter, staff.waiter!, '/garson/giris');
+  await signIn(waiter, `garson.${run}`);
   cashier = await newScreen(browser);
   await signIn(cashier, staff.cashier!);
   await expect(kitchen).toHaveURL(/\/mutfak$/);

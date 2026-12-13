@@ -4,7 +4,8 @@ import type { StaffPortal } from '@cosmospos/shared';
 /** Authenticated principal resolved from the access token AND the database on every request. */
 export interface AuthContext {
   userId: string;
-  email: string;
+  /** Null for a staff profile that signs in with a username. */
+  email: string | null;
   /** NULL for platform administrators. */
   tenantId: string | null;
   sessionId: string;

@@ -83,7 +83,7 @@ export async function createTenant(
         branchId: spec.branch === undefined ? null : branches[spec.branch]!.id,
       },
     });
-    users[label] = { id: user.id, email: user.email };
+    users[label] = { id: user.id, email: user.email! };
   }
   return { tenantId: tenant.id, slug: tenant.slug, branches, users };
 }
@@ -100,7 +100,7 @@ export async function createPlatformAdmin(db: Db): Promise<{ id: string; email: 
     },
   });
   await db.userRole.create({ data: { userId: user.id, roleId: role.id } });
-  return { id: user.id, email: user.email };
+  return { id: user.id, email: user.email! };
 }
 
 export function refreshCookieFrom(res: request.Response): string | undefined {
@@ -110,31 +110,21 @@ export function refreshCookieFrom(res: request.Response): string | undefined {
   return value ? value : undefined;
 }
 
-/**
- * Signs a test user in. Staff-only accounts (waiter, kitchen) cannot open the
- * management panel, so without an explicit portal the helper uses the login a
- * real person in that role would use: management first, then waiter, kitchen.
- */
+/** Signs a test user in (e-mail or staff username) on the single login. */
 export async function login(
   app: INestApplication,
-  email: string,
+  login: string,
   password = PASSWORD,
-  portal?: 'management' | 'waiter' | 'kitchen',
 ): Promise<{ accessToken: string; refreshToken: string }> {
-  const tries = portal ? [portal] : (['management', 'waiter', 'kitchen'] as const);
-  for (const p of tries) {
-    const res = await request(app.getHttpServer())
-      .post(`${API}/auth/login`)
-      .set('X-Forwarded-For', freshIp())
-      .send({ email, password, portal: p });
-    if (res.status === 403 && !portal) continue;
-    if (res.status !== 200) throw new Error(`Login failed (${res.status}): ${res.text}`);
-    if (res.body.status !== 'authenticated') {
-      throw new Error(`Expected direct login, got ${res.body.status}`);
-    }
-    return { accessToken: res.body.accessToken, refreshToken: refreshCookieFrom(res)! };
+  const res = await request(app.getHttpServer())
+    .post(`${API}/auth/login`)
+    .set('X-Forwarded-For', freshIp())
+    .send({ login, password })
+    .expect(200);
+  if (res.body.status !== 'authenticated') {
+    throw new Error(`Expected direct login, got ${res.body.status}`);
   }
-  throw new Error(`No login accepts ${email}`);
+  return { accessToken: res.body.accessToken, refreshToken: refreshCookieFrom(res)! };
 }
 
 /** Completes the mandatory MFA enrollment for a fresh platform admin. */

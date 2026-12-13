@@ -8,6 +8,7 @@ import {
 import type { z } from 'zod';
 import type { TokenLinkResponse } from '@cosmospos/types';
 import type {
+  createStaffAccountSchema,
   inviteUserSchema,
   roleAssignmentSchema,
   updateUserSchema,
@@ -26,6 +27,7 @@ import { TokenLinkService } from '../auth/token-link.service.js';
 import type { RequestMeta } from '../common/request-meta.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Tx } from '../prisma/prisma.service.js';
+import { hashSecret } from '../security/password.js';
 import { EntitlementsService } from '../tenancy/entitlements.service.js';
 
 type Assignment = z.infer<typeof roleAssignmentSchema>;
@@ -60,7 +62,8 @@ export class UsersService {
 
   private view(user: {
     id: string;
-    email: string;
+    email: string | null;
+    username: string | null;
     fullName: string;
     status: string;
     lastLoginAt: Date | null;
@@ -75,6 +78,7 @@ export class UsersService {
     return {
       id: user.id,
       email: user.email,
+      username: user.username,
       fullName: user.fullName,
       status: user.status,
       lastLoginAt: user.lastLoginAt,
@@ -262,12 +266,117 @@ export class UsersService {
     });
     const { url, expiresAt } = result.invitation;
     result.invitation.emailed = await this.mail.tokenLink(
-      result.user.email,
+      // Invited users always have an e-mail address.
+      result.user.email!,
       'invitation',
       url,
       expiresAt,
     );
     return result;
+  }
+
+  /**
+   * Creates a ready-to-use staff profile: the manager chooses the duty (role and
+   * branch), a username and a password and hands them over. The same grant
+   * rules as invitations apply. The duty decides what the profile opens at
+   * sign-in (a waiter or kitchen role only its own screen).
+   */
+  async createStaffAccount(
+    auth: AuthContext,
+    input: z.infer<typeof createStaffAccountSchema>,
+    meta: RequestMeta,
+  ) {
+    const tenantId = tenantOf(auth);
+    const assignments = this.dedupe(input.assignments);
+    const passwordHash = await hashSecret(input.password);
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      for (const a of assignments) await this.assertGrantable(tx, auth, tenantId, a);
+      // An owner account carries the whole business: it is invited by e-mail, never handed over.
+      const ownerRoleId = await this.ownerRoleId(tx);
+      if (assignments.some((a) => a.roleId === ownerRoleId)) {
+        throw new BadRequestException('Restoran sahibi hesabı e-posta davetiyle oluşturulur.');
+      }
+
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`users:${tenantId}`}))`;
+      const count = await tx.user.count({
+        where: { tenantId, deletedAt: null, status: { not: 'disabled' } },
+      });
+      await this.entitlements.assertWithinLimit(tx, tenantId, 'limit.users', count);
+
+      const now = new Date();
+      // Usernames are unique platform-wide (the index applies across tenants).
+      const user = await tx.user
+        .create({
+          data: {
+            tenantId,
+            username: input.username,
+            fullName: input.fullName,
+            passwordHash,
+            passwordChangedAt: now,
+            status: 'active',
+          },
+        })
+        .catch((err: unknown) => {
+          if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+            throw new ConflictException('Bu kullanıcı adı alınmış; başka bir ad seçin.');
+          }
+          throw err;
+        });
+      await tx.userRole.createMany({
+        data: assignments.map((a) => ({ userId: user.id, roleId: a.roleId, branchId: a.branchId })),
+      });
+      await this.audit.record(tx, {
+        tenantId,
+        actorUserId: auth.userId,
+        action: 'user.staff_account_created',
+        entityType: 'user',
+        entityId: user.id,
+        // Never the password.
+        after: { username: user.username, fullName: user.fullName, assignments },
+        meta,
+      });
+      const saved = await tx.user.findUniqueOrThrow({
+        where: { id: user.id },
+        include: USER_INCLUDE,
+      });
+      return this.view(saved);
+    });
+  }
+
+  /**
+   * Sets a new password for a username profile (it has no e-mail for a reset
+   * link). Every open session of that profile is signed out.
+   */
+  async setPassword(auth: AuthContext, userId: string, password: string, meta: RequestMeta) {
+    const tenantId = tenantOf(auth);
+    const passwordHash = await hashSecret(password);
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const user = await this.loadManageable(tx, auth, userId);
+      if (!user.username) {
+        throw new BadRequestException(
+          'E-posta ile giriş yapan kullanıcılar için şifre sıfırlama bağlantısı oluşturun.',
+        );
+      }
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          passwordHash,
+          passwordChangedAt: new Date(),
+          failedLoginCount: 0,
+          lockedUntil: null,
+        },
+      });
+      await this.sessions.revokeAllForUser(tx, userId, 'password_set_by_manager');
+      await this.audit.record(tx, {
+        tenantId,
+        actorUserId: auth.userId,
+        action: 'user.password_set',
+        entityType: 'user',
+        entityId: userId,
+        meta,
+      });
+      return { ok: true };
+    });
   }
 
   async update(
@@ -369,7 +478,8 @@ export class UsersService {
       });
       return { link, email: user.email };
     });
-    link.emailed = await this.mail.tokenLink(email, type, link.url, link.expiresAt);
+    // A username profile has no e-mail: the manager hands the link over in person.
+    link.emailed = email ? await this.mail.tokenLink(email, type, link.url, link.expiresAt) : false;
     return link;
   }
 }

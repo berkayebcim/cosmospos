@@ -622,8 +622,11 @@ model BranchSequence {
 model User {
   id                    String     @id @default(uuid(7)) @db.Uuid
   tenantId              String?    @map("tenant_id") @db.Uuid
-  /// Stored lower-cased; unique across the platform.
-  email                 String     @unique @db.VarChar(254)
+  /// Stored lower-cased; unique across the platform. Null for staff profiles
+  /// that a manager created with a username instead (waiter, kitchen).
+  email                 String?    @unique @db.VarChar(254)
+  /// Sign-in name for staff profiles, lower-cased; unique across the platform.
+  username              String?    @unique @db.VarChar(32)
   passwordHash          String?    @map("password_hash")
   fullName              String     @map("full_name") @db.VarChar(160)
   phone                 String?    @db.VarChar(32)
