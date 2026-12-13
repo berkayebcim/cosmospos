@@ -39,7 +39,12 @@ export const employeeQuerySchema = paginationSchema.extend({
   branchId: idSchema.optional(),
   search: searchText,
   active: booleanQuery,
+  /** Cards with / without a sign-in account. */
+  account: z.enum(['with', 'without']).optional(),
+  /** Cards with / without a PIN. */
+  pin: z.enum(['with', 'without']).optional(),
 });
+export const employeeSummaryQuerySchema = z.object({ branchId: idSchema.optional() });
 
 // --- Shifts -------------------------------------------------------------------
 

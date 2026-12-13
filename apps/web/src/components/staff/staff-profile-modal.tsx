@@ -2,7 +2,7 @@
 
 import { ChefHat, ConciergeBell, KeyRound, ShieldCheck, Wand2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { RoleView, TenantUserView } from '@cosmospos/types';
+import type { EmployeeView, RoleView, TenantUserView } from '@cosmospos/types';
 import { api } from '../../lib/auth-client';
 import { errorMessage } from '../../lib/use-api';
 import { useSession } from '../session/session-provider';
@@ -10,7 +10,7 @@ import { useBranches } from '../shell/branch-context';
 import { Alert } from '../ui/alert';
 import { Button } from '../ui/button';
 import { CopyField } from '../ui/copy-field';
-import { FormField, Input, Select } from '../ui/form';
+import { Checkbox, FormField, Input, Select } from '../ui/form';
 import { Modal } from '../ui/overlay';
 
 type Duty = 'waiter' | 'kitchen' | 'other';
@@ -66,6 +66,14 @@ export function generatePassword(): string {
   return [0, 4, 8, 12].map((i) => chars.slice(i, i + 4).join('')).join('-');
 }
 
+/** Best guess of the duty from a staff card's free-text position. */
+export function dutyFromPosition(position: string | null | undefined): Duty {
+  const p = (position ?? '').toLocaleLowerCase('tr-TR');
+  if (/garson|servis|komi/.test(p)) return 'waiter';
+  if (/aşçı|asci|mutfak|şef|sef|pizza|bulaşık|hazırlık/.test(p)) return 'kitchen';
+  return p ? 'other' : 'waiter';
+}
+
 const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$/;
 
 /**
@@ -75,19 +83,28 @@ const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$/;
  */
 export function StaffProfileModal({
   roles,
+  employee = null,
   onClose,
   onCreated,
 }: {
   roles: RoleView[];
+  /** Create the sign-in account of this staff card (it is linked to it). */
+  employee?: EmployeeView | null;
   onClose: () => void;
   onCreated: () => Promise<void>;
 }) {
   const { me } = useSession();
-  const { branches } = useBranches();
-  const [duty, setDuty] = useState<Duty>('waiter');
+  const { branches, selected } = useBranches();
+  const [duty, setDuty] = useState<Duty>(dutyFromPosition(employee?.position));
   const [otherRole, setOtherRole] = useState('');
-  const [branchId, setBranchId] = useState<string>(branches[0]?.id ?? '');
-  const [fullName, setFullName] = useState('');
+  const [branchId, setBranchId] = useState<string>(
+    employee?.branchId ?? (selected !== 'all' ? selected : (branches[0]?.id ?? '')),
+  );
+  const [fullName, setFullName] = useState(
+    employee ? `${employee.firstName} ${employee.lastName}`.trim() : '',
+  );
+  const [withCard, setWithCard] = useState(true);
+  const [phone, setPhone] = useState('');
   const [username, setUsername] = useState('');
   const [touchedUsername, setTouchedUsername] = useState(false);
   const [password, setPassword] = useState('');
@@ -123,6 +140,9 @@ export function StaffProfileModal({
           username: name,
           password,
           assignments: [{ roleId, branchId: branchId || null }],
+          ...(employee
+            ? { employeeId: employee.id }
+            : { createEmployeeCard: withCard && Boolean(branchId), phone: phone.trim() || null }),
         },
       });
       setCreated({ user, password });
@@ -159,8 +179,12 @@ export function StaffProfileModal({
     <Modal
       open
       onClose={onClose}
-      title="Personel profili oluştur"
-      description="Görevi seçin, kullanıcı adı ve şifre belirleyin. Personel aynı giriş ekranından girer ve yalnızca görevinin ekranını görür."
+      title={employee ? 'Giriş hesabı oluştur' : 'Personel profili oluştur'}
+      description={
+        employee
+          ? `${employee.firstName} ${employee.lastName} için görev, kullanıcı adı ve şifre belirleyin; hesap personel kartına bağlanır.`
+          : 'Görevi seçin, kullanıcı adı ve şifre belirleyin. Personel aynı giriş ekranından girer ve yalnızca görevinin ekranını görür.'
+      }
       size="lg"
       footer={
         <>
@@ -226,7 +250,11 @@ export function StaffProfileModal({
             </FormField>
           ) : null}
           <FormField label="Şube" required>
-            <Select value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+            <Select
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              disabled={Boolean(employee)}
+            >
               {me.branchScope === 'all' && duty === 'other' ? (
                 <option value="">Tüm şubeler</option>
               ) : null}
@@ -266,7 +294,6 @@ export function StaffProfileModal({
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="ayse.garson"
               maxLength={32}
             />
           </FormField>
@@ -295,6 +322,28 @@ export function StaffProfileModal({
             </div>
           </FormField>
         </div>
+        {employee ? null : (
+          <div className="space-y-3 rounded-xl border border-border bg-surface-muted/50 p-4">
+            <Checkbox
+              label="Personel kartı da oluştur"
+              description="Vardiya planı, PIN ile hızlı geçiş ve personel raporları için seçili şubede kart açılır."
+              checked={withCard && Boolean(branchId)}
+              disabled={!branchId}
+              onChange={(e) => setWithCard(e.target.checked)}
+            />
+            {withCard && branchId ? (
+              <FormField label="Telefon" optional>
+                <Input
+                  type="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  autoComplete="off"
+                />
+              </FormField>
+            ) : null}
+          </div>
+        )}
         <p className="flex items-start gap-2 text-xs text-muted">
           <KeyRound className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           Şifre yalnızca bu adımda görünür ve şifreli saklanır. Kullanıcı adı tüm CosmosPos

@@ -416,7 +416,6 @@ function OrderCard({ order: o, onChange }: { order: DeliveryBoardOrder; onChange
             maxLength={280}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="ör. Ürün tükendi"
           />
         </FormField>
       </ConfirmDialog>

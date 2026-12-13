@@ -12,7 +12,16 @@ export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 const INPUT =
   'h-11 w-full rounded-lg border bg-surface px-3.5 text-[15px] text-foreground shadow-[inset_0_1px_0_rgb(0_0_0/0.02)] outline-none transition placeholder:text-muted/70 focus:border-primary focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60';
 
-export function Field({ label, hint, error, trailing, id, className = '', ...rest }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  trailing,
+  id,
+  className = '',
+  placeholder: _placeholder,
+  ...rest
+}: FieldProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const describedBy = [error ? `${inputId}-error` : null, hint ? `${inputId}-hint` : null]

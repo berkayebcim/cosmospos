@@ -213,7 +213,6 @@ export function LoginFlow() {
               label="Kurtarma kodu"
               value={recovery}
               onChange={(e) => setRecovery(e.target.value)}
-              placeholder="xxxxx-xxxxx"
               autoComplete="off"
               autoFocus
               required
@@ -274,7 +273,6 @@ export function LoginFlow() {
           spellCheck={false}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="ornek@restoraniniz.com veya ayse.garson"
           required
           autoFocus
         />

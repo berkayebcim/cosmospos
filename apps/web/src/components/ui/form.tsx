@@ -81,7 +81,8 @@ const controlState = (invalid: boolean) =>
   invalid ? 'border-danger focus:border-danger focus:ring-danger/15' : 'border-border';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
-  function Input({ className, ...rest }, ref) {
+  // Text boxes show no placeholder text anywhere in the product: labels carry the meaning.
+  function Input({ className, placeholder: _placeholder, ...rest }, ref) {
     const f = useField();
     return (
       <input
@@ -99,7 +100,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 export const Textarea = forwardRef<
   HTMLTextAreaElement,
   TextareaHTMLAttributes<HTMLTextAreaElement>
->(function Textarea({ className, rows = 3, ...rest }, ref) {
+>(function Textarea({ className, rows = 3, placeholder: _placeholder, ...rest }, ref) {
   const f = useField();
   return (
     <textarea

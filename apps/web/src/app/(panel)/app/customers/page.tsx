@@ -120,12 +120,7 @@ export default function CustomersPage() {
       />
       <div className="rounded-card-lg border border-border bg-surface shadow-card">
         <FilterBar>
-          <SearchInput
-            value={search}
-            onChange={onSearch}
-            placeholder="Ad, telefon veya e-posta"
-            label="Müşteri ara"
-          />
+          <SearchInput value={search} onChange={onSearch} label="Müşteri ara" />
         </FilterBar>
         {list.error ? (
           <ErrorState message={list.error.message} onRetry={list.reload} />

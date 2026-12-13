@@ -60,7 +60,6 @@ function PriceOverride({
         value={value}
         disabled={disabled}
         inputMode="decimal"
-        placeholder={minorToInput(product.basePriceMinor)}
         aria-label={`${product.name} şube fiyatı`}
         aria-invalid={invalid || undefined}
         title={`Boş bırakılırsa genel fiyat (${formatMoney(product.basePriceMinor, currency)}) geçerli olur`}

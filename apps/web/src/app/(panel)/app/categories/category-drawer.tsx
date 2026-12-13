@@ -103,13 +103,7 @@ export function CategoryDrawer({
           </p>
         ) : null}
         <FormField label="Kategori adı" required error={errors.name}>
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={80}
-            autoFocus
-            placeholder="ör. Ana Yemekler"
-          />
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus />
         </FormField>
         <FormField
           label="Üst kategori"

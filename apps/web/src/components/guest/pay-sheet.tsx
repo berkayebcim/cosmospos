@@ -227,12 +227,7 @@ export function PaySheet({
           ))}
           {choice === 'other' ? (
             <FormField label="Tutar (TL)" required error={errors.amountMinor}>
-              <Input
-                inputMode="decimal"
-                value={other}
-                onChange={(e) => setOther(e.target.value)}
-                placeholder="ör. 250"
-              />
+              <Input inputMode="decimal" value={other} onChange={(e) => setOther(e.target.value)} />
             </FormField>
           ) : errors.amountMinor ? (
             <p className="text-xs font-medium text-danger" role="alert">
@@ -261,7 +256,6 @@ export function PaySheet({
             <Input
               type="tel"
               autoComplete="tel"
-              placeholder="5XX XXX XX XX"
               value={buyer.phone}
               onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })}
             />

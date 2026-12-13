@@ -307,7 +307,6 @@ export default function ExpensesPage() {
                 maxLength={280}
                 value={form.description}
                 onChange={set('description')}
-                placeholder="ör. Aralık ayı kirası"
               />
             </FormField>
           </div>
@@ -342,12 +341,7 @@ export default function ExpensesPage() {
             </Select>
           </FormField>
           <FormField label="Belge no" optional error={errors.reference}>
-            <Input
-              maxLength={80}
-              value={form.reference}
-              onChange={set('reference')}
-              placeholder="ör. fatura no"
-            />
+            <Input maxLength={80} value={form.reference} onChange={set('reference')} />
           </FormField>
         </div>
       </Modal>
@@ -367,7 +361,6 @@ export default function ExpensesPage() {
             maxLength={280}
             value={voidReason}
             onChange={(e) => setVoidReason(e.target.value)}
-            placeholder="ör. Çift giriş"
           />
         </FormField>
       </ConfirmDialog>

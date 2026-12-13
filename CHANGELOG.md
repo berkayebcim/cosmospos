@@ -4,6 +4,19 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Daha işlevsel personel ekranları, yer tutucusuz metin kutuları (2026-12-13)
+
+#### Değişti
+
+- **Personel kartları:** üstte tıklanınca listeyi süzen sayaçlar (aktif personel, giriş hesabı olan, hesabı olmayan, PIN tanımlı). Hesabı olmayan aktif kartta “Hesap oluştur” düğmesi; görev kartın görev alanından önerilir, hesap karta bağlanır. Telefon tıklanınca aranır; giriş hesabı sütunu kullanıcı adını veya e-postayı ve davet/kapalı durumunu gösterir.
+- **Panel hesapları:** her hesabın girişte açtığı ekran (Yönetim paneli, Garson ekranı, Mutfak ekranı) etiketlenir ve bu ekranlara göre sayaç/süzgeç eklendi; davet bekleyen ve devre dışı hesaplar ayrıca süzülür. Hesaba bağlı personel kartının şubesi gösterilir.
+- **Personel profili oluştur:** isteğe bağlı olarak aynı anda personel kartı da açılır (telefonla birlikte); vardiya, PIN ve raporlar aynı kişiye bağlanır. Başka bir karta bağlı hesap, kart düzenlemede tekrar seçilemez.
+- **Yer tutucular:** tüm metin kutularından örnek/yer tutucu yazılar kaldırıldı; anlamı alan etiketleri taşır. Bileşen düzeyinde de engellenir, yeni eklenen alanlarda görünmez.
+
+#### Eklendi
+
+- `GET /employees/summary` ve `GET /employees` için `account`, `pin` süzgeçleri; `POST /users/staff-accounts` için `employeeId`, `createEmployeeCard`, `phone`.
+
 ### Tek giriş ekranı ve görevli personel profilleri (2026-12-13)
 
 #### Değişti

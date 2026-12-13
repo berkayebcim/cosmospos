@@ -39,6 +39,7 @@ const USER_INCLUDE = {
       branch: { select: { id: true, name: true } },
     },
   },
+  employee: { select: { id: true, isActive: true, branch: { select: { name: true } } } },
 } as const;
 
 /**
@@ -74,6 +75,7 @@ export class UsersService {
       role: { id: string; key: string; name: string };
       branch: { id: string; name: string } | null;
     }[];
+    employee: { id: string; isActive: boolean; branch: { name: string } } | null;
   }) {
     return {
       id: user.id,
@@ -84,6 +86,13 @@ export class UsersService {
       lastLoginAt: user.lastLoginAt,
       mfaEnabled: user.mfaEnabledAt !== null,
       createdAt: user.createdAt,
+      employee: user.employee
+        ? {
+            id: user.employee.id,
+            branchName: user.employee.branch.name,
+            isActive: user.employee.isActive,
+          }
+        : null,
       assignments: user.userRoles.map((ur) => ({
         roleId: ur.role.id,
         roleKey: ur.role.key,
@@ -325,6 +334,10 @@ export class UsersService {
       await tx.userRole.createMany({
         data: assignments.map((a) => ({ userId: user.id, roleId: a.roleId, branchId: a.branchId })),
       });
+      const employeeId = await this.attachEmployeeCard(tx, auth, tenantId, user.id, input, {
+        roleName: await this.roleName(tx, assignments[0]!.roleId),
+        branchId: assignments.find((a) => a.branchId)?.branchId ?? null,
+      });
       await this.audit.record(tx, {
         tenantId,
         actorUserId: auth.userId,
@@ -332,7 +345,7 @@ export class UsersService {
         entityType: 'user',
         entityId: user.id,
         // Never the password.
-        after: { username: user.username, fullName: user.fullName, assignments },
+        after: { username: user.username, fullName: user.fullName, assignments, employeeId },
         meta,
       });
       const saved = await tx.user.findUniqueOrThrow({
@@ -341,6 +354,58 @@ export class UsersService {
       });
       return this.view(saved);
     });
+  }
+
+  private async roleName(tx: Tx, roleId: string): Promise<string> {
+    return (await tx.role.findUniqueOrThrow({ where: { id: roleId }, select: { name: true } }))
+      .name;
+  }
+
+  /**
+   * Links the new account to an existing staff card, or opens a card for it,
+   * so shifts, PIN and reports follow the same person. Returns the card id.
+   */
+  private async attachEmployeeCard(
+    tx: Tx,
+    auth: AuthContext,
+    tenantId: string,
+    userId: string,
+    input: z.infer<typeof createStaffAccountSchema>,
+    defaults: { roleName: string; branchId: string | null },
+  ): Promise<string | null> {
+    if (input.employeeId) {
+      const card = await tx.employee.findFirst({
+        where: { id: input.employeeId, tenantId },
+        select: { id: true, branchId: true, userId: true, isActive: true },
+      });
+      if (!card || !canAccessBranch(auth, card.branchId)) {
+        throw new BadRequestException('Personel kartı bulunamadı.');
+      }
+      assertCan(auth, 'employee.manage', card.branchId);
+      if (card.userId) throw new ConflictException('Bu personel kartının zaten giriş hesabı var.');
+      if (!card.isActive) throw new BadRequestException('Pasif personel kartına hesap bağlanamaz.');
+      await tx.employee.update({ where: { id: card.id }, data: { userId } });
+      return card.id;
+    }
+    if (!input.createEmployeeCard) return null;
+    if (!defaults.branchId) {
+      throw new BadRequestException('Personel kartı için bir şube seçin.');
+    }
+    const parts = input.fullName.split(/\s+/);
+    const lastName = parts.length > 1 ? parts.pop()! : '';
+    const card = await tx.employee.create({
+      data: {
+        tenantId,
+        branchId: defaults.branchId,
+        userId,
+        firstName: parts.join(' ').slice(0, 80),
+        lastName: lastName.slice(0, 80),
+        phone: input.phone ?? null,
+        position: defaults.roleName.slice(0, 80),
+      },
+      select: { id: true },
+    });
+    return card.id;
   }
 
   /**

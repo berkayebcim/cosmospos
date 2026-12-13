@@ -186,6 +186,88 @@ describe('Staff profiles and duty-based sessions (integration)', () => {
       .expect(400);
   });
 
+  it('opens or links a staff card with the profile and counts cards', async () => {
+    const branchId = a.branches[0]!.id;
+    const before = (
+      await request(server)
+        .get(`${API}/employees/summary?branchId=${branchId}`)
+        .set(bearer(managerToken))
+        .expect(200)
+    ).body as { active: number; withAccount: number; withoutAccount: number };
+
+    // A new card opened together with the profile.
+    const withCard = await create(managerToken, {
+      fullName: 'Zeynep Ak Yıldız',
+      username: unique('zeynep.mutfak'),
+      password: STAFF_PASSWORD,
+      phone: '+90 532 000 00 00',
+      createEmployeeCard: true,
+      assignments: [{ roleId: roles.kitchen_staff, branchId }],
+    }).expect(201);
+    expect(withCard.body.employee).toMatchObject({ isActive: true });
+    const card = await db.employee.findUniqueOrThrow({ where: { id: withCard.body.employee.id } });
+    expect(card).toMatchObject({
+      firstName: 'Zeynep Ak',
+      lastName: 'Yıldız',
+      branchId,
+      userId: withCard.body.id,
+    });
+
+    // An existing card without an account gets linked.
+    const existing = await request(server)
+      .post(`${API}/employees`)
+      .set(bearer(managerToken))
+      .send({ branchId, firstName: 'Ali', lastName: 'Kaya', position: 'Garson' })
+      .expect(201);
+    const after = (
+      await request(server)
+        .get(`${API}/employees/summary?branchId=${branchId}`)
+        .set(bearer(managerToken))
+        .expect(200)
+    ).body as { active: number; withAccount: number; withoutAccount: number };
+    expect(after.active).toBe(before.active + 2);
+    expect(after.withAccount).toBe(before.withAccount + 1);
+    expect(after.withoutAccount).toBe(before.withoutAccount + 1);
+
+    const without = (
+      await request(server)
+        .get(`${API}/employees?account=without&branchId=${branchId}`)
+        .set(bearer(managerToken))
+        .expect(200)
+    ).body as { items: { id: string }[] };
+    expect(without.items.map((e) => e.id)).toContain(existing.body.id);
+
+    const linked = await create(managerToken, {
+      fullName: 'Ali Kaya',
+      username: unique('ali.garson'),
+      password: STAFF_PASSWORD,
+      employeeId: existing.body.id,
+      assignments: [{ roleId: roles.waiter, branchId }],
+    }).expect(201);
+    expect(linked.body.employee.id).toBe(existing.body.id);
+    // A card can carry only one account.
+    await create(managerToken, {
+      fullName: 'Ali Kaya',
+      username: unique('ali.ikinci'),
+      password: STAFF_PASSWORD,
+      employeeId: existing.body.id,
+      assignments: [{ roleId: roles.waiter, branchId }],
+    }).expect(409);
+    // Another business's card is not found.
+    const foreign = await request(server)
+      .post(`${API}/employees`)
+      .set(bearer((await login(app, b.users.owner!.email)).accessToken))
+      .send({ branchId: b.branches[0]!.id, firstName: 'Yabancı', lastName: 'Kart' })
+      .expect(201);
+    await create(managerToken, {
+      fullName: 'Yabancı Kart',
+      username: unique('yabanci'),
+      password: STAFF_PASSWORD,
+      employeeId: foreign.body.id,
+      assignments: [{ roleId: roles.waiter, branchId }],
+    }).expect(400);
+  });
+
   it('keeps the duty-based session across token refresh', async () => {
     const s = await login(app, a.users.waiter!.email, PASSWORD);
     const refreshed = await request(server)

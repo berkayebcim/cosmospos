@@ -242,7 +242,9 @@ test('hazırlık: menü ve personel', async ({ browser }) => {
   await dialog.getByRole('button', { name: 'Profili oluştur' }).click();
   await expect(dialog.getByRole('heading', { name: 'Profil oluşturuldu' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Tamam' }).click();
-  await expect(ownerPage.getByText(`Kullanıcı adı: garson.${run}`).first()).toBeVisible();
+  await expect(
+    ownerPage.getByRole('table').getByText(`garson.${run}`, { exact: true }).first(),
+  ).toBeVisible();
 
   // The kitchen profile the same way, through the API.
   await call('POST', '/users/staff-accounts', {

@@ -264,7 +264,6 @@ export default function DayEndPage() {
                       maxLength={500}
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="ör. Bozuk para eksik"
                     />
                   </FormField>
                   <Button

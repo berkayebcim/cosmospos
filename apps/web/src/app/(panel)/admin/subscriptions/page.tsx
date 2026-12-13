@@ -45,12 +45,7 @@ export default function PlatformSubscriptionsPage() {
         description="Restoranların paketleri, deneme ve dönem bitişleri, paket değişikliği talepleri ve faturalar. Ödemeler havale/EFT ile alınıp elle kaydedilir (online tahsilat entegrasyon bekliyor)."
       />
       <div className="mb-5 flex flex-wrap items-center gap-3" role="group" aria-label="Filtreler">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Restoran ara…"
-          className="w-64"
-        />
+        <SearchInput value={search} onChange={setSearch} label="Restoran ara…" className="w-64" />
         <Select
           aria-label="Durum"
           value={status}

@@ -107,12 +107,7 @@ export default function TenantsPage() {
       />
       <div className="rounded-card-lg border border-border bg-surface shadow-card">
         <FilterBar>
-          <SearchInput
-            value={search}
-            onChange={onSearch}
-            placeholder="Ad veya kısa ad"
-            label="Restoran ara"
-          />
+          <SearchInput value={search} onChange={onSearch} label="Restoran ara" />
           <Segmented<StatusFilter>
             label="Durum"
             value={status}

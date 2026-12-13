@@ -1,8 +1,15 @@
 'use client';
 
 import {
+  AtSign,
+  ChefHat,
+  ConciergeBell,
+  IdCard,
   KeyRound,
+  LayoutDashboard,
   Link2,
+  Mail,
+  MailQuestion,
   MoreHorizontal,
   Plus,
   ShieldCheck,
@@ -13,6 +20,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { isStaffOnly, PORTAL_ENTRY_PERMISSION } from '@cosmospos/shared';
 import type {
   InviteUserResponse,
   RoleView,
@@ -21,6 +29,7 @@ import type {
 } from '@cosmospos/types';
 import { useBranches } from '../../../../../components/shell/branch-context';
 import { useSession } from '../../../../../components/session/session-provider';
+import { FilterStat } from '../../../../../components/staff/filter-stat';
 import {
   SetPasswordModal,
   StaffProfileModal,
@@ -29,7 +38,13 @@ import { Alert } from '../../../../../components/ui/alert';
 import { Badge, StatusPill } from '../../../../../components/ui/badge';
 import { Button } from '../../../../../components/ui/button';
 import { OneTimeLink } from '../../../../../components/ui/copy-field';
-import { DataTable, FilterBar, SearchInput, type Column } from '../../../../../components/ui/data';
+import {
+  DataTable,
+  FilterBar,
+  SearchInput,
+  Segmented,
+  type Column,
+} from '../../../../../components/ui/data';
 import { FormField, Input, Select } from '../../../../../components/ui/form';
 import {
   Avatar,
@@ -49,6 +64,22 @@ import { api } from '../../../../../lib/auth-client';
 import { formatRelative } from '../../../../../lib/format';
 import { errorMessage, useApi } from '../../../../../lib/use-api';
 
+/** Which screen an account opens at sign-in; follows the server's rule (duty). */
+type Area = 'management' | 'waiter' | 'kitchen';
+type Filter = 'all' | Area | 'invited' | 'disabled';
+
+const AREA: Record<Area, { label: string; tone: 'primary' | 'info' | 'success' }> = {
+  management: { label: 'Yönetim paneli', tone: 'primary' },
+  waiter: { label: 'Garson ekranı', tone: 'info' },
+  kitchen: { label: 'Mutfak ekranı', tone: 'success' },
+};
+
+function areaOf(user: TenantUserView, roles: Map<string, RoleView>): Area {
+  const perms = new Set(user.assignments.flatMap((a) => roles.get(a.roleId)?.permissions ?? []));
+  if (!isStaffOnly(perms)) return 'management';
+  return perms.has(PORTAL_ENTRY_PERMISSION.waiter) ? 'waiter' : 'kitchen';
+}
+
 interface Assignment {
   roleId: string;
   branchId: string | null;
@@ -60,6 +91,7 @@ export default function AccountsPage() {
   const users = useApi<TenantUserView[]>(can('employee.manage') ? '/users' : null);
   const roles = useApi<RoleView[]>(can('employee.manage') ? '/roles' : null);
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
   const [inviting, setInviting] = useState(false);
   const [creating, setCreating] = useState(false);
   const [settingPassword, setSettingPassword] = useState<TenantUserView | null>(null);
@@ -68,16 +100,46 @@ export default function AccountsPage() {
   const [disable, setDisable] = useState<TenantUserView | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const roleMap = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r])), [roles.data]);
+  const withArea = useMemo(
+    () => (users.data ?? []).map((u) => ({ user: u, area: areaOf(u, roleMap) })),
+    [users.data, roleMap],
+  );
+  const counts = useMemo(() => {
+    const c = { management: 0, waiter: 0, kitchen: 0, invited: 0, disabled: 0 };
+    for (const { user, area } of withArea) {
+      if (user.status === 'disabled') c.disabled += 1;
+      else {
+        c[area] += 1;
+        if (user.status === 'invited') c.invited += 1;
+      }
+    }
+    return c;
+  }, [withArea]);
+  const areaById = useMemo(
+    () => new Map(withArea.map(({ user, area }) => [user.id, area])),
+    [withArea],
+  );
   const rows = useMemo(() => {
     const q = search.toLocaleLowerCase('tr-TR');
-    return (users.data ?? []).filter(
-      (u) =>
-        !q ||
-        u.fullName.toLocaleLowerCase('tr-TR').includes(q) ||
-        (u.email ?? '').includes(q) ||
-        (u.username ?? '').includes(q),
-    );
-  }, [users.data, search]);
+    return withArea
+      .filter(({ user: u, area }) => {
+        if (filter === 'disabled') return u.status === 'disabled';
+        if (filter === 'invited') return u.status === 'invited';
+        if (filter !== 'all' && (area !== filter || u.status === 'disabled')) return false;
+        return true;
+      })
+      .map(({ user }) => user)
+      .filter(
+        (u) =>
+          !q ||
+          u.fullName.toLocaleLowerCase('tr-TR').includes(q) ||
+          (u.email ?? '').includes(q) ||
+          (u.username ?? '').includes(q),
+      );
+  }, [withArea, search, filter]);
+  const ready = Boolean(users.data && roles.data);
+  const toggle = (f: Filter) => setFilter((cur) => (cur === f ? 'all' : f));
 
   if (!can('employee.manage')) return <ForbiddenState />;
 
@@ -129,16 +191,39 @@ export default function AccountsPage() {
               {u.fullName}
               {u.id === me.user.id ? <Badge tone="primary">Siz</Badge> : null}
             </span>
-            <span className="block truncate text-xs text-muted">
-              {u.username ? `Kullanıcı adı: ${u.username}` : u.email}
+            <span className="flex items-center gap-1 truncate text-xs text-muted">
+              {u.username ? (
+                <>
+                  <AtSign className="size-3 shrink-0" aria-hidden />
+                  <span className="sr-only">Kullanıcı adı: </span>
+                  <span className="truncate">{u.username}</span>
+                </>
+              ) : (
+                <>
+                  <Mail className="size-3 shrink-0" aria-hidden />
+                  {u.email}
+                </>
+              )}
             </span>
           </span>
         </span>
       ),
     },
     {
+      key: 'area',
+      header: 'Açtığı ekran',
+      cell: (u) => {
+        const area = areaById.get(u.id) ?? 'management';
+        return (
+          <Badge tone={AREA[area].tone} dot>
+            {AREA[area].label}
+          </Badge>
+        );
+      },
+    },
+    {
       key: 'roles',
-      header: 'Roller',
+      header: 'Görev ve şube',
       cell: (u) => (
         <span className="flex flex-wrap gap-1">
           {u.assignments.map((a) => (
@@ -149,6 +234,21 @@ export default function AccountsPage() {
           ))}
         </span>
       ),
+    },
+    {
+      key: 'card',
+      header: 'Personel kartı',
+      cell: (u) =>
+        u.employee ? (
+          <span className="inline-flex items-center gap-1.5 text-sm">
+            <IdCard className="size-3.5 text-muted" aria-hidden />
+            {u.employee.branchName}
+            {u.employee.isActive ? null : <Badge>Pasif</Badge>}
+          </span>
+        ) : (
+          <span className="text-muted">Yok</span>
+        ),
+      hideOnMobile: true,
     },
     {
       key: 'mfa',
@@ -176,6 +276,43 @@ export default function AccountsPage() {
 
   return (
     <div className="rounded-card-lg border border-border bg-surface shadow-card">
+      <div className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-4">
+        <FilterStat
+          label="Yönetim paneli"
+          value={ready ? counts.management : null}
+          hint="Müdür, kasiyer ve diğer roller"
+          icon={LayoutDashboard}
+          active={filter === 'management'}
+          onClick={() => toggle('management')}
+        />
+        <FilterStat
+          label="Garson ekranı"
+          value={ready ? counts.waiter : null}
+          hint="Yalnızca garson ekranını açar"
+          icon={ConciergeBell}
+          tone="info"
+          active={filter === 'waiter'}
+          onClick={() => toggle('waiter')}
+        />
+        <FilterStat
+          label="Mutfak ekranı"
+          value={ready ? counts.kitchen : null}
+          hint="Yalnızca mutfak ekranını açar"
+          icon={ChefHat}
+          tone="success"
+          active={filter === 'kitchen'}
+          onClick={() => toggle('kitchen')}
+        />
+        <FilterStat
+          label="Davet bekleyen"
+          value={ready ? counts.invited : null}
+          hint={ready ? `${counts.disabled} devre dışı hesap` : undefined}
+          icon={MailQuestion}
+          tone="warning"
+          active={filter === 'invited'}
+          onClick={() => toggle('invited')}
+        />
+      </div>
       <FilterBar
         actions={
           <>
@@ -195,11 +332,15 @@ export default function AccountsPage() {
           </>
         }
       >
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Ad, e-posta veya kullanıcı adı"
-          label="Kullanıcı ara"
+        <SearchInput value={search} onChange={setSearch} label="Kullanıcı ara" />
+        <Segmented
+          label="Hesap durumu"
+          value={filter === 'disabled' ? 'disabled' : 'open'}
+          onChange={(v) => setFilter(v === 'disabled' ? 'disabled' : 'all')}
+          options={[
+            { value: 'open', label: 'Kullanımda' },
+            { value: 'disabled', label: `Devre dışı (${counts.disabled})` },
+          ]}
         />
       </FilterBar>
       {users.error ? (
@@ -211,8 +352,8 @@ export default function AccountsPage() {
       ) : rows.length === 0 ? (
         <EmptyState
           icon={UsersRound}
-          title="Eşleşen kullanıcı yok"
-          description="Farklı bir ad veya e-posta deneyin."
+          title="Eşleşen hesap yok"
+          description="Farklı bir ad deneyin ya da üstteki filtreyi kaldırın."
         />
       ) : (
         <DataTable

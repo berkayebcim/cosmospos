@@ -94,12 +94,7 @@ export function CheckCustomer({
         description="Kayıtlı müşteriyi ad, telefon veya e-posta ile bulun."
       >
         <div className="space-y-3">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            label="Müşteri ara"
-            placeholder="Ad, telefon veya e-posta"
-          />
+          <SearchInput value={search} onChange={setSearch} label="Müşteri ara" />
           {term.length < 2 ? (
             <p className="text-sm text-muted">Aramak için en az 2 karakter yazın.</p>
           ) : found.error ? (

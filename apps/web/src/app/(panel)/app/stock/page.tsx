@@ -239,7 +239,7 @@ export default function StockPage() {
             <SearchInput
               value={search}
               onChange={setSearch}
-              placeholder="Stok kalemi ara…"
+              label="Stok kalemi ara…"
               className="w-64"
             />
           </div>

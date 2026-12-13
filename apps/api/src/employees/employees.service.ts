@@ -8,9 +8,10 @@ import type { z } from 'zod';
 import type {
   employeeCreateSchema,
   employeeQuerySchema,
+  employeeSummaryQuerySchema,
   employeeUpdateSchema,
 } from '@cosmospos/validation';
-import type { Paginated } from '@cosmospos/types';
+import type { EmployeeSummary, Paginated } from '@cosmospos/types';
 import { AuditService } from '../audit/audit.service.js';
 import {
   assertCan,
@@ -39,7 +40,7 @@ const EMPLOYEE_SELECT = {
   createdAt: true,
   updatedAt: true,
   branch: { select: { id: true, name: true } },
-  user: { select: { id: true, email: true, fullName: true, status: true } },
+  user: { select: { id: true, email: true, username: true, fullName: true, status: true } },
 } as const;
 
 type EmployeeRow = Prisma.EmployeeGetPayload<{ select: typeof EMPLOYEE_SELECT }>;
@@ -77,6 +78,10 @@ export class EmployeesService {
         scope,
         q.branchId ? { branchId: q.branchId } : {},
         q.active === undefined ? {} : { isActive: q.active },
+        q.account === 'with' ? { userId: { not: null } } : {},
+        q.account === 'without' ? { userId: null } : {},
+        q.pin === 'with' ? { pinHash: { not: null } } : {},
+        q.pin === 'without' ? { pinHash: null } : {},
         q.search
           ? {
               OR: [
@@ -104,6 +109,31 @@ export class EmployeesService {
         ] as const,
     );
     return { items: rows.map(view), page: q.page, pageSize: q.pageSize, total };
+  }
+
+  /** Counts behind the quick filters of the staff card screen. */
+  async summary(
+    auth: AuthContext,
+    q: z.infer<typeof employeeSummaryQuerySchema>,
+  ): Promise<EmployeeSummary> {
+    const tenantId = tenantOf(auth);
+    const empty = { active: 0, inactive: 0, withAccount: 0, withoutAccount: 0, withPin: 0 };
+    if (q.branchId && !canAccessBranch(auth, q.branchId)) return empty;
+    const base: Prisma.EmployeeWhereInput = {
+      tenantId,
+      AND: [branchWhere(auth, 'employee.view'), q.branchId ? { branchId: q.branchId } : {}],
+    };
+    return this.prisma.withTenant(tenantId, async (tx) => {
+      const count = (extra: Prisma.EmployeeWhereInput) =>
+        tx.employee.count({ where: { AND: [base, extra] } });
+      const [active, inactive, withAccount, withPin] = await Promise.all([
+        count({ isActive: true }),
+        count({ isActive: false }),
+        count({ isActive: true, userId: { not: null } }),
+        count({ isActive: true, pinHash: { not: null } }),
+      ]);
+      return { active, inactive, withAccount, withoutAccount: active - withAccount, withPin };
+    });
   }
 
   async get(auth: AuthContext, id: string): Promise<EmployeeView> {

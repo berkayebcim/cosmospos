@@ -8,6 +8,8 @@ export interface TenantUserView {
   email: string | null;
   /** Sign-in name of a staff profile; null for invited (e-mail) accounts. */
   username: string | null;
+  /** The staff card linked to this account, if any. */
+  employee: { id: string; branchName: string; isActive: boolean } | null;
   fullName: string;
   status: 'active' | 'invited' | 'disabled';
   lastLoginAt: string | null;
@@ -63,6 +65,15 @@ export interface BranchView {
   updatedAt: string;
 }
 
+/** Counts for the staff card screen (active cards unless stated). */
+export interface EmployeeSummary {
+  active: number;
+  inactive: number;
+  withAccount: number;
+  withoutAccount: number;
+  withPin: number;
+}
+
 export interface EmployeeView {
   id: string;
   branchId: string;
@@ -78,7 +89,13 @@ export interface EmployeeView {
   pinLockedUntil: string | null;
   createdAt: string;
   branch: { id: string; name: string };
-  user: { id: string; email: string; fullName: string; status: string } | null;
+  user: {
+    id: string;
+    email: string | null;
+    username: string | null;
+    fullName: string;
+    status: string;
+  } | null;
 }
 
 export interface ShiftView {

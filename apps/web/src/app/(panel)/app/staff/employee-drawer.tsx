@@ -84,7 +84,10 @@ export function EmployeeDrawer({
   });
 
   const close = () => confirmDiscard(isDirty) && onClose();
-  const linkable = (users.data ?? []).filter((u) => u.status !== 'disabled');
+  // Accounts not linked to another card.
+  const linkable = (users.data ?? []).filter(
+    (u) => u.status !== 'disabled' && (!u.employee || u.employee.id === employee?.id),
+  );
 
   return (
     <Drawer
@@ -126,31 +129,26 @@ export function EmployeeDrawer({
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Görev" optional error={errors.position?.message}>
-            <Input placeholder="Garson, Aşçı, Kasiyer…" {...register('position')} />
+            <Input {...register('position')} />
           </FormField>
           <FormField label="İşe giriş tarihi" optional error={errors.hiredAt?.message}>
             <Input type="date" {...register('hiredAt')} />
           </FormField>
         </div>
         <FormField label="Telefon" optional error={errors.phone?.message}>
-          <Input
-            type="tel"
-            inputMode="tel"
-            placeholder="+90 5xx xxx xx xx"
-            {...register('phone')}
-          />
+          <Input type="tel" inputMode="tel" {...register('phone')} />
         </FormField>
         <FormField
-          label="Panel hesabı"
+          label="Giriş hesabı"
           optional
-          hint="Çalışan panele giriş yapıyorsa hesabını karta bağlayın. Hesaplar Panel hesapları sekmesinden davet edilir."
+          hint="Çalışanın giriş hesabını karta bağlayın. Hesabı yoksa listede kartın menüsünden “Giriş hesabı oluştur”u kullanın."
           error={errors.userId?.message}
         >
           <Select {...register('userId')}>
             <option value="">Bağlı hesap yok</option>
             {linkable.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.fullName} · {u.email}
+                {u.fullName} · {u.username ?? u.email}
               </option>
             ))}
           </Select>

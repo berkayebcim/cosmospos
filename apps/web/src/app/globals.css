@@ -204,3 +204,10 @@ body:has(dialog[open]) {
   background: linear-gradient(90deg, transparent, currentColor 40%, currentColor 60%, transparent);
   opacity: 0.6;
 }
+
+/* No placeholder text in any text box: field labels carry the meaning. */
+input::placeholder,
+textarea::placeholder {
+  color: transparent;
+  opacity: 0;
+}

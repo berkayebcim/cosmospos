@@ -269,7 +269,6 @@ export function OrderDrawer({
               setReason(e.target.value);
               setReasonError(null);
             }}
-            placeholder={stop === 'reject' ? 'ör. Ürün tükendi' : 'ör. Müşteri vazgeçti'}
           />
         </FormField>
       </ConfirmDialog>

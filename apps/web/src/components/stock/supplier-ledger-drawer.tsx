@@ -199,9 +199,6 @@ export function SupplierLedgerDrawer({
                   value={description}
                   maxLength={280}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder={
-                    type === 'invoice' ? 'ör. Haftalık et alımı' : 'ör. Havale ile ödeme'
-                  }
                 />
               </FormField>
               <p className="text-xs text-muted">

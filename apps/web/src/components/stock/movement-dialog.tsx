@@ -190,13 +190,6 @@ export function MovementDialog({
             maxLength={280}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={
-              kind === 'purchase_in'
-                ? 'ör. İrsaliye no 4521'
-                : kind === 'waste'
-                  ? 'ör. Son kullanma tarihi geçti'
-                  : undefined
-            }
           />
         </FormField>
       </div>

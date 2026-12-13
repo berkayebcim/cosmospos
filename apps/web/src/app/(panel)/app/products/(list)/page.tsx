@@ -220,12 +220,7 @@ export default function ProductsPage() {
           </div>
         }
       >
-        <SearchInput
-          value={search}
-          onChange={onSearch}
-          placeholder="Ürün adı veya kısa ad"
-          label="Ürün ara"
-        />
+        <SearchInput value={search} onChange={onSearch} label="Ürün ara" />
         <Select
           aria-label="Kategori filtresi"
           value={categoryId}

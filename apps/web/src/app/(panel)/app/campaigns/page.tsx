@@ -275,12 +275,7 @@ function CampaignDrawer({
     >
       <div className="space-y-5">
         <FormField label="Ad" required error={errors.name} hint="Menüde fiyatın yanında görünür.">
-          <Input
-            value={name}
-            maxLength={80}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="ör. Öğle indirimi"
-          />
+          <Input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
         </FormField>
         <FormField label="Şube" error={errors.branchId}>
           <Select value={branchId} onChange={(e) => setBranchId(e.target.value)}>
@@ -383,7 +378,7 @@ function CampaignDrawer({
             Ürünler {productIds.length ? `(${productIds.length} seçili)` : ''}
           </legend>
           {errors.productIds ? <p className="text-sm text-danger">{errors.productIds}</p> : null}
-          <SearchInput value={search} onChange={setSearch} placeholder="Ürün ara" />
+          <SearchInput value={search} onChange={setSearch} label="Ürün ara" />
           {!products.data ? (
             <LoadingRows rows={3} />
           ) : (

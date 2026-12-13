@@ -158,7 +158,6 @@ export function ModifierGroupDrawer({
             }}
             maxLength={120}
             autoFocus
-            placeholder="ör. Burger ekstraları"
           />
         </FormField>
         <FormField label="Seçim türü">
@@ -228,7 +227,6 @@ export function ModifierGroupDrawer({
                     <Input
                       value={o.name}
                       onChange={(e) => update(o.key, { name: e.target.value })}
-                      placeholder="Seçenek adı"
                       maxLength={120}
                     />
                   </FormField>
@@ -239,7 +237,6 @@ export function ModifierGroupDrawer({
                     <Input
                       value={o.price}
                       onChange={(e) => update(o.key, { price: e.target.value })}
-                      placeholder="+0"
                       inputMode="decimal"
                       aria-describedby="price-hint"
                     />

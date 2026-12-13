@@ -437,7 +437,6 @@ export default function SubscriptionPage() {
             maxLength={500}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="ör. Yeni şube açıyoruz"
           />
         </FormField>
       </Modal>

@@ -142,7 +142,7 @@ export default function BusinessSettingsPage() {
               className="xl:col-span-2"
               hint="https:// ile başlamalıdır."
             >
-              <Input type="url" placeholder="https://" {...register('website')} />
+              <Input type="url" {...register('website')} />
             </FormField>
           </fieldset>
         </div>

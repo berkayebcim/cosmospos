@@ -495,7 +495,6 @@ export default function KitchenPage() {
             onChange={(e) => setReason(e.target.value)}
             maxLength={280}
             rows={3}
-            placeholder="ör. Ürün tükendi"
           />
         </FormField>
       </ConfirmDialog>

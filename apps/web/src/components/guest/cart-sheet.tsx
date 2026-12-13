@@ -112,7 +112,6 @@ export function CartSheet({
                 maxLength={500}
                 rows={2}
                 onChange={(e) => onNote(e.target.value)}
-                placeholder="ör. çocuk sandalyesi rica ediyoruz"
                 className="w-full resize-none rounded-xl border border-border bg-surface px-3 py-2.5 text-base outline-none focus:border-primary"
               />
             </label>

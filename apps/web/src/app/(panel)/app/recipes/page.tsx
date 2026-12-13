@@ -59,7 +59,7 @@ export default function RecipesPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Ürün veya kategori ara…"
+          label="Ürün veya kategori ara…"
           className="w-64"
         />
       </div>

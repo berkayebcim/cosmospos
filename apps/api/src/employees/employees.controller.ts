@@ -15,6 +15,7 @@ import type { z } from 'zod';
 import {
   employeeCreateSchema,
   employeeQuerySchema,
+  employeeSummaryQuerySchema,
   employeeUpdateSchema,
 } from '@cosmospos/validation';
 import type { AuthContext } from '../auth/auth-context.js';
@@ -37,6 +38,16 @@ export class EmployeesController {
     @Query(new ZodPipe(employeeQuerySchema)) q: z.infer<typeof employeeQuerySchema>,
   ) {
     return this.employees.list(auth, q);
+  }
+
+  @Get('summary')
+  @RequirePermissions('employee.view')
+  @ApiZodQuery(employeeSummaryQuerySchema)
+  summary(
+    @CurrentAuth() auth: AuthContext,
+    @Query(new ZodPipe(employeeSummaryQuerySchema)) q: z.infer<typeof employeeSummaryQuerySchema>,
+  ) {
+    return this.employees.summary(auth, q);
   }
 
   @Get(':id')

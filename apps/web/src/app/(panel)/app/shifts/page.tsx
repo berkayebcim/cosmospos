@@ -615,7 +615,6 @@ function ShiftModal({
               maxLength={500}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Örn. Akşam yoğunluğu için destek"
             />
           </FormField>
         </fieldset>

@@ -358,7 +358,6 @@ export function SubscriptionDrawer({
                 value={form.reason}
                 maxLength={280}
                 onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))}
-                placeholder="ör. Havale alındı, dönem uzatıldı"
               />
             </FormField>
             <Button loading={busy} onClick={save} disabled={form.reason.trim().length < 3}>

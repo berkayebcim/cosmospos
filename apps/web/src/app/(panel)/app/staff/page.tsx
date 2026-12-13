@@ -1,11 +1,25 @@
 'use client';
 
-import { KeyRound, MoreHorizontal, Pencil, Plus, UserCheck, UserMinus, Users } from 'lucide-react';
+import {
+  AtSign,
+  KeyRound,
+  MoreHorizontal,
+  Pencil,
+  Phone,
+  Plus,
+  UserCheck,
+  UserMinus,
+  UserPlus,
+  UserRoundX,
+  Users,
+} from 'lucide-react';
 import { useCallback, useState } from 'react';
-import type { EmployeeView, Paginated } from '@cosmospos/types';
+import type { EmployeeSummary, EmployeeView, Paginated, RoleView } from '@cosmospos/types';
 import { useBranches } from '../../../../components/shell/branch-context';
 import { useSession } from '../../../../components/session/session-provider';
-import { StatusPill } from '../../../../components/ui/badge';
+import { FilterStat } from '../../../../components/staff/filter-stat';
+import { StaffProfileModal } from '../../../../components/staff/staff-profile-modal';
+import { Badge, StatusPill } from '../../../../components/ui/badge';
 import { Button } from '../../../../components/ui/button';
 import {
   DataTable,
@@ -31,6 +45,8 @@ import { EmployeeDrawer } from './employee-drawer';
 import { todayIn } from '../../../../lib/business-date';
 
 type ActiveFilter = 'true' | 'false' | 'all';
+/** Quick filters from the counts above the list. */
+type Quick = 'all' | 'with' | 'without' | 'pin';
 
 export default function EmployeesPage() {
   const { can } = useSession();
@@ -39,6 +55,8 @@ export default function EmployeesPage() {
   const [search, setSearch] = useState('');
   const [active, setActive] = useState<ActiveFilter>('true');
   const [page, setPage] = useState(1);
+  const [quick, setQuick] = useState<Quick>('all');
+  const [accountFor, setAccountFor] = useState<EmployeeView | null>(null);
   const [editing, setEditing] = useState<EmployeeView | 'new' | null>(null);
   const [pinFor, setPinFor] = useState<EmployeeView | null>(null);
   const [terminate, setTerminate] = useState<EmployeeView | null>(null);
@@ -51,10 +69,27 @@ export default function EmployeesPage() {
         search,
         active: active === 'all' ? undefined : active,
         branchId: selected === 'all' ? undefined : selected,
+        account: quick === 'with' || quick === 'without' ? quick : undefined,
+        pin: quick === 'pin' ? 'with' : undefined,
       })}`
     : null;
   const list = useApi<Paginated<EmployeeView>>(path);
+  const summary = useApi<EmployeeSummary>(
+    can('employee.view')
+      ? `/employees/summary${qs({ branchId: selected === 'all' ? undefined : selected })}`
+      : null,
+  );
   const manage = can('employee.manage');
+  const roles = useApi<RoleView[]>(manage ? '/roles' : null);
+  const reloadAll = async () => {
+    await Promise.all([list.reload(), summary.reload()]);
+  };
+  const pickQuick = (q: Quick) => {
+    setQuick((cur) => (cur === q ? 'all' : q));
+    // Account and PIN counts are about active cards.
+    if (q !== 'all') setActive('true');
+    setPage(1);
+  };
 
   const onSearch = useCallback((v: string) => {
     setSearch(v);
@@ -76,7 +111,7 @@ export default function EmployeesPage() {
           : 'Personel pasife alındı; PIN kodu silindi.',
       );
       setTerminate(null);
-      await list.reload();
+      await reloadAll();
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -97,28 +132,57 @@ export default function EmployeesPage() {
             </span>
             <span className="block truncate text-xs text-muted">
               {e.position ?? 'Görev belirtilmedi'}
+              <span className="sm:hidden"> · {e.branch.name}</span>
             </span>
           </span>
         </span>
       ),
     },
-    { key: 'branch', header: 'Şube', cell: (e) => e.branch.name },
+    { key: 'branch', header: 'Şube', cell: (e) => e.branch.name, hideOnMobile: true },
     {
       key: 'phone',
       header: 'Telefon',
-      cell: (e) => e.phone ?? <span className="text-muted">—</span>,
+      cell: (e) =>
+        e.phone ? (
+          <a
+            href={`tel:${e.phone.replace(/\s/g, '')}`}
+            onClick={(ev) => ev.stopPropagation()}
+            className="inline-flex items-center gap-1.5 text-sm hover:text-primary"
+          >
+            <Phone className="size-3.5 text-muted" aria-hidden />
+            {e.phone}
+          </a>
+        ) : (
+          <span className="text-muted">—</span>
+        ),
       hideOnMobile: true,
     },
     {
       key: 'account',
-      header: 'Panel hesabı',
+      header: 'Giriş hesabı',
       cell: (e) =>
         e.user ? (
-          <span className="truncate text-sm">{e.user.email}</span>
+          <span className="flex min-w-0 items-center gap-1.5 text-sm">
+            <AtSign className="size-3.5 shrink-0 text-muted" aria-hidden />
+            <span className="truncate">{e.user.username ?? e.user.email}</span>
+            {e.user.status === 'disabled' ? <Badge tone="danger">Kapalı</Badge> : null}
+            {e.user.status === 'invited' ? <Badge tone="warning">Davet</Badge> : null}
+          </span>
+        ) : manage && e.isActive ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<UserPlus className="size-3.5" aria-hidden />}
+            onClick={(ev) => {
+              ev.stopPropagation();
+              setAccountFor(e);
+            }}
+          >
+            Hesap oluştur
+          </Button>
         ) : (
           <span className="text-muted">Yok</span>
         ),
-      hideOnMobile: true,
     },
     {
       key: 'pin',
@@ -150,6 +214,47 @@ export default function EmployeesPage() {
 
   return (
     <div className="rounded-card-lg border border-border bg-surface shadow-card">
+      <div className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-4">
+        <FilterStat
+          label="Aktif personel"
+          value={summary.data?.active ?? null}
+          hint={summary.data ? `${summary.data.inactive} pasif kart` : undefined}
+          icon={Users}
+          active={quick === 'all' && active === 'true'}
+          onClick={() => {
+            setQuick('all');
+            setActive('true');
+            setPage(1);
+          }}
+        />
+        <FilterStat
+          label="Giriş hesabı olan"
+          value={summary.data?.withAccount ?? null}
+          hint="Kullanıcı adı veya e-postayla girer"
+          icon={AtSign}
+          tone="success"
+          active={quick === 'with'}
+          onClick={() => pickQuick('with')}
+        />
+        <FilterStat
+          label="Hesabı olmayan"
+          value={summary.data?.withoutAccount ?? null}
+          hint={manage ? 'Listeden tek tıkla hesap açın' : undefined}
+          icon={UserRoundX}
+          tone="warning"
+          active={quick === 'without'}
+          onClick={() => pickQuick('without')}
+        />
+        <FilterStat
+          label="PIN tanımlı"
+          value={summary.data?.withPin ?? null}
+          hint="Ortak kasa ve mutfakta hızlı geçiş"
+          icon={KeyRound}
+          tone="info"
+          active={quick === 'pin'}
+          onClick={() => pickQuick('pin')}
+        />
+      </div>
       <FilterBar
         actions={
           manage ? (
@@ -163,12 +268,7 @@ export default function EmployeesPage() {
           ) : null
         }
       >
-        <SearchInput
-          value={search}
-          onChange={onSearch}
-          placeholder="Ad, görev veya telefon"
-          label="Personel ara"
-        />
+        <SearchInput value={search} onChange={onSearch} label="Personel ara" />
         <Segmented
           label="Durum filtresi"
           value={active}
@@ -193,14 +293,18 @@ export default function EmployeesPage() {
       ) : list.data.items.length === 0 ? (
         <EmptyState
           icon={Users}
-          title={search ? 'Aramanızla eşleşen personel yok' : 'Henüz personel kartı yok'}
+          title={
+            search || quick !== 'all'
+              ? 'Bu filtreyle eşleşen personel yok'
+              : 'Henüz personel kartı yok'
+          }
           description={
-            search
-              ? 'Farklı bir ad veya görev deneyin.'
+            search || quick !== 'all'
+              ? 'Farklı bir ad deneyin ya da üstteki filtreyi kaldırın.'
               : 'Personel kartları vardiya planlamada, PIN ile hızlı geçişte ve raporlarda kullanılır.'
           }
           action={
-            manage && !search ? (
+            manage && !search && quick === 'all' ? (
               <Button
                 icon={<Plus className="size-4" aria-hidden />}
                 onClick={() => setEditing('new')}
@@ -234,6 +338,15 @@ export default function EmployeesPage() {
                           icon: <Pencil className="size-4 text-muted" aria-hidden />,
                           onSelect: () => setEditing(e),
                         },
+                        ...(e.isActive && !e.user
+                          ? [
+                              {
+                                label: 'Giriş hesabı oluştur',
+                                icon: <UserPlus className="size-4 text-muted" aria-hidden />,
+                                onSelect: () => setAccountFor(e),
+                              },
+                            ]
+                          : []),
                         ...(e.isActive
                           ? [
                               {
@@ -278,8 +391,17 @@ export default function EmployeesPage() {
           onSaved={async (msg) => {
             setEditing(null);
             toast.success(msg);
-            await list.reload();
+            await reloadAll();
           }}
+        />
+      ) : null}
+
+      {accountFor ? (
+        <StaffProfileModal
+          roles={roles.data ?? []}
+          employee={accountFor}
+          onClose={() => setAccountFor(null)}
+          onCreated={reloadAll}
         />
       ) : null}
 
@@ -289,7 +411,7 @@ export default function EmployeesPage() {
         onSaved={async () => {
           setPinFor(null);
           toast.success('PIN kodu kaydedildi.');
-          await list.reload();
+          await reloadAll();
         }}
       />
 

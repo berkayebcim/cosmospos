@@ -759,7 +759,6 @@ function MappingDrawer({
                 <div className="flex gap-2">
                   <Input
                     aria-label="Platform ürün kodu"
-                    placeholder="Platform ürün kodu"
                     disabled={!manage}
                     value={r.externalCode}
                     onChange={(e) => update(i, { externalCode: e.target.value })}

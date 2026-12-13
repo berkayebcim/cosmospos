@@ -150,7 +150,6 @@ export function TakeOrder({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ürün ara"
               aria-label="Ürün ara"
               className="pl-9"
             />

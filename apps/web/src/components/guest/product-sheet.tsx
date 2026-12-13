@@ -327,7 +327,6 @@ export function ProductSheet({
               maxLength={280}
               rows={2}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="ör. az pişmiş, sos ayrı"
               className="w-full resize-none rounded-xl border border-border bg-surface px-3 py-2.5 text-base outline-none focus:border-primary"
             />
           </label>

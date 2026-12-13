@@ -125,12 +125,7 @@ export function ItemDrawer({
     >
       <div className="space-y-4">
         <FormField label="Ad" required error={errors.name}>
-          <Input
-            value={name}
-            maxLength={160}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="ör. Dana kıyma"
-          />
+          <Input value={name} maxLength={160} onChange={(e) => setName(e.target.value)} />
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
@@ -151,12 +146,7 @@ export function ItemDrawer({
             label={`Birim maliyet (₺ / ${UNIT_LABELS[unit]})`}
             error={errors.unitCostMinor}
           >
-            <Input
-              inputMode="decimal"
-              value={cost}
-              onChange={(e) => setCost(e.target.value)}
-              placeholder="0"
-            />
+            <Input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
           </FormField>
           <FormField label="Stok kodu" optional error={errors.sku}>
             <Input value={sku} maxLength={64} onChange={(e) => setSku(e.target.value)} />
@@ -342,13 +332,7 @@ export function SupplierDrawer({
           </FormField>
         </div>
         <FormField label="Notlar" optional error={errors.notes}>
-          <Textarea
-            rows={3}
-            maxLength={1000}
-            value={form.notes}
-            onChange={set('notes')}
-            placeholder="ör. Salı ve cuma teslimat"
-          />
+          <Textarea rows={3} maxLength={1000} value={form.notes} onChange={set('notes')} />
         </FormField>
         <Switch
           checked={form.isActive}

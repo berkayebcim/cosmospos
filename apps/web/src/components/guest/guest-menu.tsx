@@ -467,7 +467,6 @@ export function GuestMenu({ token }: { token: string }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Menüde ara"
               className="h-11 w-full rounded-full border border-border bg-surface pl-10 pr-4 text-base outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </label>

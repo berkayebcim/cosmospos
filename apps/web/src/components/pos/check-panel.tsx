@@ -453,17 +453,11 @@ export function CheckPanel({
                   value={reference}
                   maxLength={80}
                   onChange={(e) => setReference(e.target.value)}
-                  placeholder={method === 'card_manual' ? 'ör. 004217' : 'ör. yemek kartı'}
                 />
               </FormField>
             )}
             <FormField label="Bahşiş" optional error={errors.tipMinor}>
-              <Input
-                inputMode="decimal"
-                value={tip}
-                onChange={(e) => setTip(e.target.value)}
-                placeholder="0"
-              />
+              <Input inputMode="decimal" value={tip} onChange={(e) => setTip(e.target.value)} />
             </FormField>
           </div>
           {method === 'card_manual' ? (
@@ -635,7 +629,6 @@ export function CheckPanel({
               maxLength={280}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="ör. Müdavim indirimi"
             />
           </FormField>
         </div>
@@ -664,7 +657,6 @@ export function CheckPanel({
             maxLength={280}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="ör. İkram"
           />
         </FormField>
       </ConfirmDialog>
@@ -735,7 +727,6 @@ export function CheckPanel({
               maxLength={280}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="ör. Müşteri şikâyeti"
             />
           </FormField>
         </div>
@@ -785,7 +776,6 @@ export function CheckPanel({
               maxLength={280}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="ör. Panelde iade görünüyor"
             />
           </FormField>
         </div>

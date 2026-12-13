@@ -429,7 +429,6 @@ export function ProductEditor({
                 <Input
                   inputMode="decimal"
                   value={price}
-                  placeholder="0,00"
                   onChange={(e) => edit(setPrice)(e.target.value)}
                 />
               </FormField>
@@ -479,7 +478,6 @@ export function ProductEditor({
                         >
                           <Input
                             value={v.name}
-                            placeholder="ör. Büyük"
                             maxLength={80}
                             onChange={(e) => setVariant(v.key, { name: e.target.value })}
                           />
@@ -490,7 +488,6 @@ export function ProductEditor({
                         >
                           <Input
                             value={v.price}
-                            placeholder="Fiyat ₺"
                             inputMode="decimal"
                             onChange={(e) => setVariant(v.key, { price: e.target.value })}
                           />
@@ -501,7 +498,6 @@ export function ProductEditor({
                         >
                           <Input
                             value={v.weight}
-                            placeholder="Gram"
                             inputMode="numeric"
                             onChange={(e) => setVariant(v.key, { weight: e.target.value })}
                           />
@@ -701,7 +697,7 @@ export function ProductEditor({
                 <div className="flex gap-2">
                   <Input
                     value={newIngredient}
-                    placeholder="Malzeme adı"
+                    aria-label="Malzeme adı"
                     maxLength={120}
                     onChange={(e) => setNewIngredient(e.target.value)}
                     onKeyDown={(e) => {

@@ -4,6 +4,7 @@ import {
   emailSchema,
   idSchema,
   passwordSchema,
+  phoneSchema,
   slugSchema,
   timezoneSchema,
 } from './common';
@@ -160,12 +161,22 @@ export const inviteUserSchema = z.object({
  * A manager creates a staff profile directly: duty (role and branch), a
  * username and a password they hand over. No e-mail or invitation needed.
  */
-export const createStaffAccountSchema = z.object({
-  fullName: z.string().trim().min(2).max(160),
-  username: usernameSchema,
-  password: passwordSchema,
-  assignments: z.array(roleAssignmentSchema).min(1).max(20),
-});
+export const createStaffAccountSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(160),
+    username: usernameSchema,
+    password: passwordSchema,
+    assignments: z.array(roleAssignmentSchema).min(1).max(20),
+    /** Link the new account to this existing staff card (one without an account). */
+    employeeId: idSchema.optional().nullable(),
+    /** Or open a staff card for it in the first assigned branch. */
+    createEmployeeCard: z.boolean().optional().default(false),
+    phone: phoneSchema.optional().nullable(),
+  })
+  .refine((v) => !(v.employeeId && v.createEmployeeCard), {
+    message: 'Mevcut karta bağlayın ya da yeni kart açın; ikisi birden olmaz.',
+    path: ['createEmployeeCard'],
+  });
 /** A manager sets a new password for a username profile (it has no e-mail for a reset link). */
 export const setUserPasswordSchema = z.object({ password: passwordSchema });
 export const updateUserSchema = z.object({

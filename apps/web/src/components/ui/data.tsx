@@ -186,13 +186,12 @@ export function Pagination({
 export function SearchInput({
   value,
   onChange,
-  placeholder = 'Ara…',
   label = 'Ara',
   className,
 }: {
   value: string;
   onChange: (v: string) => void;
-  placeholder?: string;
+  /** Accessible name; the box shows no placeholder text. */
   label?: string;
   className?: string;
 }) {
@@ -214,7 +213,6 @@ export function SearchInput({
         aria-label={label}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={placeholder}
         className={cn(
           CONTROL,
           'h-10 border-border pl-9 pr-9 text-sm [&::-webkit-search-cancel-button]:hidden',
