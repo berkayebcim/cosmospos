@@ -343,6 +343,8 @@ test('16. Kart tahsilat kaydı', async () => {
 test('17. Online ödeme: sağlayıcı seçilmeden sunulmaz', async () => {
   await guest.goto(qrUrl);
   await expect(guest.getByRole('heading', { name: restaurant })).toBeVisible();
+  // No direct "Online Öde" on the menu while no merchant account is active.
+  await expect(guest.getByRole('button', { name: /^Online Öde/ })).toHaveCount(0);
   await guest
     .getByRole('button', { name: /Hesap ve Ödeme/ })
     .first()

@@ -1,6 +1,14 @@
 'use client';
 
-import { ClipboardList, Info, Search, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import {
+  ChevronRight,
+  ClipboardList,
+  Info,
+  Search,
+  ShoppingBag,
+  Smartphone,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   GuestOrderView,
@@ -208,6 +216,8 @@ export function GuestMenu({ token }: { token: string }) {
   const [sheet, setSheet] = useState<'cart' | 'orders' | 'bill' | 'pay' | null>(null);
   const calls = useTableCalls(token);
   const [payment, setPayment] = useState<GuestPaymentOptions | null>(null);
+  // Where closing the online payment sheet returns to.
+  const [payBack, setPayBack] = useState<'bill' | null>('bill');
   const [orderNote, setOrderNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -223,10 +233,11 @@ export function GuestMenu({ token }: { token: string }) {
     });
   }, [sheet, token]);
 
-  // What may be paid changes with every order and payment at the table: ask when it is shown.
+  // What may be paid changes with every order and payment at the table: ask again when the
+  // bill is opened and whenever the orders change (the menu shows "Online Öde" when possible).
   useEffect(() => {
-    if (sheet !== 'orders' && sheet !== 'bill') return;
-    setPayment(null);
+    if (sheet === 'cart' || sheet === 'pay') return;
+    if (sheet === 'orders' || sheet === 'bill') setPayment(null);
     void fetchPaymentOptions(token).then((p) =>
       setPayment(p ?? { enabled: false, provider: null, sandbox: false, checks: [] }),
     );
@@ -403,6 +414,40 @@ export function GuestMenu({ token }: { token: string }) {
         {canOrder || orders.length > 0 ? (
           <TableActions calls={calls} onBill={() => setSheet('bill')} />
         ) : null}
+        {/* Only when the restaurant has an active iyzico / PayTR account and something is owed. */}
+        {payment?.enabled && payment.checks.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setPayBack(null);
+              setSheet('pay');
+            }}
+            className="mt-2.5 flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl bg-[#d9a35b] px-4 text-left text-[#24170f] shadow-[0_8px_24px_rgb(0_0_0/0.25)] transition hover:brightness-105 active:scale-[0.99]"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#24170f]/10">
+              <Smartphone className="size-5" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold leading-tight">
+                Online Öde
+                {payment.sandbox ? (
+                  <span className="ml-2 rounded-full bg-[#24170f]/12 px-2 py-0.5 text-[11px]">
+                    Test modu
+                  </span>
+                ) : null}
+              </span>
+              <span className="block text-xs text-[#24170f]/70">
+                Kalan hesap{' '}
+                {formatMoney(
+                  payment.checks.reduce((sum, c) => sum + c.remainingMinor, 0),
+                  payment.checks[0]!.currency,
+                )}{' '}
+                · telefonunuzdan kartla
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0" aria-hidden />
+          </button>
+        ) : null}
         {!canOrder ? (
           <p className="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/85">
             Şube şu an kapalı olduğu için QR ile sipariş alınmıyor; menüyü inceleyebilirsiniz.
@@ -557,12 +602,15 @@ export function GuestMenu({ token }: { token: string }) {
           currency={currency}
           payment={payment}
           calls={calls}
-          onPayOnline={() => setSheet('pay')}
+          onPayOnline={() => {
+            setPayBack('bill');
+            setSheet('pay');
+          }}
           onClose={() => setSheet(null)}
         />
       ) : null}
       {sheet === 'pay' && payment?.enabled && payment.checks.length ? (
-        <PaySheet token={token} options={payment} onClose={() => setSheet('bill')} />
+        <PaySheet token={token} options={payment} onClose={() => setSheet(payBack)} />
       ) : null}
       {sheet === 'orders' ? (
         <OrdersSheet
