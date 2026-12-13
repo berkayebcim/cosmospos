@@ -1,0 +1,17 @@
+Restoranınızı tek ekrandan yönetin. 🪐
+
+CosmosPos ile sipariş, mutfak, kasa, stok ve raporlar tek panelde:
+
+▸ QR menü: misafir masadan kendisi sipariş verir, garson çağırır, hesabı öder
+▸ Mutfak ekranı: siparişler istasyonlara anında düşer
+▸ Kasa: adisyon, indirim, hesap bölme ve iade saniyeler içinde
+▸ Yemeksepeti, Getir Yemek, Trendyol Yemek ve Migros Yemek siparişleri tek ekranda
+▸ Stok satışla birlikte reçeteye göre kendiliğinden düşer
+▸ Çoklu şube, rol ve yetki, vardiya, Excel/PDF raporlar
+
+Tarayıcıdan çalışır, kurulum gerektirmez.
+Ücretsiz demo için DM'den yazın. 👋
+
+A product by Galaxy's Code
+
+#restoran #restoranyönetimi #adisyon #qrmenü #pos #kafe #mutfak #yemeksepeti #getiryemek #trendyolyemek #cosmospos
