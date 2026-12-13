@@ -319,7 +319,7 @@ describe('Online payments: banks and other institutions (integration)', () => {
     expect(garantiReturnValid('another-key', signed)).toBe(false);
     expect(garantiReturnValid(GARANTI.storeKey, { ...signed, procreturncode: '05' })).toBe(false);
     // Dropping the decisive fields from the signed list is not accepted either.
-    const partial = { ...signed, hashparams: 'clientid:rnd:' };
+    const partial: Record<string, string> = { ...signed, hashparams: 'clientid:rnd:' };
     partial.hashparamsval = signed.clientid! + signed.rnd!;
     partial.hash = createHash('sha1')
       .update(partial.hashparamsval + GARANTI.storeKey)
