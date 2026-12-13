@@ -18,7 +18,7 @@ export default function IntegrationsLayout({ children }: { children: React.React
             ? [{ href: '/app/integrations', label: 'Yemek platformları' }]
             : []),
           ...(can('tenant.settings.manage')
-            ? [{ href: '/app/integrations/payments', label: 'Online ödeme (iyzico, PayTR)' }]
+            ? [{ href: '/app/integrations/payments', label: 'Online ödeme (sanal POS)' }]
             : []),
         ]}
       />
