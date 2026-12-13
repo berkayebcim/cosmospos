@@ -155,54 +155,61 @@ body:has(dialog[open]) {
 }
 
 /*
- * Guest QR menu: a warm restaurant / café theme (ivory, espresso, terracotta),
- * independent of the panel theme. Contrast of text pairs checked >= 4.5:1.
+ * Guest QR menu: a bistro theme for restaurants and cafés — forest green, warm paper,
+ * ink and a brass accent — independent of the panel theme. Every text / background
+ * pair used here is >= 4.5:1.
  */
 .guest-theme {
-  --orb-background: #f7f2ea;
-  --orb-surface: #fffdf9;
-  --orb-surface-muted: #efe7db;
-  --orb-border: #e4d9c8;
-  --orb-text-primary: #24170f;
-  --orb-text-secondary: #6f5f52;
-  --orb-primary: #a94a17;
-  --orb-primary-foreground: #fffaf3;
-  --orb-primary-text: #93400f;
-  --orb-shadow-sm: 0 1px 2px rgb(60 35 15 / 0.06), 0 2px 8px rgb(60 35 15 / 0.05);
-  --orb-shadow-md: 0 10px 30px rgb(60 35 15 / 0.12);
+  --orb-background: #f6f3ee;
+  --orb-surface: #ffffff;
+  --orb-surface-muted: #efebe4;
+  --orb-border: #e3ddd3;
+  --orb-text-primary: #1b1d1a;
+  --orb-text-secondary: #5e615a;
+  --orb-primary: #1f4636;
+  --orb-primary-foreground: #ffffff;
+  --orb-primary-text: #1f4636;
+  --orb-shadow-sm: 0 1px 2px rgb(23 50 42 / 0.05), 0 1px 3px rgb(23 50 42 / 0.04);
+  --orb-shadow-md: 0 12px 32px rgb(23 50 42 / 0.14);
+  /* Brand set used directly by the guest components. */
+  --guest-deep: #17322a;
+  --guest-deep-2: #21453a;
+  --guest-brass: #c9a86a;
+  --guest-brass-text: #7a5a26;
+  --guest-cream: #f3ebdd;
   color-scheme: light;
   background: var(--orb-background);
   color: var(--orb-text-primary);
+  font-family: var(--font-guest-body), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Espresso hero with a soft candle-light glow and a fine linen texture. */
+/* Forest hero with a soft brass glow. */
 .guest-hero {
-  background-color: #1f140d;
+  background-color: var(--guest-deep);
   background-image:
-    radial-gradient(120% 90% at 100% 0%, rgb(217 163 91 / 0.28), transparent 55%),
-    radial-gradient(90% 80% at 0% 100%, rgb(169 74 23 / 0.35), transparent 60%),
-    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 6px);
+    radial-gradient(110% 80% at 100% 0%, rgb(201 168 106 / 0.18), transparent 60%),
+    radial-gradient(80% 70% at 0% 100%, rgb(33 69 58 / 0.9), transparent 70%);
 }
 
 .guest-display {
   font-family: var(--font-guest-display), Georgia, 'Times New Roman', serif;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
 }
 
-/* Thin gold rule with a diamond, under category titles. */
-.guest-rule {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #c08a45;
+/* Small uppercase label used for sections and meta lines. */
+.guest-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
-.guest-rule::before,
-.guest-rule::after {
-  content: '';
-  height: 1px;
+
+/* Dotted leader between a dish name and its price, as on a printed menu. */
+.guest-leader {
   flex: 1;
-  background: linear-gradient(90deg, transparent, currentColor 40%, currentColor 60%, transparent);
-  opacity: 0.6;
+  min-width: 1.5rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--orb-text-secondary) 55%, transparent);
+  transform: translateY(-0.3em);
 }
 
 /* No placeholder text in any text box: field labels carry the meaning. */

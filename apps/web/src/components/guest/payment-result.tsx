@@ -119,7 +119,7 @@ export function PaymentResult({ id }: { id: string }) {
       {back ? (
         <Link
           href={back}
-          className="inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-foreground"
+          className="inline-flex h-12 items-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground"
         >
           Menüye dön
         </Link>

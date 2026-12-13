@@ -45,7 +45,7 @@ export function BillSheet({
   return (
     <Sheet labelledBy="bill-title" onClose={onClose}>
       <div className="px-5 pb-6 pt-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a26a2c]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--guest-brass-text)]">
           {tableLabel}
         </p>
         <h2 id="bill-title" className="guest-display mt-1 pr-10 text-[28px] font-semibold">

@@ -130,7 +130,7 @@ export function ProductSheet({
             <button
               type="button"
               onClick={add}
-              className="flex h-12 flex-1 cursor-pointer items-center justify-between gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105 active:scale-[0.99]"
+              className="flex h-12 flex-1 cursor-pointer items-center justify-between gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105 active:scale-[0.99]"
             >
               <span>Sepete ekle</span>
               <span className="tabular-nums">{formatMoney(unit * quantity, currency)}</span>

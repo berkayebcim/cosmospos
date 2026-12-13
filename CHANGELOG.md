@@ -4,6 +4,15 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### QR menü: bistro tasarımı (2026-12-13)
+
+#### Değişti
+
+- **Yeni palet:** orman yeşili üst alan, sıcak kâğıt beyazı zemin, mürekkep siyahı metin ve pirinç vurgu; tüm metin/zemin çiftleri en az 4.5:1 kontrastta. Renkler `.guest-theme` içinde tek yerde tanımlı (`--guest-deep`, `--guest-brass` …).
+- **Tipografi:** ürün ve kategori adlarında Playfair Display, açıklama ve fiyatlarda Karla (next/font ile kendi sunucumuzdan).
+- **Basılı menü düzeni:** ürünler her kategoride ince çizgilerle ayrılmış satırlar; ad ile fiyat arasında noktalı çizgi, fiyatlar sağa hizalı, seçenekli ürünlerde "başlayan fiyat". Fotoğrafı olmayan üründe boş görsel kutusu gösterilmez.
+- Kategori geçişi alt çizgili sekmelere, masa düğmeleri ve sepet çubuğu yeni palete geçti; panellerin köşeleri ve düğmeleri sadeleşti.
+
 ### Tek personel ekranı, 8 karakterlik şifre alt sınırı (2026-12-13)
 
 #### Değişti

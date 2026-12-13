@@ -119,6 +119,12 @@ export type TableCalls = ReturnType<typeof useTableCalls>;
 export function TableActions({ calls, onBill }: { calls: TableCalls; onBill: () => void }) {
   const waiterOpen = calls.isOpen('waiter');
   const paying = calls.isOpen('pay_card') || calls.isOpen('pay_cash') || calls.isOpen('bill');
+  const tile = (on: boolean) =>
+    `flex min-h-[60px] cursor-pointer items-center gap-3 rounded-xl px-3.5 text-left transition disabled:cursor-default ${
+      on
+        ? 'bg-[var(--guest-brass)]/18 text-white ring-1 ring-[var(--guest-brass)]/60'
+        : 'bg-white/[0.07] text-white ring-1 ring-white/15 hover:bg-white/[0.12]'
+    }`;
   return (
     <div className="mt-5 grid grid-cols-2 gap-2.5">
       <button
@@ -126,43 +132,23 @@ export function TableActions({ calls, onBill }: { calls: TableCalls; onBill: () 
         disabled={waiterOpen || calls.busy !== null}
         onClick={() => void calls.call('waiter')}
         aria-live="polite"
-        className={`group flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl px-4 text-left transition disabled:cursor-default ${
-          waiterOpen
-            ? 'bg-[#d9a35b]/25 text-white ring-1 ring-[#d9a35b]/50'
-            : 'bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/16'
-        }`}
+        className={tile(waiterOpen)}
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/12">
-          <ConciergeBell className="size-5" aria-hidden />
-        </span>
+        <ConciergeBell className="size-5 shrink-0 text-[var(--guest-brass)]" aria-hidden />
         <span className="min-w-0">
-          <span className="block text-[15px] font-semibold leading-tight">
+          <span className="block text-[14.5px] font-bold leading-tight">
             {calls.busy === 'waiter' ? 'Gönderiliyor…' : calls.status('waiter')}
           </span>
-          <span className="block text-xs text-white/60">
+          <span className="block text-xs text-white/65">
             {waiterOpen ? 'İsteğiniz iletildi' : 'Masanıza gelsin'}
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        onClick={onBill}
-        className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl px-4 text-left transition ${
-          paying
-            ? 'bg-[#d9a35b]/25 text-white ring-1 ring-[#d9a35b]/50'
-            : 'bg-[#f4e3cc] text-[#24170f] hover:bg-[#f8ead6]'
-        }`}
-      >
-        <span
-          className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
-            paying ? 'bg-white/12' : 'bg-[#24170f]/8'
-          }`}
-        >
-          <ReceiptText className="size-5" aria-hidden />
-        </span>
+      <button type="button" onClick={onBill} className={tile(paying)}>
+        <ReceiptText className="size-5 shrink-0 text-[var(--guest-brass)]" aria-hidden />
         <span className="min-w-0">
-          <span className="block text-[15px] font-semibold leading-tight">Hesap ve Ödeme</span>
-          <span className={`block text-xs ${paying ? 'text-white/60' : 'text-[#24170f]/60'}`}>
+          <span className="block text-[14.5px] font-bold leading-tight">Hesap ve Ödeme</span>
+          <span className="block text-xs text-white/65">
             {paying ? 'İsteğiniz iletildi' : 'Kart, nakit veya online'}
           </span>
         </span>

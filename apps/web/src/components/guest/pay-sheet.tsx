@@ -143,7 +143,7 @@ export function PaySheet({
             type="submit"
             form="pay-form"
             disabled={busy}
-            className="flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span className="inline-flex items-center gap-2">
               <CreditCard className="size-5" aria-hidden />

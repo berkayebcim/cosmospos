@@ -52,7 +52,7 @@ export function CartSheet({
               type="button"
               onClick={onSubmit}
               disabled={submitting || !canOrder}
-              className="flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>{submitting ? 'Gönderiliyor…' : 'Siparişi gönder'}</span>
               <span className="tabular-nums">{formatMoney(totalMinor, currency)}</span>
@@ -157,7 +157,7 @@ export function OrdersSheet({
           <button
             type="button"
             onClick={onPay}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#24170f] px-5 font-semibold text-[#f6e7d0] transition hover:brightness-110"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--guest-deep)] px-5 font-semibold text-white transition hover:bg-[var(--guest-deep-2)]"
           >
             <CreditCard className="size-5" aria-hidden /> Hesap ve Ödeme
           </button>
