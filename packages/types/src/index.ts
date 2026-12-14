@@ -15,3 +15,4 @@ export * from './subscription';
 export * from './delivery';
 export * from './marketing';
 export * from './promotions';
+export * from './fiscal';

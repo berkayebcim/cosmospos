@@ -4,6 +4,20 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Yazar kasa (ÖKC) altyapısı (2026-12-14)
+
+#### Eklendi
+
+- **Entegrasyonlar → Yazar kasa (ÖKC)** ekranı: inPOS, Hugin, Beko, PayGo, Ingenico, Pavo ve PAX markaları listelenir. Hiçbiri gerçek cihazda denenmediği için hepsi "Hazırlanıyor" olarak görünür. Cihaz kaydı (şube, marka, model, mali sicil no, bağlantı türü GMP3/TSM, KDV oranı → departman eşlemesi) ve bir kez gösterilen köprü anahtarı (SHA-256 özeti saklanır, yenilenebilir, iptal edilebilir).
+- **Kasa ekranında "Mali fiş (yazar kasa)"** bölümü: yalnızca köprüsü eşlenmiş cihaz varsa görünür. Tamamı ödenmiş adisyon, köprüsü bağlı yazar kasaya gönderilir; durum (Sırada, Yazar kasada, Basıldı, Basılamadı, Sonuç bilinmiyor) adisyonda izlenir.
+- **Köprü protokolü** (`/fiscal-bridge/heartbeat`, `jobs/claim`, `jobs/:id/result`): kasanın yanındaki program ya da üreticinin bulutu bu uçlarla fişleri alır ve sonucu bildirir. Ayrıntı: `docs/FISCAL_BRIDGE.md`.
+- Sepet dönüştürücü: KDV departmanları, tam bölünmeyen satırların kuruşu kuruşuna bölünmesi, ara toplam indirimi, ödeme türleri; tutmayan adisyon reddedilir.
+- Veritabanı: `fiscal_devices`, `fiscal_receipts` (silinemez, adisyon başına tek canlı fiş, RLS).
+
+#### Güvenlik
+
+- Yanıtı gelmeyen fiş 5 dakika sonra "Sonuç bilinmiyor" olur ve kendiliğinden yeniden gönderilmez (çift mali fiş riski). Sonuç yalnızca iade yetkisi olan kullanıcı tarafından girilir; kasiyerin kararı köprünün geç gelen yanıtıyla ezilmez.
+
 ### Sanal POS: banka ve kuruluş seçimi, Garanti BBVA ve Sipay (2026-12-14)
 
 #### Eklendi

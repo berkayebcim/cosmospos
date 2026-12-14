@@ -238,6 +238,24 @@ Sağlayıcılar: `iyzico`, `paytr`, `sipay`, `garanti`. Ayrıntı: [PAYMENT_INTE
 | POST     | `/public/payments/iyzico/webhook`       | herkese açık                      | İmzalı bildirim yalnızca yeniden sorgu tetikler                                                                                            |
 | POST     | `/public/payments/paytr/callback`       | herkese açık                      | İmzalı PayTR bildirimi; yanıt düz metin `OK`                                                                                               |
 
+### Yazar kasa (ÖKC)
+
+Ayrıntı ve köprü protokolü: [FISCAL_BRIDGE.md](../FISCAL_BRIDGE.md).
+
+| Yöntem | Yol                                 | İzin                        | Açıklama                                                                                                     |
+| ------ | ----------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| GET    | `/fiscal-devices`                   | `tenant.settings.manage`    | Marka listesi (`ready`) ve cihazlar (köprü durumu; anahtar asla dönmez)                                      |
+| POST   | `/fiscal-devices`                   | `tenant.settings.manage`    | `{branchId, name, brand, model?, serialNo, connection: gmp3\|tsm, departments, isActive}`; aynı sicil no 409 |
+| PUT    | `/fiscal-devices/:id`               | `tenant.settings.manage`    | Güncelleme; sonuçlanmamış fişi olan cihazın şubesi/sicil no'su değişmez (409)                                |
+| POST   | `/fiscal-devices/:id/bridge-token`  | `tenant.settings.manage`    | Yeni köprü anahtarı `{token, hint}` (bir kez gösterilir, eskisi geçersiz olur)                               |
+| POST   | `/fiscal-devices/:id/bridge-revoke` | `tenant.settings.manage`    | Köprü anahtarını iptal eder                                                                                  |
+| GET    | `/checks/:id/fiscal`                | `check.view` (şube kapsamı) | Şubenin köprüsü eşlenmiş cihazları (`online`) ve adisyonun fişleri                                           |
+| POST   | `/checks/:id/fiscal`                | `payment.collect`           | `{deviceId}`; tamamı ödenmiş adisyonu kuyruğa alır. Köprü çevrim dışı / sepet geçersiz 422, bekleyen fiş 409 |
+| POST   | `/fiscal-receipts/:id/resolve`      | `payment.refund`            | Sonucu bilinmeyen fiş: `{outcome:"printed", fiscalNo}` ya da `{outcome:"failed"}`                            |
+| POST   | `/fiscal-bridge/heartbeat`          | köprü anahtarı              | Köprü bildirimi                                                                                              |
+| POST   | `/fiscal-bridge/jobs/claim`         | köprü anahtarı              | Sıradaki fiş (`200`) ya da `204`                                                                             |
+| POST   | `/fiscal-bridge/jobs/:id/result`    | köprü anahtarı              | Basıldı / basılamadı sonucu                                                                                  |
+
 ### Garson ve servis (Faz 8)
 
 | Yöntem | Yol                              | İzin                          | Açıklama                                                                                                                                                                                                          |

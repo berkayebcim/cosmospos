@@ -30,6 +30,7 @@ import { formatMoney, formatPercentBps, inputToMinor, minorToInput } from '../..
 import { isCardProvider } from '../../lib/payment-providers';
 import { errorMessage, fieldErrors } from '../../lib/use-api';
 import { CheckCustomer } from './check-customer';
+import { CheckFiscal } from './check-fiscal';
 import { printSlip, Receipt } from './receipt';
 
 type Method = 'cash' | 'card_manual' | 'other';
@@ -561,6 +562,8 @@ export function CheckPanel({
           </ul>
         </section>
       ) : null}
+
+      <CheckFiscal check={check} />
 
       {check.status === 'paid' ? (
         <Alert tone="info" title="Ödendi">

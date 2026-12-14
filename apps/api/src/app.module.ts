@@ -17,6 +17,7 @@ import { ServiceModule } from './service/service.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { EntitlementsModule } from './tenancy/entitlements.module.js';
+import { FiscalModule } from './fiscal/fiscal.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { PosModule } from './pos/pos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -44,6 +45,7 @@ export class AppModule {
         KitchenModule,
         ServiceModule,
         PaymentsModule,
+        FiscalModule,
         PosModule,
         InventoryModule,
         ReportsModule,

@@ -594,6 +594,7 @@ model Branch {
   expenses         Expense[]
   deliveryChannels DeliveryChannel[]
   campaigns        Campaign[]
+  fiscalDevices    FiscalDevice[]
 
   @@unique([tenantId, slug])
   @@unique([tenantId, id])
@@ -1446,17 +1447,18 @@ model Check {
   closedAt           DateTime?   @map("closed_at") @db.Timestamptz(3)
   updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  branch       Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  tableSession TableSession?     @relation(fields: [tableSessionId], references: [id], onDelete: SetNull)
-  parentCheck  Check?            @relation("CheckSplit", fields: [parentCheckId], references: [id], onDelete: Restrict)
-  childChecks  Check[]           @relation("CheckSplit")
-  mergedInto   Check?            @relation("CheckMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
-  mergedFrom   Check[]           @relation("CheckMerge")
-  items        CheckItem[]
-  adjustments  CheckAdjustment[]
-  orders       Order[]
-  payments     Payment[]
-  customer     Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  branch         Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  tableSession   TableSession?     @relation(fields: [tableSessionId], references: [id], onDelete: SetNull)
+  parentCheck    Check?            @relation("CheckSplit", fields: [parentCheckId], references: [id], onDelete: Restrict)
+  childChecks    Check[]           @relation("CheckSplit")
+  mergedInto     Check?            @relation("CheckMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedFrom     Check[]           @relation("CheckMerge")
+  items          CheckItem[]
+  adjustments    CheckAdjustment[]
+  orders         Order[]
+  payments       Payment[]
+  customer       Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  fiscalReceipts FiscalReceipt[]
 
   @@unique([branchId, checkNumber])
   @@index([tenantId, branchId, status])
@@ -2167,4 +2169,82 @@ model Campaign {
 
   @@index([tenantId, isActive])
   @@map("campaigns")
+}
+
+enum FiscalReceiptStatus {
+  /// Waiting for the device's bridge to pick it up.
+  queued
+  /// Handed to the bridge; the device has not answered yet.
+  sending
+  printed
+  failed
+  /// The bridge took it but never answered: it may or may not have been
+  /// printed. Never resent automatically (a fiscal receipt cannot be undone).
+  unknown
+}
+
+/// A restaurant's new-generation cash register (ÖKC). CosmosPos never talks to
+/// the device itself: a bridge (local agent or the maker's cloud) authenticated
+/// with this device's bridge token picks up receipts and reports the outcome.
+model FiscalDevice {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  branchId        String    @map("branch_id") @db.Uuid
+  name            String    @db.VarChar(80)
+  brand           String    @db.VarChar(40)
+  model           String?   @db.VarChar(60)
+  /// Device registry number printed on the ÖKC (mali sicil no).
+  serialNo        String    @map("serial_no") @db.VarChar(20)
+  /// gmp3 = cable / LAN through a local bridge, tsm = wireless through the maker.
+  connection      String    @db.VarChar(10)
+  /// KDV rate (bps) -> department number defined on the device, e.g. {"1000": 1}.
+  departments     Json      @default("{}")
+  isActive        Boolean   @default(true) @map("is_active")
+  /// SHA-256 of the bridge token; the token itself is shown once.
+  bridgeTokenHash String?   @unique @map("bridge_token_hash") @db.Char(64)
+  bridgeTokenHint String?   @map("bridge_token_hint") @db.VarChar(8)
+  bridgeVersion   String?   @map("bridge_version") @db.VarChar(60)
+  lastSeenAt      DateTime? @map("last_seen_at") @db.Timestamptz(3)
+  createdById     String?   @map("created_by_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  branch   Branch          @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  receipts FiscalReceipt[]
+
+  @@unique([tenantId, serialNo])
+  @@index([tenantId, branchId])
+  @@map("fiscal_devices")
+}
+
+/// A check sent to a cash register to be printed as a fiscal receipt.
+/// Financial record: never deleted.
+model FiscalReceipt {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  tenantId      String              @map("tenant_id") @db.Uuid
+  branchId      String              @map("branch_id") @db.Uuid
+  checkId       String              @map("check_id") @db.Uuid
+  deviceId      String              @map("device_id") @db.Uuid
+  status        FiscalReceiptStatus @default(queued)
+  /// Exactly what was handed to the device (lines, discount, payments).
+  basket        Json
+  totalMinor    Int                 @map("total_minor")
+  attempts      Int                 @default(0)
+  fiscalNo      String?             @map("fiscal_no") @db.VarChar(40)
+  zNo           String?             @map("z_no") @db.VarChar(20)
+  errorMessage  String?             @map("error_message") @db.VarChar(500)
+  requestedById String?             @map("requested_by_id") @db.Uuid
+  resolvedById  String?             @map("resolved_by_id") @db.Uuid
+  claimedAt     DateTime?           @map("claimed_at") @db.Timestamptz(3)
+  completedAt   DateTime?           @map("completed_at") @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  check  Check        @relation(fields: [checkId], references: [id], onDelete: Restrict)
+  device FiscalDevice @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, branchId, createdAt])
+  @@index([deviceId, status])
+  @@index([checkId])
+  @@map("fiscal_receipts")
 }

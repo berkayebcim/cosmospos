@@ -10,7 +10,7 @@ export default function IntegrationsLayout({ children }: { children: React.React
     <>
       <PageHeader
         title="Entegrasyonlar"
-        description="Yemek platformu ve online ödeme bağlantıları tek yerde. Bağlantılar burada kurulur; gelen siparişler Online Siparişler ekranında takip edilir."
+        description="Yemek platformu, online ödeme ve yazar kasa bağlantıları tek yerde. Bağlantılar burada kurulur; gelen siparişler Online Siparişler ekranında takip edilir."
       />
       <NavTabs
         tabs={[
@@ -18,7 +18,10 @@ export default function IntegrationsLayout({ children }: { children: React.React
             ? [{ href: '/app/integrations', label: 'Yemek platformları' }]
             : []),
           ...(can('tenant.settings.manage')
-            ? [{ href: '/app/integrations/payments', label: 'Online ödeme (sanal POS)' }]
+            ? [
+                { href: '/app/integrations/payments', label: 'Online ödeme (sanal POS)' },
+                { href: '/app/integrations/fiscal', label: 'Yazar kasa (ÖKC)' },
+              ]
             : []),
         ]}
       />
