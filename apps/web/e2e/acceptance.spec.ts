@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { createHmac, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { API, WEB } from '../playwright.config';
@@ -38,19 +38,6 @@ async function newScreen(browser: Browser, viewport?: { width: number; height: n
     if (/Content Security Policy|Hydration/i.test(m.text())) problems.push(m.text());
   });
   return page;
-}
-
-function totp(secret: string): string {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const bits = [...secret.replace(/[\s=]/g, '')]
-    .map((c) => alphabet.indexOf(c).toString(2).padStart(5, '0'))
-    .join('');
-  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const h = createHmac('sha1', key).update(counter).digest();
-  const at = h[19]! & 15;
-  return String((h.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
 /** One login for everyone: an e-mail address or a staff username. */
@@ -113,12 +100,8 @@ test('1. Restoran oluşturulması', async ({ browser }) => {
   ).trim();
   admin = await newScreen(browser);
   await signIn(admin, email);
-  // Platform accounts must set up two-step verification first.
-  await admin.getByRole('button', { name: /anahtar/i }).click();
-  const secret = await admin.locator('p.font-mono').innerText();
-  await admin.getByRole('textbox').first().fill(totp(secret));
-  await admin.getByRole('checkbox').check();
-  await admin.getByRole('button', { name: 'Devam et' }).click();
+  // Two-step verification is opt-in: the password alone signs the platform admin in.
+  await expect(admin).toHaveURL(/\/admin/);
 
   await admin.goto('/admin/tenants');
   await admin
