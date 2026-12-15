@@ -629,5 +629,64 @@ describe('Phase 3 administration: staff, shifts, customers, settings, support ac
         .set(bearer(platformToken))
         .expect(400);
     });
+
+    it('opens a package with the chosen trial, or without a trial', async () => {
+      const create = async (extra: Record<string, unknown>, expected = 201) => {
+        const id = runId();
+        return request(server)
+          .post(`${API}/platform/tenants`)
+          .set(bearer(platformToken))
+          .send({
+            name: `Paket ${id}`,
+            slug: `paket-${id}`,
+            planCode: 'pro',
+            owner: { email: `paket-${id}@test.cosmospos.local`, fullName: 'Paket Sahibi' },
+            branch: { name: 'Merkez', slug: 'merkez' },
+            ...extra,
+          })
+          .expect(expected);
+      };
+      const subOf = (tenantId: string) =>
+        db.subscription.findFirstOrThrow({
+          where: { tenantId },
+          select: {
+            status: true,
+            billingCycle: true,
+            trialEndsAt: true,
+            currentPeriodStart: true,
+            currentPeriodEnd: true,
+            tenant: { select: { status: true } },
+            plan: { select: { code: true, trialDays: true } },
+          },
+        });
+      const days = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 86_400_000);
+
+      // Omitted: the package's own trial length.
+      const byDefault = await subOf((await create({})).body.tenant.id);
+      expect(byDefault).toMatchObject({ status: 'trialing', tenant: { status: 'trial' } });
+      expect(days(byDefault.currentPeriodStart, byDefault.trialEndsAt!)).toBe(
+        byDefault.plan.trialDays,
+      );
+
+      const thirty = await subOf((await create({ trialDays: 30 })).body.tenant.id);
+      expect(thirty.status).toBe('trialing');
+      expect(days(thirty.currentPeriodStart, thirty.trialEndsAt!)).toBe(30);
+
+      // No trial: active right away for one billing period.
+      const paid = await subOf(
+        (await create({ trialDays: 0, billingCycle: 'yearly' })).body.tenant.id,
+      );
+      expect(paid).toMatchObject({
+        status: 'active',
+        billingCycle: 'yearly',
+        trialEndsAt: null,
+        tenant: { status: 'active' },
+        plan: { code: 'pro' },
+      });
+      expect(days(paid.currentPeriodStart, paid.currentPeriodEnd)).toBeGreaterThanOrEqual(365);
+
+      await create({ trialDays: 91 }, 400);
+      await create({ trialDays: -1 }, 400);
+    });
   });
 });

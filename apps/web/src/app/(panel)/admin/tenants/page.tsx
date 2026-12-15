@@ -33,6 +33,7 @@ import {
 import { Modal, useToast } from '../../../../components/ui/overlay';
 import { api } from '../../../../lib/auth-client';
 import { formatDate } from '../../../../lib/format';
+import { formatMoney } from '../../../../lib/money';
 import { slugify } from '../../../../lib/slug';
 import { errorMessage, fieldErrors, qs, useApi } from '../../../../lib/use-api';
 
@@ -176,6 +177,9 @@ function CreateTenantModal({ onClose, onCreated }: { onClose: () => void; onCrea
     slug: '',
     legalName: '',
     planCode: '',
+    /** '' = the package's own trial length; '0' = no trial. */
+    trialDays: '',
+    billingCycle: 'monthly',
     ownerName: '',
     ownerEmail: '',
     branchName: 'Merkez',
@@ -194,6 +198,9 @@ function CreateTenantModal({ onClose, onCreated }: { onClose: () => void; onCrea
       ...(k === 'branchName' && !touched.branchSlug ? { branchSlug: slugify(v) } : {}),
     }));
   const planCode = f.planCode || plans.data?.[0]?.code || '';
+  const plan = plans.data?.find((p) => p.code === planCode);
+  const trialDays = f.trialDays === '' ? (plan?.trialDays ?? 0) : Number(f.trialDays);
+  const trialOptions = [...new Set([0, 7, 14, 30, plan?.trialDays ?? 14])].sort((a, b) => a - b);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,6 +215,8 @@ function CreateTenantModal({ onClose, onCreated }: { onClose: () => void; onCrea
           slug: f.slug,
           legalName: f.legalName.trim() || null,
           planCode,
+          trialDays,
+          billingCycle: f.billingCycle,
           owner: { email: f.ownerEmail.trim(), fullName: f.ownerName.trim() },
           branch: { name: f.branchName.trim(), slug: f.branchSlug },
         },
@@ -288,7 +297,44 @@ function CreateTenantModal({ onClose, onCreated }: { onClose: () => void; onCrea
               {(plans.data ?? []).map((p) => (
                 <option key={p.code} value={p.code}>
                   {p.name}
-                  {p.trialDays ? ` · ${p.trialDays} gün deneme` : ''}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+          <FormField label="Faturalama" required error={errors.billingCycle}>
+            <Select value={f.billingCycle} onChange={(e) => set('billingCycle', e.target.value)}>
+              <option value="monthly">
+                Aylık
+                {plan?.priceMonthlyMinor
+                  ? ` · ${formatMoney(plan.priceMonthlyMinor, plan.currency)}`
+                  : ''}
+              </option>
+              <option value="yearly">
+                Yıllık
+                {plan?.priceYearlyMinor
+                  ? ` · ${formatMoney(plan.priceYearlyMinor, plan.currency)}`
+                  : ''}
+              </option>
+            </Select>
+          </FormField>
+          <FormField
+            label="Deneme süresi"
+            required
+            error={errors.trialDays}
+            hint={
+              trialDays > 0
+                ? `${plan?.name ?? 'Paket'} ${trialDays} gün ücretsiz denenir; süre bitince ödeme kaydedilmezse erişim durur.`
+                : `${plan?.name ?? 'Paket'} hemen başlar; ilk dönemin ödemesini Abonelikler ekranında faturaya işlersiniz.`
+            }
+          >
+            <Select
+              value={String(trialDays)}
+              onChange={(e) => set('trialDays', e.target.value)}
+              disabled={!plan}
+            >
+              {trialOptions.map((d) => (
+                <option key={d} value={d}>
+                  {d === 0 ? 'Deneme yok · paket hemen başlar' : `${d} gün deneme`}
                 </option>
               ))}
             </Select>

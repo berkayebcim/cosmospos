@@ -260,7 +260,11 @@ export interface PlatformPlan {
   code: string;
   name: string;
   description: string | null;
+  /** The package's default trial length; the form may choose another (0 = no trial). */
   trialDays: number;
+  priceMonthlyMinor: number;
+  priceYearlyMinor: number;
+  currency: string;
 }
 
 export interface CreateTenantResponse {

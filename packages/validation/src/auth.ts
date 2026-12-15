@@ -215,6 +215,17 @@ export const platformTenantCreateSchema = z.object({
   slug: slugSchema,
   legalName: optionalText(200),
   planCode: z.string().min(1).max(32),
+  /**
+   * Trial length in days. 0 starts the paid package right away (active subscription for one
+   * billing period); omitted uses the package's own trial length.
+   */
+  trialDays: z
+    .number()
+    .int()
+    .min(0, 'Deneme süresi 0–90 gün olmalı.')
+    .max(90, 'Deneme süresi 0–90 gün olmalı.')
+    .optional(),
+  billingCycle: z.enum(['monthly', 'yearly']).default('monthly'),
   owner: z.object({ email: emailSchema, fullName: z.string().trim().min(2).max(160) }),
   branch: z.object({ name: z.string().trim().min(2).max(120), slug: slugSchema }),
 });

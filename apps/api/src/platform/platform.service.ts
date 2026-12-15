@@ -76,7 +76,16 @@ export class PlatformService {
       tx.plan.findMany({
         where: { isActive: true },
         orderBy: { sortOrder: 'asc' },
-        select: { id: true, code: true, name: true, description: true, trialDays: true },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          description: true,
+          trialDays: true,
+          priceMonthlyMinor: true,
+          priceYearlyMinor: true,
+          currency: true,
+        },
       }),
     );
   }
@@ -310,27 +319,34 @@ export class PlatformService {
           where: { tenantId: null, key: 'owner' },
         });
 
+        const trialDays = input.trialDays ?? plan.trialDays;
+        const trial = trialDays > 0;
         const tenant = await tx.tenant.create({
           data: {
             name: input.name,
             slug: input.slug,
             legalName: input.legalName ?? null,
-            status: 'trial',
+            status: trial ? 'trial' : 'active',
           },
         });
         const branch = await tx.branch.create({
           data: { tenantId: tenant.id, name: input.branch.name, slug: input.branch.slug },
         });
         const now = new Date();
-        const trialEnd = new Date(now.getTime() + plan.trialDays * 86_400_000);
+        // Without a trial the package starts now for one billing period; the platform records
+        // the payment on an invoice, otherwise the period ends as past due like any other.
+        const periodEnd = trial
+          ? new Date(now.getTime() + trialDays * 86_400_000)
+          : addCycle(now, input.billingCycle);
         await tx.subscription.create({
           data: {
             tenantId: tenant.id,
             planId: plan.id,
-            status: 'trialing',
-            trialEndsAt: trialEnd,
+            status: trial ? 'trialing' : 'active',
+            billingCycle: input.billingCycle,
+            trialEndsAt: trial ? periodEnd : null,
             currentPeriodStart: now,
-            currentPeriodEnd: trialEnd,
+            currentPeriodEnd: periodEnd,
           },
         });
         const owner = await tx.user.create({
@@ -355,7 +371,14 @@ export class PlatformService {
           action: 'platform.tenant_created',
           entityType: 'tenant',
           entityId: tenant.id,
-          after: { name: tenant.name, slug: tenant.slug, plan: plan.code, ownerEmail: owner.email },
+          after: {
+            name: tenant.name,
+            slug: tenant.slug,
+            plan: plan.code,
+            trialDays,
+            billingCycle: input.billingCycle,
+            ownerEmail: owner.email,
+          },
           meta,
         });
         return {
@@ -430,4 +453,15 @@ export class PlatformService {
       return { id: updated.id, status: updated.status };
     });
   }
+}
+
+/** Same calendar day one month or one year later (clamped to the month's last day). */
+function addCycle(from: Date, cycle: 'monthly' | 'yearly'): Date {
+  const d = new Date(from);
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + (cycle === 'yearly' ? 12 : 1));
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d;
 }

@@ -13,6 +13,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 #### Değişti
 
+- **Yeni restoranda paket ve deneme ayrı seçilir:** paket listesi yalnızca Starter, Pro ve Enterprise adlarını gösterir; yanında faturalama (aylık/yıllık, fiyatıyla) ve deneme süresi (deneme yok, 7, 14, 30 gün) seçilir. Deneme yoksa paket hemen etkin başlar, ilk dönem faturası Abonelikler ekranından işlenir; ödeme kaydedilmezse dönem sonunda abonelik ödeme bekliyor durumuna düşer.
 - **Şifre alt sınırı 8 karakter:** şifre belirleme ve sıfırlama ekranlarındaki kontrol listesi 12 yerine 8 karakter ister (sunucu kuralı zaten 8–128 idi). Kolay tahmin edilen şifreler reddedilmeye devam eder.
 - **İki adımlı doğrulama tüm hesaplarda isteğe bağlı:** platform yöneticileri için zorunlu olmaktan çıkarıldı (platform sahibinin kararı). İsteyen kullanıcı hesap sayfasından açıp kapatabilir; açık olan hesapta girişte kod sorulmaya devam eder.
 
