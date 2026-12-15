@@ -7,7 +7,7 @@ import { Logo, LogoMark, Wordmark } from '../brand/logo';
 const POINTS = [
   {
     title: 'İki adımlı doğrulama',
-    text: 'Authenticator uygulamasıyla ek güvenlik; platform yöneticileri için zorunlu.',
+    text: 'İsteyen her kullanıcı Authenticator uygulamasıyla açabilir.',
   },
   { title: 'Cihaz bazlı oturumlar', text: 'Açık oturumlarınızı görün, tek tıkla sonlandırın.' },
   {

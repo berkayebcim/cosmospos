@@ -4,18 +4,18 @@
 
 ## 1. Roller ve kapsam
 
-| Rol (anahtar)                      | Kim                            | Kapsam                                                           | Giriş yöntemi (Faz 2)                               | Tipik cihaz            |
-| ---------------------------------- | ------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------- | ---------------------- |
-| Platform Admin (`platform_admin`)  | Galaxy's Code ekibi            | Platform; kiracı verisine yalnızca süreli destek izniyle (OI-27) | E-posta + parola + **TOTP 2FA zorunlu**             | Masaüstü               |
-| Restoran Sahibi (`owner`)          | İşletme sahibi                 | Kiracının tüm şubeleri, abonelik, roller                         | E-posta + parola (2FA önerilir)                     | Masaüstü, mobil        |
-| Müdür (`manager`)                  | Genel müdür / operasyon müdürü | Tüm şubeler; rol ve abonelik yönetimi hariç                      | E-posta + parola                                    | Masaüstü, tablet       |
-| Şube Müdürü (`branch_manager`)     | Şube sorumlusu                 | Yalnızca atandığı şube(ler)                                      | E-posta + parola                                    | Tablet, masaüstü       |
-| Kasa (`cashier`)                   | Kasiyer                        | Atandığı şube                                                    | E-posta + parola, vardiyada **PIN** ile hızlı geçiş | POS terminali / tablet |
-| Mutfak Sorumlusu (`kitchen_lead`)  | Şef                            | Atandığı şube, tüm istasyonlar                                   | PIN (paylaşılan KDS cihazında)                      | KDS ekranı             |
-| Mutfak Personeli (`kitchen_staff`) | Aşçı                           | Atandığı şube, istasyon                                          | PIN                                                 | KDS ekranı             |
-| Garson (`waiter`)                  | Garson                         | Atandığı şube                                                    | E-posta + parola veya PIN                           | Telefon, tablet        |
-| Stok Sorumlusu (`stock_manager`)   | Depo/satın alma                | Kiracı geneli veya şube                                          | E-posta + parola                                    | Masaüstü, tablet       |
-| Misafir (rol değil)                | Restoran müşterisi             | Yalnızca QR token'ının masası ve açık oturumu                    | Kimlik yok; anonim `guest_key`                      | Kendi telefonu         |
+| Rol (anahtar)                      | Kim                            | Kapsam                                                           | Giriş yöntemi (Faz 2)                                 | Tipik cihaz            |
+| ---------------------------------- | ------------------------------ | ---------------------------------------------------------------- | ----------------------------------------------------- | ---------------------- |
+| Platform Admin (`platform_admin`)  | Galaxy's Code ekibi            | Platform; kiracı verisine yalnızca süreli destek izniyle (OI-27) | E-posta/kullanıcı adı + parola; TOTP 2FA isteğe bağlı | Masaüstü               |
+| Restoran Sahibi (`owner`)          | İşletme sahibi                 | Kiracının tüm şubeleri, abonelik, roller                         | E-posta + parola (2FA önerilir)                       | Masaüstü, mobil        |
+| Müdür (`manager`)                  | Genel müdür / operasyon müdürü | Tüm şubeler; rol ve abonelik yönetimi hariç                      | E-posta + parola                                      | Masaüstü, tablet       |
+| Şube Müdürü (`branch_manager`)     | Şube sorumlusu                 | Yalnızca atandığı şube(ler)                                      | E-posta + parola                                      | Tablet, masaüstü       |
+| Kasa (`cashier`)                   | Kasiyer                        | Atandığı şube                                                    | E-posta + parola, vardiyada **PIN** ile hızlı geçiş   | POS terminali / tablet |
+| Mutfak Sorumlusu (`kitchen_lead`)  | Şef                            | Atandığı şube, tüm istasyonlar                                   | PIN (paylaşılan KDS cihazında)                        | KDS ekranı             |
+| Mutfak Personeli (`kitchen_staff`) | Aşçı                           | Atandığı şube, istasyon                                          | PIN                                                   | KDS ekranı             |
+| Garson (`waiter`)                  | Garson                         | Atandığı şube                                                    | E-posta + parola veya PIN                             | Telefon, tablet        |
+| Stok Sorumlusu (`stock_manager`)   | Depo/satın alma                | Kiracı geneli veya şube                                          | E-posta + parola                                      | Masaüstü, tablet       |
+| Misafir (rol değil)                | Restoran müşterisi             | Yalnızca QR token'ının masası ve açık oturumu                    | Kimlik yok; anonim `guest_key`                        | Kendi telefonu         |
 
 Paylaşılan cihazlar (KDS, POS) bir **cihaz oturumu** ile şubeye bağlanır; personel PIN'i ile işlem yapan kişi değişir ve her işlem o personelin adıyla kaydedilir (`accepted_by_id`, `collected_by_id`, `picked_up_by_id` …).
 

@@ -1,6 +1,7 @@
 'use client';
 
-import { Eye, KeyRound, LifeBuoy, Pause, Pencil, Play, ShieldCheck } from 'lucide-react';
+import { Eye, KeyRound, LifeBuoy, Pause, Pencil, Play, Plug, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import type {
@@ -12,7 +13,7 @@ import type {
 import { useSession } from '../../../../../components/session/session-provider';
 import { Alert } from '../../../../../components/ui/alert';
 import { Badge, StatusPill } from '../../../../../components/ui/badge';
-import { Button } from '../../../../../components/ui/button';
+import { Button, buttonClass } from '../../../../../components/ui/button';
 import { OneTimeLink } from '../../../../../components/ui/copy-field';
 import { FormField, Input, Select, Textarea } from '../../../../../components/ui/form';
 import {
@@ -90,6 +91,10 @@ export default function TenantDetailPage() {
         actions={
           t ? (
             <>
+              <Link href={`/admin/tenants/${id}/integrations`} className={buttonClass('secondary')}>
+                <Plug className="size-4" aria-hidden />
+                Entegrasyonlar
+              </Link>
               <Button
                 variant="secondary"
                 icon={<Pencil className="size-4" aria-hidden />}

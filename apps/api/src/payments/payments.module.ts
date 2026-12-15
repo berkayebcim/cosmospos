@@ -13,6 +13,6 @@ import { PaymentsService } from './payments.service.js';
   imports: [TablesModule],
   controllers: [PaymentAccountsController, GuestPaymentsController, PaymentCallbacksController],
   providers: [PaymentsService, PaymentAccountsService, NotificationsService],
-  exports: [PaymentsService],
+  exports: [PaymentsService, PaymentAccountsService],
 })
 export class PaymentsModule {}

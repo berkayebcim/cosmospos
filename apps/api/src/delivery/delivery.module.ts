@@ -10,5 +10,6 @@ import { YemeksepetiController } from './yemeksepeti.controller.js';
   imports: [OrdersModule],
   controllers: [DeliveryController, DeliveryWebhookController, YemeksepetiController],
   providers: [DeliveryService, DeliverySyncService, NotificationsService],
+  exports: [DeliveryService],
 })
 export class DeliveryModule {}

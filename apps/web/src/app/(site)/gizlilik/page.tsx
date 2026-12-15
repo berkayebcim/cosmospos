@@ -10,7 +10,7 @@ export default function PrivacyPage() {
         <h2>Güvenlik önlemleri</h2>
         <ul>
           <li>Parolalar geri çevrilemez biçimde (Argon2) saklanır.</li>
-          <li>Platform yöneticileri için iki adımlı doğrulama zorunludur.</li>
+          <li>Her kullanıcı hesabında iki adımlı doğrulamayı açabilir.</li>
           <li>Entegrasyon bilgileri ve doğrulama anahtarları şifreli (AES-256-GCM) saklanır.</li>
           <li>Kritik işlemler kim, ne zaman, nereden bilgisiyle denetim kaydına yazılır.</li>
           <li>Destek ekibi bir işletmenin verisine yalnızca işletmenin onayıyla, süreli erişir.</li>

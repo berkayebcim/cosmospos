@@ -4,10 +4,12 @@ import { useMemo } from 'react';
 import type { BranchMenu, ProductDetail } from '@cosmospos/types';
 import { Select } from '../ui/form';
 import { useApi } from '../../lib/use-api';
+import { useIntegrationBase } from '../integrations/scope';
 
 /** Active products of a branch menu, for mapping and manual platform orders. */
 export function useMenuProducts(branchId: string) {
-  const menu = useApi<BranchMenu>(`/branches/${branchId}/menu`);
+  const base = useIntegrationBase();
+  const menu = useApi<BranchMenu>(`${base}/branches/${branchId}/menu`);
   const products = useMemo(
     () =>
       (menu.data?.categories ?? [])
@@ -28,7 +30,8 @@ export function VariantSelect({
   value: string;
   onChange: (v: string) => void;
 }) {
-  const detail = useApi<ProductDetail>(`/products/${productId}`);
+  const base = useIntegrationBase();
+  const detail = useApi<ProductDetail>(`${base}/products/${productId}`);
   return (
     <Select aria-label="Seçenek" value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">Seçenek</option>

@@ -314,17 +314,42 @@ describe('Authentication (integration)', () => {
   });
 
   describe('multi-factor authentication', () => {
-    it('forces platform admins to enroll, then requires a code on every login', async () => {
+    /** Turns two-step verification on from the account page. */
+    async function optIn(accessToken: string) {
+      const setup = await request(server)
+        .post(`${API}/auth/mfa/setup`)
+        .set(bearer(accessToken))
+        .expect(200);
+      const act = await request(server)
+        .post(`${API}/auth/mfa/activate`)
+        .set(bearer(accessToken))
+        .send({ code: totpAt(setup.body.secret, currentStep()) })
+        .expect(200);
+      return { secret: setup.body.secret as string, recoveryCodes: act.body.recoveryCodes };
+    }
+
+    it('signs platform admins in with a password alone unless they opt in', async () => {
       const admin = await createPlatformAdmin(db);
-      const enrolled = await loginPlatformAdmin(app, admin.email);
-      expect(enrolled.recoveryCodes).toHaveLength(10);
+      const first = await request(server)
+        .post(`${API}/auth/login`)
+        .set('X-Forwarded-For', freshIp())
+        .send({ email: admin.email, password: PASSWORD })
+        .expect(200);
+      expect(first.body.status).toBe('authenticated');
       const me = await request(server)
         .get(`${API}/auth/me`)
-        .set(bearer(enrolled.accessToken))
+        .set(bearer(first.body.accessToken))
         .expect(200);
       expect(me.body.isPlatformAdmin).toBe(true);
-      expect(me.body.user.mfaEnabled).toBe(true);
+      expect(me.body.user.mfaEnabled).toBe(false);
       expect(me.body.permissions).toContain('platform.tenants.manage');
+    });
+
+    it('requires a code on every login once enabled; recovery codes work once', async () => {
+      const admin = await createPlatformAdmin(db);
+      const { accessToken } = await loginPlatformAdmin(app, admin.email);
+      const enrolled = await optIn(accessToken);
+      expect(enrolled.recoveryCodes).toHaveLength(10);
 
       // The secret is stored encrypted, never in plain text.
       const row = await db.user.findUniqueOrThrow({ where: { id: admin.id } });
@@ -341,7 +366,7 @@ describe('Authentication (integration)', () => {
       expect(refreshCookieFrom(next)).toBeUndefined();
       const challengeToken = next.body.challengeToken;
 
-      // Replaying the code used during enrollment is refused.
+      // Replaying the code used during activation is refused.
       await request(server)
         .post(`${API}/auth/mfa/verify`)
         .send({ challengeToken, code: totpAt(enrolled.secret, currentStep()) })
@@ -368,7 +393,7 @@ describe('Authentication (integration)', () => {
 
     it('burns the challenge after 5 wrong codes', async () => {
       const admin = await createPlatformAdmin(db);
-      const enrolled = await loginPlatformAdmin(app, admin.email);
+      const enrolled = await optIn((await loginPlatformAdmin(app, admin.email)).accessToken);
       const l = await request(server)
         .post(`${API}/auth/login`)
         .set('X-Forwarded-For', freshIp())

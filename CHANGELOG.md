@@ -4,6 +4,18 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) biçimini ve [
 
 ## [Unreleased]
 
+### Platform panelinden entegrasyon kurulumu (2026-12-15)
+
+#### Eklendi
+
+- **Platform paneli → Restoran → Entegrasyonlar:** platform yöneticisi bir restoranın yemek platformu, sanal POS ve yazar kasa bağlantılarını restoran adına kurar. Ekranlar restoranın kendi panelindekiyle aynıdır; uçlar `/platform/tenants/:id/...` altındadır ve yalnızca `platform.tenants.manage` yetkisiyle açılır.
+- Yönetici bu ekranlarda yalnızca entegrasyon yetkileriyle (ve eşleme için menüyü okuyarak) işlem yapar; restoranın sipariş, ödeme veya müşteri verisine bu yoldan erişemez. Anahtarlar yalnızca yazılır, her değişiklik denetim kaydına yöneticinin adıyla geçer.
+
+#### Değişti
+
+- **Şifre alt sınırı 8 karakter:** şifre belirleme ve sıfırlama ekranlarındaki kontrol listesi 12 yerine 8 karakter ister (sunucu kuralı zaten 8–128 idi). Kolay tahmin edilen şifreler reddedilmeye devam eder.
+- **İki adımlı doğrulama tüm hesaplarda isteğe bağlı:** platform yöneticileri için zorunlu olmaktan çıkarıldı (platform sahibinin kararı). İsteyen kullanıcı hesap sayfasından açıp kapatabilir; açık olan hesapta girişte kod sorulmaya devam eder.
+
 ### Yazar kasa (ÖKC) altyapısı (2026-12-14)
 
 #### Eklendi

@@ -3,6 +3,7 @@
 import { NavTabs } from '../../../../components/ui/data';
 import { PageHeader } from '../../../../components/ui/layout';
 import { useSession } from '../../../../components/session/session-provider';
+import { TenantIntegrationScope } from '../../../../components/integrations/scope';
 
 export default function IntegrationsLayout({ children }: { children: React.ReactNode }) {
   const { can } = useSession();
@@ -25,7 +26,7 @@ export default function IntegrationsLayout({ children }: { children: React.React
             : []),
         ]}
       />
-      {children}
+      <TenantIntegrationScope>{children}</TenantIntegrationScope>
     </>
   );
 }

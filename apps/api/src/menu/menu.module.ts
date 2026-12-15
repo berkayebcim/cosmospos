@@ -17,5 +17,6 @@ import { ProductsService } from './products.service.js';
     ProductCsvService,
     BranchMenuService,
   ],
+  exports: [BranchMenuService, ProductsService],
 })
 export class MenuModule {}

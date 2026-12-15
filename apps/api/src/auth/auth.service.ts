@@ -155,8 +155,8 @@ export class AuthService {
         },
       });
 
-      const mfaRequired = user.mfaEnabledAt !== null || user.tenantId === null;
-      if (mfaRequired) {
+      // Two-step verification is opt-in for every account, platform administrators included.
+      if (user.mfaEnabledAt !== null) {
         const { token } = await this.links.issue(tx, {
           userId: user.id,
           type: 'mfa_challenge',
@@ -337,9 +337,6 @@ export class AuthService {
   }
 
   async disableMfa(auth: AuthContext, password: string, code: string, meta: RequestMeta) {
-    if (auth.isPlatformAdmin) {
-      throw new ForbiddenException('Platform yöneticileri için iki adımlı doğrulama zorunludur.');
-    }
     await this.prisma.withSystem(async (tx) => {
       const user = await tx.user.findUniqueOrThrow({ where: { id: auth.userId } });
       if (!user.mfaEnabledAt || !user.mfaSecretEncrypted || !user.passwordHash) {

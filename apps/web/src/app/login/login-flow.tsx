@@ -154,7 +154,7 @@ export function LoginFlow() {
       <>
         <AuthHeading
           title="İki adımlı doğrulamayı kurun"
-          subtitle="Platform yönetici hesapları için iki adımlı doğrulama zorunludur."
+          subtitle="Authenticator uygulamanızla kodu okutun; sonraki girişlerde bu kod sorulur."
         />
         <div className="space-y-6">
           {error ? <Alert tone="danger">{error}</Alert> : null}

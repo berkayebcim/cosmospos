@@ -315,15 +315,9 @@ function MfaCard({ me, onChange }: { me: MeResponse; onChange: () => Promise<voi
             </div>
           </form>
         ) : enabled ? (
-          me.isPlatformAdmin ? (
-            <p className="text-sm text-muted">
-              Platform yönetici hesaplarında iki adımlı doğrulama kapatılamaz.
-            </p>
-          ) : (
-            <Button variant="secondary" onClick={() => setState({ kind: 'disable' })}>
-              İki adımlı doğrulamayı kapat
-            </Button>
-          )
+          <Button variant="secondary" onClick={() => setState({ kind: 'disable' })}>
+            İki adımlı doğrulamayı kapat
+          </Button>
         ) : (
           <Button
             loading={busy}

@@ -2,7 +2,6 @@ import { randomBytes, randomInt } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { hashSecret } from '../src/security/password.js';
-import { currentStep, totpAt } from '../src/security/totp.js';
 import type { createTestPrisma } from './helpers.js';
 
 type Db = ReturnType<typeof createTestPrisma>;
@@ -127,36 +126,13 @@ export async function login(
   return { accessToken: res.body.accessToken, refreshToken: refreshCookieFrom(res)! };
 }
 
-/** Completes the mandatory MFA enrollment for a fresh platform admin. */
+/** Signs a platform administrator in (two-step verification is opt-in, off by default). */
 export async function loginPlatformAdmin(
   app: INestApplication,
   email: string,
-): Promise<{ accessToken: string; secret: string; recoveryCodes: string[] }> {
-  const server = app.getHttpServer();
-  const first = await request(server)
-    .post(`${API}/auth/login`)
-    .set('X-Forwarded-For', freshIp())
-    .send({ email, password: PASSWORD })
-    .expect(200);
-  if (first.body.status !== 'mfa_enrollment_required') {
-    throw new Error(`Expected enrollment, got ${first.body.status}`);
-  }
-  const start = await request(server)
-    .post(`${API}/auth/mfa/enroll/start`)
-    .send({ challengeToken: first.body.challengeToken })
-    .expect(200);
-  const confirm = await request(server)
-    .post(`${API}/auth/mfa/enroll/confirm`)
-    .send({
-      challengeToken: first.body.challengeToken,
-      code: totpAt(start.body.secret, currentStep()),
-    })
-    .expect(200);
-  return {
-    accessToken: confirm.body.accessToken,
-    secret: start.body.secret,
-    recoveryCodes: confirm.body.recoveryCodes,
-  };
+): Promise<{ accessToken: string }> {
+  const { accessToken } = await login(app, email);
+  return { accessToken };
 }
 
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });

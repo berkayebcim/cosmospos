@@ -14,7 +14,7 @@ export function safeNextPath(raw: string | null | undefined, fallback = '/app'):
   }
 }
 
-export const MIN_PASSWORD_LENGTH = 12;
+export const MIN_PASSWORD_LENGTH = 8;
 
 export interface PasswordCheck {
   id: 'length' | 'strong' | 'match' | 'max';

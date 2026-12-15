@@ -10,7 +10,15 @@ import { EmployeesController } from './employees/employees.controller.js';
 import { EmployeesService } from './employees/employees.service.js';
 import { NotificationsController } from './notifications/notifications.controller.js';
 import { NotificationsService } from './notifications/notifications.service.js';
+import { DeliveryModule } from './delivery/delivery.module.js';
+import { FiscalModule } from './fiscal/fiscal.module.js';
+import { MenuModule } from './menu/menu.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { PlatformController } from './platform/platform.controller.js';
+import {
+  PlatformActingService,
+  PlatformIntegrationsController,
+} from './platform/platform-integrations.controller.js';
 import { PlatformService } from './platform/platform.service.js';
 import {
   PlatformBillingController,
@@ -36,6 +44,7 @@ import { MarketingService } from './marketing/marketing.service.js';
 
 /** Tenant and platform administration (Phases 2–3). */
 @Module({
+  imports: [PaymentsModule, FiscalModule, DeliveryModule, MenuModule],
   controllers: [
     TenantController,
     BranchesController,
@@ -49,6 +58,7 @@ import { MarketingService } from './marketing/marketing.service.js';
     TenantSupportAccessController,
     AuditLogsController,
     PlatformController,
+    PlatformIntegrationsController,
     PlatformBillingController,
     SubscriptionController,
     PublicMarketingController,
@@ -67,6 +77,7 @@ import { MarketingService } from './marketing/marketing.service.js';
     SupportAccessService,
     SupportOverviewService,
     PlatformService,
+    PlatformActingService,
     SubscriptionsService,
     MarketingService,
   ],
